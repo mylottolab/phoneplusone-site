@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1726">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="ppo.css?v=20261201a">
+<script src="alias_config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="alias_common.js?v=20261124d"></script>
+<script src="ppo.js?v=20261201a"></script>
+<title>보충권 — 폰플러스원</title>
+</head>
+<body>
+<main class="ppo" id="view"><div class="skeleton"></div></main>
+<script>
+(async function () {
+  var V = document.getElementById('view'), t = PPO.t, esc = PPO.esc;
+  PPO.top(t('topup'), 'ppo_usage.html');
+  if (!(await PPO.session())) { PPO.needLogin(); return; }
+  var items;
+  try {
+    var r = await AL.sb.from('ppo_products').select('sku, meter, amount, price_krw').eq('kind', 'topup').eq('active', true).order('sort');
+    if (r.error) throw r.error; items = r.data;
+  } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
+  var label = function (x) {
+    var u = { voice: t('min'), video: t('min'), interp: t('min'), storage: 'GB', notify: t('people'), onetime: t('count') }[x.meter] || '';
+    return t(x.meter === 'storage' ? 'storage' : x.meter) + ' ' + (x.meter === 'storage' ? '+' : '') + PPO.krw(x.amount) + u;
+  };
+  V.innerHTML = '<p class="muted" style="margin:0">' + (PPO.en ? 'Your plan’s amounts are used first; top-ups are used after.' : '요금제 양을 먼저 쓰고, 모자랄 때 보충권에서 씁니다.') + ' ' + t('noExpire') + '.</p>' +
+    '<div class="list">' + items.map(function (x) {
+      return '<div class="it"><div class="t"><b>' + esc(label(x)) + '</b><span>' + (x.meter === 'storage' ? t('storageMonth') : '&nbsp;') + '</span></div>' +
+        '<button class="btn small" data-s="' + x.sku + '">' + PPO.krw(x.price_krw) + t('won') + '</button></div>';
+    }).join('') + '</div><p class="note">' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
+  V.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = async function () {
+    V.querySelectorAll('[data-s]').forEach(function (x) { x.disabled = true; });
+    PPO.toast(t('paying'));
+    if (!(await PPO.buy(b.dataset.s))) V.querySelectorAll('[data-s]').forEach(function (x) { x.disabled = false; });
+  }; });
+  PPO.onDone = function (o) {
+    V.querySelectorAll('[data-s]').forEach(function (x) { x.disabled = false; });
+    PPO.toast(o.ok ? t('payOk') : o.canceled ? t('payCancel') : o.pending ? t('payPending') : (o.error || t('payErr')));
+  };
+  PPO.storeReady();
+})();
+</script>
+</body>
+</html>

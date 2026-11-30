@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1726">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="ppo.css?v=20261201a">
+<script src="alias_config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="alias_common.js?v=20261124d"></script>
+<script src="ppo.js?v=20261201a"></script>
+<title>나 · 요금 — 폰플러스원</title>
+</head>
+<body>
+<main class="ppo" id="view"><div class="skeleton"></div><div class="skeleton"></div></main>
+<script>
+(async function () {
+  var V = document.getElementById('view'), t = PPO.t, esc = PPO.esc, EN2 = PPO.en;
+  PPO.top(t('tUsage'), 'ppo_start.html');
+  if (!(await PPO.session())) { PPO.needLogin(); return; }
+  PPO.nav('tUsage');
+  var st;
+  try { st = await PPO.status(true); } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
+  var d = function (x) { return x ? new Date(x).toLocaleDateString(PPO.en ? 'en' : 'ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : ''; };
+  var head;
+  if (st.plan) {
+    head = '<div class="card navy"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="muted">' + t('myPlan') + '</span>' +
+      '<span style="font:700 16px \'Space Grotesk\',sans-serif">' + PPO.krw(st.plan.price_krw) + '<small style="font-size:12px">' + t('perMonth') + '</small></span></div>' +
+      '<b style="font-size:24px">' + esc(PPO.planName(st.plan.code)) + '</b>' +
+      '<span class="muted">' + (st.auto_renew ? t('until') : t('untilEnd')) + ' · ' + d(st.until) +
+      (st.bonus_months ? ' (+' + st.bonus_months + (PPO.en ? ' bonus mo' : '개월 덤') + ')' : '') + '</span></div>';
+  } else {
+    head = '<div class="card navy"><b style="font-size:18px">' + t('noPlan') + '</b><p class="muted" style="margin:0">' + t('allFeatures') + '</p></div>';
+  }
+  var m = st.meters || {};
+  var meters = st.plan ? '<div class="card"><div style="display:flex;justify-content:space-between"><span class="label">' + t('left') + ' · ' + t('thisMonth') + '</span>' +
+      '<span class="muted">~ ' + d(st.cycle_end) + '</span></div>' +
+      ['voice', 'video', 'interp', 'notify', 'onetime'].map(function (k) { return PPO.meter(k, m[k] || {}); }).join('') +
+      '<div class="ppo-meter"><div class="row"><b>' + t('storage') + '</b><span>' + PPO.krw(st.storage_gb) + 'GB</span></div></div></div>' : '';
+  var gw = (st.gift_waiting || []).map(function (g) { return '<div class="it"><div class="t"><b>🎁 ' + esc(PPO.planName(g.plan)) + ' ' + g.months + (PPO.en ? ' mo' : '개월') + '</b>' +
+      '<span>' + (PPO.en ? 'Starts when your current plan ends' : '지금 요금제가 끝나면 시작돼요') + '</span></div></div>'; }).join('');
+  V.innerHTML = head + meters + (gw ? '<div class="list">' + gw + '</div>' : '') +
+    '<div class="row2"><a class="btn" href="ppo_plans.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">' + (st.plan ? t('changePlan') : t('pickPlan')) + '</a>' +
+    '<a class="btn ghost" href="ppo_topup.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">' + t('topup') + '</a></div>' +
+    '<div class="list">' +
+      '<a class="it" href="ppo_redeem.html" style="text-decoration:none;color:inherit"><div class="t"><b>🎁 ' + t('giftBox') + '</b><span>' + (PPO.en ? 'Received gifts · enter a gift code' : '받은 선물 · 상품권 번호 등록') + '</span></div><span>›</span></a>' +
+      '<a class="it" href="burum_numbers.html" style="text-decoration:none;color:inherit"><div class="t"><b>🔢 ' + t('tNumber') + '</b><span>' + t('tNumberD') + '</span></div><span>›</span></a>' +
+      (st.plan && st.auto_renew ? '<button class="it" id="manage" style="border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="t"><b>' + (PPO.en ? 'Manage subscription' : '구독 관리 · 해지') + '</b><span>' + t('autoRenew') + '</span></div><span>›</span></button>' : '') +
+      '<button class="it" id="lang" style="border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="t"><b>' + (EN2 ? 'Language' : '언어') + '</b><span>' + (EN2 ? 'English → 한국어' : '한국어 → English') + '</span></div><span>›</span></button>' +
+      '<button class="it" id="out" style="border:0;background:none;font:inherit;color:var(--bad);text-align:left;cursor:pointer"><div class="t"><b>' + t('logout') + '</b></div></button>' +
+    '</div>';
+  var mg = document.getElementById('manage'); if (mg) mg.onclick = PPO.manageSubs;
+  document.getElementById('lang').onclick = function () { try { localStorage.setItem('alias_lang_v1', PPO.en ? 'kr' : 'en'); } catch (e) {} location.reload(); };
+  document.getElementById('out').onclick = async function () { await AL.sb.auth.signOut(); location.replace('ppo_start.html'); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1726">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="ppo.css?v=20261201a">
+<script src="alias_config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="alias_common.js?v=20261124d"></script>
+<script src="ppo.js?v=20261201a"></script>
+<title>선물하기 — 폰플러스원</title>
+</head>
+<body>
+<main class="ppo" id="view"><div class="skeleton"></div></main>
+<script>
+(async function () {
+  var V = document.getElementById('view'), t = PPO.t, esc = PPO.esc, EN = PPO.en;
+  PPO.top(t('gift'), 'ppo_start.html');
+  if (!(await PPO.session())) { PPO.needLogin(); return; }
+  PPO.nav('tGift');
+  var prods;
+  try {
+    var r = await AL.sb.from('ppo_products').select('sku, kind, plan_code, meter, amount, price_krw').in('kind', ['gift_month', 'topup']).eq('active', true).order('sort');
+    if (r.error) throw r.error; prods = r.data;
+  } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
+  /* 화면 상태: way = 'id' | 'link', cat = 'plan' | 'topup', sku, qty */
+  var S = { way: 'id', cat: 'plan', sku: 'ppo_plus_gift1', qty: 1, to: '', msg: '', from: '' };
+  var unit = { voice: t('min'), video: t('min'), interp: t('min'), storage: 'GB', notify: t('people'), onetime: t('count') };
+  var name = function (p) {
+    return p.kind === 'gift_month' ? PPO.planName(p.plan_code) + (EN ? ' · 1-month pass' : ' 1개월권')
+      : t(p.meter) + ' ' + (p.meter === 'storage' ? '+' : '') + PPO.krw(p.amount) + (unit[p.meter] || '');
+  };
+  function draw() {
+    var list = prods.filter(function (p) { return S.cat === 'plan' ? p.kind === 'gift_month' : p.kind === 'topup'; });
+    if (!list.some(function (p) { return p.sku === S.sku; })) S.sku = list[S.cat === 'plan' ? 3 : 0].sku;
+    var sel = prods.filter(function (p) { return p.sku === S.sku; })[0];
+    var max = sel.kind === 'gift_month' ? 24 : 10;
+    if (S.qty > max) S.qty = max;
+    V.innerHTML =
+      '<div class="card"><span class="label">1 · ' + (EN ? 'Recipient' : '받는 분') + '</span>' +
+        '<div class="seg"><button data-w="id" class="' + (S.way === 'id' ? 'on' : '') + '">' + (EN ? 'By @ID' : '아이디로 바로') + '</button>' +
+        '<button data-w="link" class="' + (S.way === 'link' ? 'on' : '') + '">' + (EN ? 'Gift code · link' : '상품권 번호 · 링크') + '</button></div>' +
+        (S.way === 'id'
+          ? '<input class="in" id="to" placeholder="@' + (EN ? 'their ID' : '받는 분 아이디') + '" value="' + esc(S.to) + '" autocomplete="off" autocapitalize="off">'
+          : '<p class="note" style="margin:0">' + (EN ? 'After payment you get a 16-character gift code and a link to send by message. It attaches when they sign up and enter it.'
+                                                   : '결제하면 16자리 상품권 번호와 링크가 나와요. 카톡 · 문자로 보내면 받는 분이 가입하고 등록할 때 붙어요.') + '</p>') +
+      '</div>' +
+      '<div class="card"><span class="label">2 · ' + (EN ? 'Gift' : '선물할 것') + '</span>' +
+        '<div class="seg"><button data-c="plan" class="' + (S.cat === 'plan' ? 'on' : '') + '">' + (EN ? 'Plan pass' : '요금제') + '</button>' +
+        '<button data-c="topup" class="' + (S.cat === 'topup' ? 'on' : '') + '">' + (EN ? 'Top-up · interpreting' : '보충권 · 통역') + '</button></div>' +
+        list.map(function (p) {
+          return '<button class="plan' + (p.sku === S.sku ? ' on' : '') + '" data-s="' + p.sku + '" style="text-align:left;font:inherit;color:inherit;cursor:pointer;padding:10px 14px">' +
+            '<div class="hd"><b style="font-size:15px">' + esc(name(p)) + '</b><span class="pr">' + PPO.krw(p.price_krw) + '<small>' + t('won') + '</small></span></div></button>';
+        }).join('') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14px">' +
+          (sel.kind === 'gift_month' ? (EN ? 'How many months?' : '몇 장(몇 달)?') : (EN ? 'Quantity' : '수량')) + '</b>' +
+          (sel.kind === 'gift_month' ? '<span class="note">' + (EN ? 'Several passes add up' : '여러 장이면 쓰는 기간이 이어져요') + '</span>' : '') + '</span>' +
+          '<span style="display:flex;align-items:center;gap:6px"><button class="btn small ghost" id="minus" aria-label="-" style="width:40px;padding:0">−</button>' +
+          '<b style="min-width:44px;text-align:center">' + S.qty + '</b><button class="btn small ghost" id="plus" aria-label="+" style="width:40px;padding:0">+</button></span></div>' +
+      '</div>' +
+      '<div class="card"><span class="label">3 · ' + (EN ? 'Message' : '카드') + '</span>' +
+        '<input class="in" id="from" maxlength="30" placeholder="' + (EN ? 'Your name shown to them' : '받는 분에게 보이는 내 이름') + '" value="' + esc(S.from) + '">' +
+        '<input class="in" id="msg" maxlength="200" placeholder="' + (EN ? 'A short message' : '전할 말') + '" value="' + esc(S.msg) + '"></div>' +
+      '<button class="btn" id="go">' + esc(name(sel)) + (S.qty > 1 ? ' × ' + S.qty : '') + ' · ' + PPO.krw(sel.price_krw * S.qty) + t('won') + ' ' + (EN ? 'pay' : '결제') + '</button>' +
+      '<p class="note">' + (EN ? 'Your phone number is never shown to them. Before it is registered, you can cancel through a store refund.'
+                               : '받는 분에게 내 전화번호는 보이지 않아요 · 등록 전 취소는 스토어 환불로 할 수 있어요.') + '</p>' +
+      '<div id="result"></div>';
+    var keep = function () { var a = document.getElementById('to'); if (a) S.to = a.value; S.msg = document.getElementById('msg').value; S.from = document.getElementById('from').value; };
+    V.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { keep(); S.way = b.dataset.w; draw(); }; });
+    V.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { keep(); S.cat = b.dataset.c; S.sku = ''; S.qty = 1; draw(); }; });
+    V.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { keep(); S.sku = b.dataset.s; draw(); }; });
+    document.getElementById('minus').onclick = function () { keep(); S.qty = Math.max(1, S.qty - 1); draw(); };
+    document.getElementById('plus').onclick = function () { keep(); S.qty = Math.min(max, S.qty + 1); draw(); };
+    document.getElementById('go').onclick = async function () {
+      keep();
+      if (S.way === 'id' && !S.to.trim()) { PPO.toast(EN ? 'Enter their ID' : '받는 분 아이디를 넣어 주세요'); return; }
+      var b = this; b.disabled = true; PPO.toast(t('paying'));
+      /* 수량: 구글 · 애플 결제창에서 고르는 수량과 같아야 합니다(앱이 수량을 넘기면 그 값으로) */
+      var gift = { to: S.way === 'id' ? S.to.trim() : '', message: S.msg.trim(), senderName: S.from.trim(), qty: S.qty };
+      var n = PPO.native();
+      if (S.qty > 1 && n && typeof n.storeBuyQty === 'function') {
+        try { sessionStorage.setItem('ppo_gift_intent', JSON.stringify({ sku: S.sku, gift: gift, at: Date.now() })); } catch (e) {}
+        n.storeBuyQty(S.sku, S.qty);
+      } else {
+        if (S.qty > 1) PPO.toast(EN ? 'Choose quantity ' + S.qty + ' in the payment window' : '결제창에서도 수량을 ' + S.qty + '(으)로 골라 주세요');
+        if (!(await PPO.buy(S.sku, gift))) b.disabled = false;
+      }
+    };
+  }
+  PPO.onDone = function (o) {
+    var g = document.getElementById('go'); if (g) g.disabled = false;
+    var R = document.getElementById('result');
+    if (!o.ok) { PPO.toast(o.canceled ? t('payCancel') : o.pending ? t('payPending') : (o.error || t('payErr'))); return; }
+    if (o.voucher) {
+      var c = o.voucher.replace(/^(.{4})(.{4})(.{4})(.{4})$/, '$1-$2-$3-$4');
+      var link = 'https://phoneplusone.com/g/?c=' + o.voucher;
+      R.innerHTML = '<div class="card navy"><span class="muted">' + (EN ? 'Gift ready' : '선물이 준비됐어요') + '</span>' +
+        '<span class="big" style="font-size:20px;user-select:all">' + c + '</span><span class="muted" style="user-select:all">' + link + '</span>' +
+        '<button class="btn" id="copy">' + (EN ? 'Copy code and link' : '번호와 링크 복사') + '</button>' +
+        '<span class="muted">' + (EN ? 'Order ' : '주문번호 ') + esc(o.order_no || '') + '</span></div>';
+      document.getElementById('copy').onclick = function () {
+        var txt = (EN ? 'A PhonePlusOne gift for you: ' : '폰플러스원 선물이 왔어요: ') + c + '\n' + link;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { PPO.toast(EN ? 'Copied' : '복사했어요'); }, function () { PPO.toast(c); });
+      };
+    } else {
+      R.innerHTML = '<p class="msg ok">' + (EN ? 'Sent. It is already on their account.' : '보냈어요. 받는 분 계정에 바로 붙었어요.') + '</p>';
+    }
+    R.scrollIntoView({ behavior: 'smooth' });
+  };
+  draw();
+  PPO.storeReady();
+})();
+</script>
+</body>
+</html>

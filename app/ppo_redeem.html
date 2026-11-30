@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1726">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="ppo.css?v=20261201a">
+<script src="alias_config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="alias_common.js?v=20261124d"></script>
+<script src="ppo.js?v=20261201a"></script>
+<title>선물함 — 폰플러스원</title>
+</head>
+<body>
+<main class="ppo" id="view"><div class="skeleton"></div></main>
+<script>
+(async function () {
+  var V = document.getElementById('view'), t = PPO.t, esc = PPO.esc, EN = PPO.en;
+  PPO.top(t('giftBox'), 'ppo_usage.html');
+  var qc = (location.search.match(/[?&]c=([A-Za-z0-9-]+)/) || [])[1] || '';
+  if (!(await PPO.session())) { PPO.needLogin('ppo_redeem.html' + (qc ? '?c=' + qc : '')); return; }
+  PPO.nav('tGift');
+  var ERR = {
+    no_code: EN ? 'We could not find that code. Please check it.' : '없는 번호예요. 다시 확인해 주세요.',
+    used: EN ? 'This code has already been used.' : '이미 등록된 상품권이에요.',
+    void: EN ? 'This gift was canceled or refunded.' : '취소되었거나 환불된 상품권이에요.',
+    web_only: EN ? 'This code cannot be registered here.' : '이 화면에서는 등록할 수 없는 번호예요.',
+    too_many: EN ? 'Too many tries. Please try again in an hour.' : '너무 많이 시도했어요. 한 시간 뒤에 다시 해 주세요.',
+    number_later: EN ? 'Number gifts open soon.' : '번호 선물은 곧 열려요.',
+  };
+  var unit = { voice: t('min'), video: t('min'), interp: t('min'), storage: 'GB', notify: t('people'), onetime: t('count') };
+  var name = function (sku, qty, prods) {
+    var p = prods[sku]; if (!p) return sku;
+    if (p.kind === 'gift_month') return PPO.planName(p.plan_code) + ' ' + qty + (EN ? ' mo' : '개월');
+    return t(p.meter) + ' ' + PPO.krw(p.amount * qty) + (unit[p.meter] || '');
+  };
+  var prods = {}, mine = { received: [], sent: [] };
+  try {
+    var r = await AL.sb.from('ppo_products').select('sku, kind, plan_code, meter, amount').in('kind', ['gift_month', 'topup']);
+    (r.data || []).forEach(function (p) { prods[p.sku] = p; });
+    mine = await PPO.rpc('ppo_gifts_mine');
+  } catch (e) {}
+  var d = function (x) { return x ? new Date(x).toLocaleDateString(EN ? 'en' : 'ko-KR', { month: 'short', day: 'numeric' }) : ''; };
+  function draw(note) {
+    V.innerHTML = (note || '') +
+      '<div class="card"><span class="label">' + (EN ? 'Register a gift code' : '상품권 번호로 등록') + '</span>' +
+        '<input class="in code" id="code" maxlength="19" placeholder="PPO1-XXXX-XXXX-XXXX" value="' + esc(qc) + '" autocomplete="off" autocapitalize="characters">' +
+        '<button class="btn blue" id="reg">' + (EN ? 'Register' : '등록하기') + '</button></div>' +
+      '<div class="list"><div class="it"><div class="t"><b>' + (EN ? 'Received' : '받은 선물') + '</b></div></div>' +
+        ((mine.received || []).length ? mine.received.map(function (g) {
+          return '<div class="it"><div class="t"><b>' + esc(name(g.sku, g.qty, prods)) + '</b><span>' + esc(g.sender_name || '') + (g.message ? ' · “' + esc(g.message) + '”' : '') + '</span></div><span class="muted">' + d(g.at) + '</span></div>';
+        }).join('') : '<div class="it"><span class="muted">' + (EN ? 'Nothing yet' : '아직 없어요') + '</span></div>') + '</div>' +
+      '<div class="list"><div class="it"><div class="t"><b>' + (EN ? 'Sent' : '보낸 선물') + '</b></div></div>' +
+        ((mine.sent || []).length ? mine.sent.map(function (g) {
+          return '<div class="it"><div class="t"><b>' + esc(name(g.sku, g.qty, prods)) + '</b><span>' + esc(g.order_no) + ' · ' +
+            (g.status !== 'paid' ? (EN ? 'Canceled' : '취소됨') : g.voucher_status === 'redeemed' ? (EN ? 'Received' : '받음') : (EN ? 'Waiting' : '기다리는 중')) +
+            (g.voucher ? ' · ' + esc(g.voucher.replace(/^(.{4})(.{4})(.{4})(.{4})$/, '$1-$2-$3-$4')) : '') + '</span></div>' +
+            '<span class="muted">' + d(g.at) + '</span></div>';
+        }).join('') : '<div class="it"><span class="muted">' + (EN ? 'Nothing yet' : '아직 없어요') + '</span></div>') + '</div>' +
+      '<p class="note">' + (EN ? 'To cancel a gift bought in the app before it is registered, request a refund from Google Play or the App Store; the code stops working once refunded.' : '앱에서 산 선물을 등록 전에 취소하려면 구글 플레이 · 앱스토어에서 환불을 신청해 주세요. 환불되면 상품권 번호는 쓸 수 없게 됩니다.') + '</p>' +
+      '<a class="btn" href="ppo_gift.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🎁 ' + t('gift') + '</a>';
+    document.getElementById('reg').onclick = async function () {
+      var c = document.getElementById('code').value.trim(); if (!c) return;
+      this.disabled = true;
+      try {
+        var r = await PPO.rpc('ppo_redeem', { p_code: c });
+        if (!r.ok) { qc = c; draw('<p class="msg bad">' + (ERR[r.error] || t('err')) + '</p>'); return; }
+        PPO._st = null; qc = '';
+        mine = await PPO.rpc('ppo_gifts_mine');
+        var what = r.kind === 'plan' ? PPO.planName(r.plan) + ' ' + r.months + (EN ? ' months' : '개월') : (EN ? 'Top-up' : '보충권');
+        draw('<p class="msg ok">🎁 ' + esc(what) + (EN ? ' added to your account.' : '이(가) 내 계정에 들어왔어요.') +
+             (r.kind === 'plan' ? '<br><span style="font-size:12.5px">' + (EN ? 'If you have a paid plan running, it starts when that ends.' : '쓰는 요금제가 있으면 그게 끝난 뒤 이어서 시작돼요.') + '</span>' : '') + '</p>');
+      } catch (e) { draw('<p class="msg bad">' + t('err') + '</p>'); }
+    };
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
