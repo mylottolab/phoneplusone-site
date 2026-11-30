@@ -49,6 +49,17 @@ h2{margin:0 0 8px;font-size:clamp(24px,3.4vw,32px);font-weight:900;text-wrap:bal
 .apps span{padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700}
 .note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:14px;color:var(--sub)}
 .note b{color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.plan.hot{border:2px solid var(--accent)}
+.plan .n{font-size:15px;font-weight:900}
+.plan .p{font:700 24px 'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.plan .p small{font:500 13px 'Noto Sans KR',sans-serif;color:var(--sub)}
+.plan ul{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--sub);line-height:1.7}
+.plan .who{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--accent)}
+.facts{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--sub)}
+.facts b{display:block;color:var(--ink);font-size:15px}
 footer{border-top:1px solid var(--line);padding-block:28px 40px;font-size:13px;color:var(--sub)}
 footer .row{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 a{color:inherit}
@@ -76,6 +87,24 @@ a{color:inherit}
     <div class="card"><div class="k">물건 · 반려동물 · 가족</div><h3>긴급등록 QR</h3><p>찾은 분이 QR을 찍으면 번호 없이 바로 나에게 연락됩니다.</p></div>
     <div class="card"><div class="k">차 앞유리에</div><h3>내 차</h3><p>차를 빼 달라는 연락도 번호 없이 받습니다.</p></div>
     <div class="card"><div class="k">모임과 가게</div><h3>모임방 · 가게 창구</h3><p>번호 없이 모이고, 손님 문의는 외국어도 번역해서 받습니다.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>요금제</h2>
+  <p class="lead">모든 기능이 모든 요금제에 들어 있고, 쓸 수 있는 양만 다릅니다. 부가세 포함.</p>
+  <div class="plans">
+    <div class="plan"><span class="n">에센셜</span><span class="p">3,300<small>원/월</small></span><ul><li>음성 60분</li><li>영상 10분</li><li>AI 통역 5분</li><li>저장 1GB</li></ul><span class="who">비상 대기 · 어르신</span></div>
+    <div class="plan"><span class="n">라이트</span><span class="p">9,900<small>원/월</small></span><ul><li>음성 500분</li><li>영상 100분</li><li>AI 통역 15분</li><li>저장 5GB</li></ul><span class="who">번호를 숨기는 개인</span></div>
+    <div class="plan"><span class="n">베이직</span><span class="p">22,000<small>원/월</small></span><ul><li>음성 1,000분</li><li>영상 200분</li><li>AI 통역 30분</li><li>저장 10GB</li></ul><span class="who">혼자 쓰기 · 해외 가족</span></div>
+    <div class="plan hot"><span class="n">플러스</span><span class="p">33,000<small>원/월</small></span><ul><li>음성 3,000분</li><li>영상 600분</li><li>AI 통역 60분</li><li>저장 30GB</li></ul><span class="who">가게 사장님 · 통역 많이</span></div>
+    <div class="plan"><span class="n">프로</span><span class="p">55,000<small>원/월</small></span><ul><li>음성 무제한</li><li>영상 1,500분</li><li>AI 통역 150분</li><li>저장 100GB</li></ul><span class="who">가게 여러 곳 · 가족 +1명</span></div>
+    <div class="plan"><span class="n">시그니처</span><span class="p">99,000<small>원/월</small></span><ul><li>음성 무제한</li><li>영상 3,000분</li><li>AI 통역 300분</li><li>저장 300GB</li></ul><span class="who">가족 4인 (+3명)</span></div>
+  </div>
+  <div class="facts">
+    <div><b>1년 결제하면 1개월 더</b>12개월 값으로 13개월을 씁니다.</div>
+    <div><b>모자라면 보충권</b>음성 300분 3,300원 · 영상 100분 5,500원 · AI 통역 30분 6,600원 등. 저장공간 말고는 기한이 없습니다.</div>
+    <div><b>선물할 수 있어요</b>요금제 1개월권 · 보충권 · 통역 시간을 가족과 친구에게 보낼 수 있습니다.</div>
   </div>
 </div></section>
 
