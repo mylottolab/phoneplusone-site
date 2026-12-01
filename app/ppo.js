@@ -106,7 +106,10 @@
     if (!(n && typeof n.storeSubscribe === 'function')) { P.toast(P.t('webOnly')); return false; }
     var s = await P.session(); if (!s) { P.needLogin(); return false; }
     /* 상품 = ppo_<요금제>_m | _y, 기본 요금제 = monthly | yearly, 세 번째 = 로그인한 사람 id(서버가 누구 구독인지 확인) */
-    n.storeSubscribe('ppo_' + code + (yearly ? '_y' : '_m'), yearly ? 'yearly' : 'monthly', s.user.id);
+    var sku = 'ppo_' + code + (yearly ? '_y' : '_m');
+    /* 아이폰 껍데기는 두 번째 값(기본 요금제)을 애플 상품 번호로 씁니다 → 아이폰에서는 상품 번호를 그대로 넘김 */
+    var ios = (AL.platform && AL.platform() === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);
+    n.storeSubscribe(sku, ios ? sku : (yearly ? 'yearly' : 'monthly'), s.user.id);
     return true;
   };
   P.buy = async function (sku, gift) {
