@@ -9,7 +9,7 @@
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261201a"></script>
-<script src="ppo.js?v=20261201d"></script>
+<script src="ppo.js?v=20261201e"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
   if (typeof AL === "undefined" || typeof AL.t !== "function") {
@@ -190,7 +190,7 @@ const T = en ? {
   holdNow: 'Waiting for payment: ', credit: 'Ready to use: ', creditPick: 'Pick a number below to use it.',
   g_normal: 'Normal', g_silver: 'Silver', g_gold: 'Gold', g_platinum: 'Premium', all: 'All',
   priceFree: 'Free (in your plan)', priceExtra: 'KRW 3,300', digits: 'Up to 6 digits you want (e.g. 7777, birthday 0827)',
-  more: 'Show more', shopNote: 'Your PhonePlusOne plan includes free regular numbers (the count depends on the plan). Extra numbers and special numbers are one-time purchases. If your plan ends, a regular number is kept for 90 days and a special number for 180 days. Payment by App Store / Google Play. Refund: within 7 days if the number has not been connected yet; once it has been used, refunds are limited.',
+  more: 'Show more', shopNote: 'Your PhonePlusOne plan includes free regular numbers (the count depends on the plan). Extra numbers and special numbers are one-time purchases. Your numbers stay while your plan is active, and purchased special numbers are never reclaimed. A regular number may be released 2 years after your plan ends; we notify you 30 days ahead. Payment by App Store / Google Play. Refund: within 7 days if the number has not been connected yet; once it has been used, refunds are limited.',
   appOnly: 'Purchases work in the PhonePlusOne app.', keep: 'Keep 1 more year (KRW 1,100)', keepTo: 'Kept until', resting: 'Resting', kept: 'Kept for 1 more year: ', pending: 'Payment is still being processed. The number will appear once it is confirmed.', owned: 'A previous purchase is being finished. Please check My numbers in a moment.', bought: 'Purchase complete. Check My numbers — if a number is waiting to be picked, choose it below.', done: 'Done! Your number: ', creditDone: 'Purchased. Pick your number in "My numbers".',
   changeFor: 'Choose a new number to replace ', cancelChange: 'Cancel',
   e_taken: 'Someone just took this number. Please pick another.', e_need_plan: 'Please choose a PhonePlusOne plan first.', e_fail: 'Something went wrong. Please try again.',
@@ -215,7 +215,7 @@ const T = en ? {
   holdNow: '결제 기다리는 번호: ', credit: '쓸 수 있는 번호: ', creditPick: '아래에서 번호를 골라 쓰세요.',
   g_normal: '일반', g_silver: '실버', g_gold: '골드', g_platinum: '프리미엄', all: '전체',
   priceFree: '무료 (요금제 포함)', priceExtra: '3,300원', digits: '원하는 숫자 6자리까지 (예: 7777, 생일 0827)',
-  more: '더 보기', shopNote: '폰플러스원 요금제에는 일반 번호가 무료로 들어 있습니다(개수는 요금제마다 다름). 더 필요한 번호와 좋은 번호는 한 번만 결제합니다. 요금제가 끝나도 일반 번호는 90일, 좋은 번호는 180일 동안 잡아 둡니다. 결제는 App Store · Google Play 로 합니다. 환불: 7일 이내이고 그 번호로 아직 연결된 적이 없으면 전액 환불, 쓰기 시작한 뒤에는 청약철회가 제한됩니다.',
+  more: '더 보기', shopNote: '폰플러스원 요금제에는 일반 번호가 무료로 들어 있습니다(개수는 요금제마다 다름). 더 필요한 번호와 좋은 번호는 한 번만 결제합니다. 요금제를 쓰는 동안 번호는 그대로 유지되고, 산 좋은 번호는 요금제가 끝나도 회수하지 않습니다. 일반 번호는 요금제가 끝나고 2년 동안 다시 쓰지 않으면 풀릴 수 있으며, 30일 전에 미리 알려 드립니다. 결제는 App Store · Google Play 로 합니다. 환불: 7일 이내이고 그 번호로 아직 연결된 적이 없으면 전액 환불, 쓰기 시작한 뒤에는 청약철회가 제한됩니다.',
   appOnly: '구매는 폰플러스원 앱에서 할 수 있어요.', keep: '1년 더 잡아 두기 (1,100원)', keepTo: '잡아 두는 날:', resting: '쉬는 중', kept: '1년 더 잡아 두었습니다: ', pending: '결제가 아직 처리 중입니다. 확인되면 번호가 생깁니다.', owned: '앞서 산 것을 마무리하는 중입니다. 잠시 뒤 내 번호를 확인해 주세요.', bought: '구매가 끝났습니다. 내 번호를 확인하세요 — 고를 번호가 남아 있으면 아래에서 고르면 됩니다.', done: '완료! 내 번호: ', creditDone: '구매했습니다. "내 번호" 에서 번호를 골라 주세요.',
   changeFor: '바꿀 새 번호를 고르세요 — 지금 번호 ', cancelChange: '그만두기',
   e_taken: '방금 다른 분이 가져간 번호입니다. 다른 번호를 골라 주세요.', e_need_plan: '먼저 폰플러스원 요금제를 골라 주세요.', e_fail: '잠시 문제가 생겼습니다. 다시 해 주세요.',
@@ -301,7 +301,7 @@ async function loadMine(){
     '<div class="bn-card" data-n="' + n.number + '">' +
       (isNew(n) ? '<div style="display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:900;background:#F2C94C;color:#2A2000">🆕 ' + esc(T.newNo) + '</div>' : '') +
       '<div class="no">' + (isNew(n) ? '<span style="font-size:.62em;font-weight:800;color:#F2C94C;margin-right:8px;vertical-align:middle">' + esc(T.newNo) + '</span>' : '') + esc(n.shown) + badge(n.grade) + (n.resting ? ' <span class="bn-g" style="background:rgba(255,120,120,.2);color:#FFB4B4">' + esc(T.resting) + '</span>' : '') + '</div>' +
-      (n.keep_to ? '<div style="font-size:12.5px;opacity:.7;margin-top:4px">' + esc(T.keepTo) + ' ' + esc(String(n.keep_to).slice(0, 10)) + '</div>' : '') +
+      (false && n.keep_to ? '<div style="font-size:12.5px;opacity:.7;margin-top:4px">' + esc(T.keepTo) + ' ' + esc(String(n.keep_to).slice(0, 10)) + '</div>' : '') +
       '<div class="row"><span style="font-size:12.5px;opacity:.7;min-width:72px">' + esc(T.persona) + '</span><select data-p>' + opt(n.persona_id) + '</select></div>' +
       '<div class="row"><span style="font-size:12.5px;opacity:.7;min-width:72px">' + esc(T.mode) + '</span><select data-m>' + modes(n.mode) + '</select></div>' +
       '<div class="row"><button type="button" data-copy>📋</button><button type="button" data-change>' + esc(T.change) + '</button>' +
@@ -568,6 +568,7 @@ async function loadShop(reset){
   if (h === 'mine' || h === 'shop') tab(h);
   try { const w = await AL.sb.rpc('my_number_wallet'); if (w.data) wallet = w.data; } catch (e) {}
   await ppoFree();
+  if (window.PPO && PPO.expiryNotice) PPO.expiryNotice(document.querySelector('.wrap') || document.body);
   if (AL.startAlerts) AL.startAlerts();
 })();
 </script>

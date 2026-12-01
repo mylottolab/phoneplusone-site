@@ -281,6 +281,20 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(P.autoNav, 0); });
   else setTimeout(P.autoNav, 0);
+  /* 🔴 2026-12-01 — 30일 안에 풀릴 일반 번호가 있으면 맨 위에 알림 (서버: ppo_numbers_expiring) */
+  P.expiryNotice = async function (host) {
+    try {
+      if (!host || document.getElementById('ppoExpiry')) return;
+      var r = await AL.sb.rpc('ppo_numbers_expiring'); var L = (r && !r.error && r.data) || [];
+      if (!L.length) return;
+      var d = document.createElement('a'); d.id = 'ppoExpiry'; d.href = 'ppo_plans.html';
+      d.style.cssText = 'display:block;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#FEF3C7;color:#78350F;text-decoration:none;font-size:14px;line-height:1.55;font-weight:700';
+      var x = L[0], day = String(x.until || '').slice(0, 10), no = String(x.number || '').replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+      d.textContent = P.en ? ('⏰ Your number ' + no + (L.length > 1 ? ' and ' + (L.length - 1) + ' more' : '') + ' will be released on ' + day + '. Choose any plan to keep it ›')
+                           : ('⏰ 내 번호 ' + no + (L.length > 1 ? ' 외 ' + (L.length - 1) + '개' : '') + '가 ' + day + '에 풀립니다. 요금제를 고르시면 그대로 지켜 드려요 ›');
+      host.insertBefore(d, host.firstChild);
+    } catch (e) {}
+  };
   P.meter = function (key, m) {
     /* m = { plan, used, plan_left, topup_left } · 음성 · 영상 · 통역은 초 단위 */
     var sec = key === 'voice' || key === 'video' || key === 'interp';
