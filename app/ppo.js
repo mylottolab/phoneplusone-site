@@ -112,11 +112,11 @@
     n.storeSubscribe(sku, ios ? sku : (yearly ? 'yearly' : 'monthly'), s.user.id);
     return true;
   };
-  P.buy = async function (sku, gift) {
+  P.buy = async function (sku, gift, target) {   // target: 'wafa' = 바로 연결 번호 (없으면 별칭 번호 · 요금 상품)
     var n = P.native();
     if (!(n && typeof n.storeBuy === 'function')) { P.toast(P.t('webOnly')); return false; }
     var s = await P.session(); if (!s) { P.needLogin(); return false; }
-    try { if (gift) sessionStorage.setItem(GK, JSON.stringify({ sku: sku, gift: gift, at: Date.now() })); else sessionStorage.removeItem(GK); } catch (e) {}
+    try { if (gift || target) sessionStorage.setItem(GK, JSON.stringify({ sku: sku, gift: gift || null, target: target || null, at: Date.now() })); else sessionStorage.removeItem(GK); } catch (e) {}
     n.storeBuy(sku);
     return true;
   };
@@ -125,30 +125,31 @@
     location.href = (AL.platform && AL.platform() === 'ios') ? 'https://apps.apple.com/account/subscriptions'
       : 'https://play.google.com/store/account/subscriptions?package=com.weaveapp.phoneplusone';
   };
-  function giftFor(sku) {
+  function intentFor(sku) {
     try {
       var g = JSON.parse(sessionStorage.getItem(GK) || 'null');
-      if (g && g.sku === sku && Date.now() - g.at < 30 * 60 * 1000) return g.gift;
+      if (g && g.sku === sku && Date.now() - g.at < 30 * 60 * 1000) return g;
     } catch (e) {}
     return null;
   }
+  function giftFor(sku) { var g = intentFor(sku); return g && g.gift || null; }
   var busy = {};
   async function verify(ev) {
     var token = ev.a; if (!token || busy[token]) return; busy[token] = true;
     var done = function (o) { try { if (P.onDone) P.onDone(o); else P.toast(o.ok ? P.t('payOk') : (o.canceled ? P.t('payCancel') : o.pending ? P.t('payPending') : (o.error || P.t('payErr')))); } catch (e) {} };
     try {
       var s = await P.session(); if (!s) throw new Error('login');
-      var gift = giftFor(ev.sku);
+      var gift = giftFor(ev.sku), it = intentFor(ev.sku), target = it && it.target || undefined;
       var res = await fetch(AL.SUPABASE_URL + '/functions/v1/ppo-verify', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token },
-        body: JSON.stringify({ productId: ev.sku, purchaseToken: token, gift: gift || undefined }) });
+        body: JSON.stringify({ productId: ev.sku, purchaseToken: token, gift: gift || undefined, target: target }) });
       var out = {}; try { out = await res.json(); } catch (e) {}
       var n = P.native();
       /* 소모성(보충권 · 선물 · 번호)과 애플 거래는 서버 확인 뒤 정리해야 다시 살 수 있습니다. 구글 구독은 서버가 확인(acknowledge)만. */
       if (out && out.consume && n && n.storeConsume) { try { n.storeConsume(token); } catch (e) {} }
       else if (out && out.ok && /^apple:/.test(token) && n && n.storeConsume) { try { n.storeConsume(token); } catch (e) {} }
       if (!res.ok || !out.ok) { done({ ok: false, canceled: !!out.canceled, pending: !!out.pending, later: !!out.later, error: out.error }); return; }
-      if (gift) { try { sessionStorage.removeItem(GK); } catch (e) {} }
+      if (it) { try { sessionStorage.removeItem(GK); } catch (e) {} }
       P._st = null; AL._plan = null;
       done(Object.assign({ ok: true, sku: ev.sku }, out));
     } catch (e) { done({ ok: false, error: P.t('payErr') }); }
@@ -256,6 +257,30 @@
     }).join('');
     document.body.appendChild(n); document.body.classList.add('has-nav');
   };
+  /* 🔴 2026-12-01 — 예전 화면(별칭 번호 · 바로 연결 번호 · 핫라인 · 통역 …)에도 같은 아래 메뉴 5칸.
+     ppo.css 는 전체 모양을 바꾸므로 그 화면에는 싣지 않고, 메뉴 모양만 여기서 넣습니다(그 화면의 바탕색 · 글자색을 그대로 씀). */
+  P.autoNav = function () {
+    var page = (location.pathname.split('/').pop() || '').toLowerCase();
+    if (/^ppo_/.test(page) || document.querySelector('nav.bottom, nav.tabbar, .ppo-nav, .ppo-legacy-nav') || document.body.dataset.nonav) return;
+    var on = /^(wafa_dial|alias_number|wafa_number)/.test(page) ? 1 : (/^alias_contacts/.test(page) ? 2 : (/^ppo_gift/.test(page) ? 3 : -1));
+    var cs = getComputedStyle(document.body), bg = cs.backgroundColor, fg = cs.color;
+    if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = getComputedStyle(document.documentElement).backgroundColor || '#fff';
+    var items = [['ppo_start.html', '🏠', 'home', 'home'], ['wafa_dial.html', '📞', 'tCall', 'voice'], ['alias_contacts.html', '👤', 'tContacts', 'contacts'],
+                 ['ppo_gift.html', '🎁', 'tGift', 'gift'], ['ppo_usage.html', '⚙️', 'tUsage', 'settings']];
+    var n = document.createElement('nav'); n.className = 'ppo-legacy-nav'; n.setAttribute('aria-label', 'menu');
+    n.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));' +
+      'padding-bottom:env(safe-area-inset-bottom);border-top:1px solid rgba(127,127,127,.28);background:' + bg + ';color:' + fg;
+    n.innerHTML = items.map(function (x, i) {
+      var ic = P.isB ? P.svg(x[3], 26) : '<span style="font-size:20px;line-height:1">' + x[1] + '</span>';
+      return '<a href="' + x[0] + '"' + (i === on ? ' aria-current="page"' : '') + ' style="height:' + (P.isB ? 68 : 62) + 'px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
+        'font-size:' + (P.isB ? 12 : 11) + 'px;text-decoration:none;color:inherit;' + (i === on ? 'font-weight:900' : 'opacity:.72') + '">' + ic + P.t(x[2]) + '</a>';
+    }).join('');
+    document.body.appendChild(n);
+    var pb = parseFloat(cs.paddingBottom) || 0;
+    document.body.style.paddingBottom = 'calc(' + Math.max(pb, 0) + 'px + ' + (P.isB ? 72 : 66) + 'px + env(safe-area-inset-bottom))';
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(P.autoNav, 0); });
+  else setTimeout(P.autoNav, 0);
   P.meter = function (key, m) {
     /* m = { plan, used, plan_left, topup_left } · 음성 · 영상 · 통역은 초 단위 */
     var sec = key === 'voice' || key === 'video' || key === 'interp';

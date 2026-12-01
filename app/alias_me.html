@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="alias_theme.css?v=20261021d">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="alias_common.js?v=20261124d"></script>
+<script src="alias_common.js?v=20261201a"></script>
 <script src="burum_partner_ref.js?v=20261029"></script>
 <!-- 🔴 2026-09-13 — 사진 압축(AL.compressImage)이 여기 있습니다 -->
 <script src="alias_media.js?v=20260928b"></script>
@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", function(){
      style="display:none;align-items:center;gap:12px;margin:4px 0 14px;padding:12px 14px;border-radius:16px;text-decoration:none;color:inherit;border:1px solid rgba(228,87,46,.55);background:rgba(228,87,46,.08)">
     <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true" style="flex:none"><circle cx="17" cy="17" r="14" fill="none" stroke="#E4572E" stroke-width="3"></circle><circle cx="17" cy="17" r="6.5" fill="#E4572E"></circle></svg>
     <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
-      <b style="font-size:15px">누름 · 한 사람과 바로</b>
+      <b style="font-size:15px">핫라인 · 한 사람과 바로</b>
       <span style="font-size:12.5px;opacity:.8">엄마 · 아들 · 우리 자기 — 바탕화면 아이콘을 누르면 바로 전화</span>
     </span>
     <span style="margin-left:auto;font-size:20px;opacity:.6">›</span>
@@ -898,9 +898,12 @@ async function paintPlanRow(){
     const go = el('planGo');
     if (!now || !go) return;
 
-    if (p.state === 'paid') {
-      now.textContent = AL.t('plUntilLeft', { when: AL.fmtDate(p.until), n: d });
-      go.textContent = AL.t('plExtend');
+    if (true) {   // 🔴 2026-12-01 폰플러스원 — 자동 갱신 요금제: 상태 한 줄 + 요금제 화면으로
+      const en = AL.lang === 'en', on = p.state === 'paid';
+      now.textContent = on ? (en ? 'PhonePlusOne plan active' : '폰플러스원 요금제 이용 중') : (en ? 'No plan yet' : '아직 요금제가 없어요');
+      go.textContent = on ? (en ? 'Usage' : '남은 양 보기') : (en ? 'Plans' : '요금제 보기');
+      if (go.tagName === 'A') go.href = on ? 'ppo_usage.html' : 'ppo_plans.html';
+      else go.onclick = function(){ location.href = on ? 'ppo_usage.html' : 'ppo_plans.html'; };
     } else if (p.state === 'trial') {
       now.textContent = AL.t('plTrialLeft', { n: d }) +
         (p.bonus_ready ? ' · ' + AL.t('plBonus') : '');

@@ -42,14 +42,14 @@
 (function(){
   try {
     var ref = document.referrer || '', t = +(sessionStorage.getItem('wafa_pl') || 0);
-    var inside = /\/(alias_[a-z_]+|burum_[a-z_]+|nureum[a-z_]*|sos|support[a-z_]*)\.html/.test(ref);
-    if (!inside && !(t && Date.now() - t < 15000)) location.replace('wafa_dial.html');
+    var inside = /\/(alias_[a-z_]+|burum_[a-z_]+|nureum[a-z_]*|sos|support[a-z_]*|ppo_[a-z_]+|wafa_[a-z_]+|interp_[a-z_]+)\.html/.test(ref);
+    if (!inside && !(t && Date.now() - t < 15000)) location.replace('ppo_start.html');   /* 폰플러스원: 밖에서 바로 열면 홈으로 */
   } catch (e) {}
 })();
 </script>
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="alias_common.js?v=20261124d"></script>
+<script src="alias_common.js?v=20261201a"></script>
 <script src="alias_call.js?v=20261121a"></script>
 <script>
 /* ⚠ alias_common.js 를 못 읽으면 화면이 텅 빕니다. 글씨를 채우는 것이
@@ -483,7 +483,10 @@ function paint(){
   // 하단 탭에도 총합을 띄웁니다. 다른 탭에 있어도 눈에 띄게.
   const total = rows.reduce(function(a, r){ return a + (r.unread || 0); }, 0);
   const tab = document.getElementById('tabContacts');
-  tab.innerHTML = AL.esc(AL.t('navContacts')) +
+  const tbt = tab && tab.querySelector('.tbt');   // 폰플러스원 메뉴: 아이콘은 두고 글자 · 숫자만
+  if (tbt) tbt.innerHTML = AL.esc(AL.t('navContacts')) +
+    (total ? '<span class="tb-badge">' + AL.esc(total > 99 ? '99+' : total) + '</span>' : '');
+  else if (tab) tab.innerHTML = AL.esc(AL.t('navContacts')) +
     (total ? '<span class="tb-badge">' + AL.esc(total > 99 ? '99+' : total) + '</span>' : '');
 
   if (!list.length) {

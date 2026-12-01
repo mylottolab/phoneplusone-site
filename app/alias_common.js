@@ -120,8 +120,8 @@ AL.STR = {
 
   /* 통화기록 */
   callsTitle:  { kr:'통화기록', en:'Calls' },
-  callsEmpty:  { kr:'아직 통화가 없습니다.\n통화 기능은 다음 단계에서 붙습니다.',
-                 en:'No calls yet.\nCalling arrives in the next step.' },
+  callsEmpty:  { kr:'아직 통화가 없습니다.\n아래 [전화] 에서 걸어 보세요.',
+                 en:'No calls yet.\nTap Phone below to make one.' },
   /* 나 */
   meTitle:     { kr:'나 ⚙️ 설정', en:'You ⚙️ Settings' },
   meAliases:   { kr:'내 별칭', en:'Your aliases' },
@@ -438,8 +438,8 @@ AL.STR = {
   clMissed:   { kr:'부재중', en:'Missed' },
   clDur:      { kr:'{n}', en:'{n}' },
   clByFace:   { kr:'별칭별로 묶기', en:'Group by alias' },
-  clSoonNote: { kr:'통화는 앱이 켜져 있을 때만 받을 수 있습니다.\n잠금화면 수신은 앱으로 만들 때 붙습니다.',
-                en:'Calls only ring while the app is open.\nLock-screen ringing comes with the native app.' },
+  clSoonNote: { kr:'폰플러스원 앱을 설치하시면 화면이 꺼져 있어도 전화가 울립니다.',
+                en:'With the PhonePlusOne app installed, calls ring even when the screen is off.' },
 
   /* 메뉴판 — 이 관계에서 무엇을 쓸지 */
   mnTitle:    { kr:'이 대화방에서 쓸 것', en:'Features here' },
@@ -1075,14 +1075,14 @@ AL.STR = {
      ⚠ "보이스피싱을 막습니다" 는 쓰지 않습니다. 못 막는 경우가 있고,
        그렇게 광고했다 피해가 나면 책임 문제가 됩니다.
        대신 "모르는 사람은 걸 수 없습니다" 라는 사실만 적습니다. */
-  hlTitle:   { kr:'전화번호 없이 만납니다',
-               en:'Meet without a phone number' },
+  hlTitle:   { kr:'기존 전화망이 못 하던 일을 채웁니다',
+               en:'What your phone network can’t do, filled in' },
   hlLead1:   { kr:'중고거래 한 번에 번호를 주면 평생 남습니다.',
                en:'Sell one thing online and your number is out there forever.' },
   hlLead2:   { kr:'연애가 끝나도, 퇴사를 해도, 번호는 그대로입니다.',
                en:'Break up, quit your job — the number stays.' },
-  hlLead3:   { kr:'부름은 번호 대신 끊을 수 있는 이름을 줍니다.',
-               en:'Burum gives you a name you can cut off instead.' },
+  hlLead3:   { kr:'폰플러스원은 내 번호를 그대로 두고, 필요할 때 꺼내 쓰는 번호와 기능을 줍니다.',
+               en:'PhonePlusOne keeps your number private and gives you a second set of tools when you need them.' },
 
   hlF1T:     { kr:'상대마다 다른 내가 됩니다', en:'A different you for each person' },
   hlF1B:     { kr:'거래처에는 하나, 동창들에게는 다른 하나. 얼굴 사진도 따로 둡니다. 서로는 같은 사람인 줄 모릅니다.',
@@ -1099,10 +1099,10 @@ AL.STR = {
 
   hlCall:    { kr:'전화도 영상통화도 됩니다. 영상통화는 카메라를 켜지 않고 받을 수도 있습니다.',
                en:'Voice and video calls included — and you can answer a video call without turning your camera on.' },
-  hlPrice:   { kr:'7일 무료 체험 · 이후 월 1,300원대',
-               en:'7-day free trial · about $1.3 a month after' },
+  hlPrice:   { kr:'핫라인 · 모임방 · 가게 창구 · 긴급등록 QR · AI 통역까지 · 요금제 월 3,300원부터',
+               en:'Hotlines, rooms, shop desk, emergency QR and AI interpreting · plans from ₩3,300 a month' },
   hlStart:   { kr:'시작하기', en:'Get started' },
-  hlAgain:   { kr:'소개 다시 보기', en:'About Burum' },
+  hlAgain:   { kr:'소개 다시 보기', en:'About PhonePlusOne' },
 
   /* 🔴 2026-09-15 신설 — 초대장 인쇄 */
   prBtn:     { kr:'🖨 인쇄 · PDF 로 받기', en:'🖨 Print / Save as PDF' },
@@ -2386,10 +2386,15 @@ AL.showPlanBar = async function(where){
     btn = AL.t('plBuy');
   }
 
+  /* 🔴 2026-12-01 폰플러스원 — 요금제는 자동 갱신이라 「n일 남음 · 연장」 대신 지금 상태 한 줄 + 바로 가는 단추 */
+  var href = 'ppo_plans.html', en = AL.lang === 'en';
+  if (p.state === 'paid') { cls = 'calm'; msg = en ? 'PhonePlusOne plan active' : '폰플러스원 요금제 이용 중'; btn = en ? 'Usage' : '남은 양 보기'; href = 'ppo_usage.html'; }
+  else { cls = 'over'; msg = en ? 'Choose a plan to use every feature' : '요금제를 고르시면 모든 기능을 쓰실 수 있어요'; btn = en ? 'Plans' : '요금제 보기'; }
   bar.className = cls;
   bar.innerHTML = '<span>' + AL.esc(msg) + '</span>' +
-    '<a href="alias_buy.html">' + AL.esc(btn) + '</a>';
+    '<a href="' + href + '">' + AL.esc(btn) + '</a>';
   host.insertBefore(bar, host.firstChild);
+  return;
   /* 🔴 2026-10-20 — 끝났으면 [⏳ 하루 연장] (내일까지 연장하겠다고 약속하면 하루 더) */
   if (cls === 'over' && p.state !== 'paid' && p.state !== 'trial') AL.graceButton(bar);
 };
@@ -4739,7 +4744,9 @@ AL.topBar = async function(){
     var ACCT_ONLY = ['alias_chat.html', 'alias_phone.html'];
     var acctOnly = ACCT_ONLY.indexOf(page) >= 0;
     if (SKIP.indexOf(page) >= 0 && !acctOnly) return;
-    if (page.indexOf('nureum') === 0 || page.indexOf('wafa') === 0 || page.indexOf('ppo') === 0 || page === 'sos.html' || page === 'support.html') return;   // 🔴 2026-10-30 — 누름 화면은 따로 꾸밉니다 · 폰플러스원 화면도 따로
+    if (page.indexOf('nureum') === 0 || page.indexOf('wafa') === 0 || page.indexOf('ppo') === 0 || page === 'sos.html' || page === 'support.html') return;
+    if (window.PPO) return;   // 🔴 2026-12-01 폰플러스원 틀(ppo.js)을 쓰는 화면은 아래 메뉴로 대신합니다
+    if (document.body.classList.contains('tabbed')) return;   // 🔴 2026-12-01 폰플러스원 — 아래 탭 화면은 폰플러스원 메뉴(홈 · 전화 · 연락처 · 선물 · 나·요금)로 바꾸고 위쪽 단추 줄은 뺍니다   // 🔴 2026-10-30 — 누름 화면은 따로 꾸밉니다 · 폰플러스원 화면도 따로
     var wrap = document.querySelector('.wrap') || document.querySelector('.phwrap') || document.body;
     var tabbed = document.body.classList.contains('tabbed');
     /* MyPage · 로그아웃을 붙일 화면: 아래 탭 화면 + 대화 · 전화번호부 · 부름번호 · 동시통보 */
@@ -5457,4 +5464,32 @@ AL.openMyPage = function(){ location.href = 'ppo_usage.html'; };
     if (/^alias_buy\.html/.test(h) || /^alias_storage\.html/.test(h)) { e.preventDefault(); location.href = 'ppo_plans.html'; }
     else if (/^nureum\.html/.test(h)) { e.preventDefault(); location.href = 'ppo_start.html'; }
   }, true);
+})();
+
+
+/* 🔴 2026-12-01 폰플러스원 — 부름 화면의 아래 탭(연락처 · 통화기록 · 나)을 폰플러스원 메뉴 5칸으로.
+   그림형(B)을 고른 분은 아이콘을 크게. 연락처 탭의 안 읽은 수 표시는 그대로(id="tabContacts" · .tbt). */
+(function(){
+  function go(){
+    var nav = document.querySelector('nav.tabbar'); if (!nav || nav.dataset.ppo) return;
+    nav.dataset.ppo = '1';
+    var page = location.pathname.split('/').pop() || '';
+    var B = false; try { B = localStorage.getItem('ppo_home_mode') === 'b'; } catch (e) {}
+    var en = AL.lang === 'en';
+    var items = [['ppo_start.html', '🏠', en ? 'Home' : '홈'], ['wafa_dial.html', '📞', en ? 'Phone' : '전화'],
+                 ['alias_contacts.html', '👤', en ? 'Contacts' : '연락처'], ['ppo_gift.html', '🎁', en ? 'Gifts' : '선물'],
+                 ['ppo_usage.html', '⚙️', en ? 'Me · Plan' : '나 · 요금']];
+    var cur = page === 'alias_contacts.html' ? 2 : (page === 'alias_me.html' ? 4 : -1);
+    nav.innerHTML = items.map(function(x, i){
+      return '<a href="' + x[0] + '"' + (i === 2 ? ' id="tabContacts"' : '') + (i === cur ? ' class="on" aria-current="page"' : '') + '>' +
+        '<i aria-hidden="true">' + x[1] + '</i><span class="tbt">' + x[2] + '</span></a>';
+    }).join('');
+    nav.classList.add('ppo5'); if (B) nav.classList.add('big');
+    var st = document.createElement('style');
+    st.textContent = '.tabbar.ppo5 a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:11.5px;font-weight:700}' +
+      '.tabbar.ppo5 a i{font-style:normal;font-size:20px;line-height:1}.tabbar.ppo5.big a i{font-size:26px}.tabbar.ppo5.big a{font-size:12.5px}' +
+      '.tabbar.ppo5 a.on{color:var(--steel)}';
+    document.head.appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

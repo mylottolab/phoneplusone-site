@@ -8,11 +8,12 @@
 <link rel="stylesheet" href="wafa.css?v=20261120c">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="alias_common.js?v=20261129a"></script>
-<script src="wafa.js?v=20261121c"></script>
+<script src="alias_common.js?v=20261201a"></script>
+<script src="wafa.js?v=20261201a"></script>
 <script src="padstyle.js?v=20261119f"></script>
 <script src="wafa_home_mode.js?v=20261122b"></script>
 <script src="alias_media.js?v=20260927a"></script>
+<script src="ppo.js?v=20261201d"></script>
 <style>
 /* 폰플러스원 전화 — 앱을 열면 [번호판] [연락처] 두 화면이 바로 (2026-11-20)
    번호판 판 안의 순서: 모양 · 소리 → 누른 번호(오른쪽 ⌫) → 번호판 → 음성 · 영상 · 문자. 112 · 119 안내는 판 밖 맨 아래 */
@@ -126,13 +127,24 @@ html[lang=en] #padBar .ps-bar button{padding:6px 6px;font-size:11.5px}
 .sos{font-size:11.5px;margin-top:0;word-break:keep-all}
 /* 키가 작은 폰에서는 다이얼 아래 안내 글(사용법에 있음)과 네모 단추 높이를 줄임 */
 @media (max-height:760px){ #panel .ps-rot p{display:none} .keys button{aspect-ratio:1.9} .keys{gap:8px} .acts button{min-height:50px} }
+
+/* 🔴 2026-12-01 폰플러스원 — 로고 · 아래 메뉴 5칸 · 그림형(B) */
+.ppo-mk{font:700 17px 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.4px;text-decoration:none;color:var(--ink);gap:5px}
+.ppo-mk i{width:auto;height:22px;min-width:28px;padding:0 5px;border-radius:7px;background:#C2410C;color:#fff;font:700 13px 'Space Grotesk',sans-serif}
+.ppo-help{border:0;background:none;font-size:18px;cursor:pointer;padding:4px}
+.bottom.ppo5{grid-template-columns:repeat(5,1fr)}
+.bottom a.on{color:var(--ink)}
+.mode-b .bottom a{padding:9px 0 7px}
+.mode-b .acts button{min-height:64px;font-size:17px}
+.mode-b .keys button{font-size:30px}
+@media (max-width:400px){ .top .ppo-mk{font-size:0;gap:0} .top .ppo-mk i{font-size:13px} }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="px">
     <div class="top">
-      <div class="wf-logo"><i>W</i>PhonePlusOne</div>
+      <a class="wf-logo ppo-mk" href="ppo_start.html" aria-label="폰플러스원 홈">PhonePlus<i>+1</i></a><button type="button" id="help" class="ppo-help" aria-label="도움말">❔</button>
       <div class="mine" id="mineBox"><span data-d="myNo"></span><b id="myNo">—</b></div>
       <span id="themeHost"></span>
       <div class="wf-lang"><button data-l="ko">한</button><button data-l="en">EN</button></div>
@@ -178,11 +190,12 @@ html[lang=en] #padBar .ps-bar button{padding:6px 6px;font-size:11.5px}
     </section>
   </div>
 
-  <nav class="bottom">
-    <button id="help"><i>❔</i><span data-d="navHelp"></span></button>
-    <a href="wafa_usage.html"><i>📊</i><span data-d="navUsage"></span></a>
-    <a href="wafa_plan.html"><i>💳</i><span data-d="navPlan"></span></a>
-    <a href="wafa_start.html?home=1"><i>⚙️</i><span data-d="navSet"></span></a>
+  <nav class="bottom ppo5" aria-label="menu">
+    <a href="ppo_start.html" data-ic="home"><i>🏠</i><span>홈</span></a>
+    <a href="wafa_dial.html" class="on" aria-current="page" data-ic="voice"><i>📞</i><span>전화</span></a>
+    <a href="alias_contacts.html" data-ic="contacts"><i>👤</i><span>연락처</span></a>
+    <a href="ppo_gift.html" data-ic="gift"><i>🎁</i><span>선물</span></a>
+    <a href="ppo_usage.html" data-ic="settings"><i>⚙️</i><span>나 · 요금</span></a>
   </nav>
 </div>
 
@@ -536,6 +549,17 @@ html[lang=en] #padBar .ps-bar button{padding:6px 6px;font-size:11.5px}
   window.addEventListener('pageshow', function(ev){ if (ev.persisted) { loadRc(); loadVm(); } });
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) { loadRc(); loadVm(); } });
   var q0 = new URLSearchParams(location.search).get('n'); if (q0 && /^\d{10}$/.test(q0)) { digits = q0; draw(); }
+})();
+</script>
+<script>
+/* 폰플러스원: 그림형(B)이면 아래 메뉴를 그림 아이콘으로, 글자는 영어일 때 영어로 */
+(function(){
+  if (!window.PPO) return;
+  var L = { home: PPO.t('home'), voice: PPO.t('tCall'), contacts: PPO.t('tContacts'), gift: PPO.t('tGift'), settings: PPO.t('tUsage') };
+  document.querySelectorAll('.bottom.ppo5 a').forEach(function(a){
+    var k = a.dataset.ic; a.querySelector('span').textContent = L[k];
+    if (PPO.isB) a.querySelector('i').innerHTML = PPO.svg(k, 26);
+  });
 })();
 </script>
 </body>

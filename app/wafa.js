@@ -44,11 +44,11 @@
     subGrace: ['결제 확인 중 · {d}까지', 'Payment issue · until {d}'], subNone: ['구독 전 — 문자와 전화 받기는 무료', 'No plan — texting and answering are free'],
     textFree: ['문자 · 전화 받기는 언제나 무료', 'Texting and answering are always free'],
     /* 번호 */
-    numTitle: ['번호', 'Numbers'], mine: ['내 번호', 'My numbers'],
+    numTitle: ['바로 연결 번호', 'Direct number'], mine: ['내 번호', 'My numbers'],
     kind_free: ['무료', 'Free'], kind_bought: ['구매', 'Purchased'], kind_extra: ['하나 더', 'Extra'], kind_given: ['선물', 'Gift'],
-    freeReady: ['구독 중이라 일반 번호 하나를 무료로 받을 수 있어요. 아래에서 골라 [무료로 받기]를 누르세요.', 'With your plan, one standard number is free. Pick one below and tap [Get free].'],
-    needPlanFree: ['일반 번호 무료 받기는 구독 뒤에 됩니다.', 'Subscribe first to get your free number.'],
-    goSub: ['구독하러 가기 ›', 'Subscribe ›'],
+    freeReady: ['요금제에 일반 번호 하나가 무료로 들어 있어요. 아래에서 골라 [무료로 받기]를 누르세요.', 'Your plan includes one free standard number. Pick one below and tap [Get free].'],
+    needPlanFree: ['요금제를 고르시면 일반 번호 하나를 무료로 받습니다.', 'Choose a plan to get one standard number free.'],
+    goSub: ['요금제 보기 ›', 'See plans ›'],
     logout: ['로그아웃', 'Log out'], delAcct: ['계정 삭제', 'Delete account'], logoutAgain: ['한 번 더 누르면 로그아웃', 'Tap again to log out'],
     terms: ['이용약관(EULA)', 'Terms of Use (EULA)'], privacy: ['개인정보처리방침', 'Privacy Policy'], refund: ['취소 · 환불', 'Cancellation · Refunds'],
     toLight: ['주간으로 바꾸기', 'Switch to light'], toDark: ['야간으로 바꾸기', 'Switch to dark'],
@@ -56,7 +56,7 @@
     getNumSub: ['번호가 있어야 다른 분이 나에게 걸 수 있어요 · 구독하면 일반 번호 하나 무료', 'Others can call you once you have a number · one standard number is free with a plan'],
     credits: ['고르기권 {n}장이 있어요. 해당 등급 번호에서 [고르기권 쓰기]를 누르세요.', 'You have {n} pick pass(es). Tap [Use pass] on a number of that grade.'],
     tabN: ['일반', 'Standard'], tab3: ['★★★ 3 Stars', '★★★ 3 Stars'], tab4: ['★★★★ 4 Stars', '★★★★ 4 Stars'], tab5: ['★★★★★ 5 Stars', '★★★★★ 5 Stars'],
-    rN: ['일반 번호: 구독하면 하나 무료 · 하나 더 3,300원', 'Standard: one free with a plan · extra ₩3,300'],
+    rN: ['일반 번호: 요금제에 하나 무료 · 하나 더 3,300원', 'Standard: one free with your plan · extra ₩3,300'],
     r3: ['끝 3자리 777·888·999·000, 끝 4자리 또는 앞 4자리 연속', 'Ends in 777·888·999·000, or the first/last 4 digits run in order'],
     r4: ['앞 4자리 같은 숫자 · 가운데=끝(051 051) · 가운데·끝 같은 숫자 · 뒤 6자리 연속', 'First 4 repeat · middle = last · both repeat · last 6 run in order'],
     r5: ['뒤 6자리가 모두 같은 숫자. 10자리 · 9자리 같은 번호는 회사 보유', 'Last 6 digits identical. 9–10 identical digits are held by PhonePlusOne'],
@@ -207,6 +207,14 @@
     return true;
   };
   WF.buy = function(sku){
+    /* 🔴 2026-12-01 폰플러스원 — 바로 연결 번호 결제도 폰플러스원 상품(ppo_num_*)으로. 서버(ppo-verify)가 target 'wafa' 를 보고 이 번호에 붙입니다 */
+    var m = /^wafa_number_(extra|3|4|5)$/.exec(String(sku || ''));
+    if (m && window.PPO) {
+      if (!PPO.inApp()) { WF.toast(WF.t('webOnly')); return false; }
+      PPO.onDone = function(o){ if (WF.onDone) WF.onDone(o); };
+      PPO.buy({ extra: 'ppo_num_extra', '3': 'ppo_num_silver', '4': 'ppo_num_gold', '5': 'ppo_num_premium' }[m[1]], null, 'wafa');
+      return true;
+    }
     var n = WF.native();
     if (n && typeof n.storeBuy === 'function') { n.storeBuy(sku); return true; }
     WF.toast(WF.t('webOnly')); return false;
