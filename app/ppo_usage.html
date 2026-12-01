@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1726">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="ppo.css?v=20261201b">
+<link rel="stylesheet" href="ppo.css?v=20261201c">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261124d"></script>
-<script src="ppo.js?v=20261201b"></script>
+<script src="ppo.js?v=20261201c"></script>
 <title>나 · 요금 — 폰플러스원</title>
 </head>
 <body>
@@ -23,6 +23,36 @@
   var st;
   try { st = await PPO.status(true); } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
   var d = function (x) { return x ? new Date(x).toLocaleDateString(PPO.en ? 'en' : 'ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : ''; };
+  if (PPO.isB) {
+    var mB = st.meters || {};
+    var banner = '<div class="gb-banner">' + PPO.svg('plan', 56) + '<div class="t"><span>' + t('myPlan') + '</span>' +
+      '<b>' + (st.plan ? esc(PPO.planName(st.plan.code)) : t('noPlan')) + '</b>' +
+      (st.plan ? '<span class="pr">' + PPO.krw(st.plan.price_krw) + '<small style="font-size:12px">' + t('perMonth') + '</small></span><span>' +
+        (st.auto_renew ? t('until') : t('untilEnd')) + ' · ' + d(st.until) + (st.bonus_months ? ' (+' + st.bonus_months + (EN2 ? ' bonus mo' : '개월 덤') + ')' : '') + '</span>'
+               : '<span>' + t('allFeatures') + '</span>') + '</div></div>';
+    var meters = st.plan ? '<div class="gb-meters">' + ['voice', 'video', 'interp', 'notify', 'onetime'].map(function (k) { return PPO.meterB(k, mB[k] || {}); }).join('') +
+      '<div class="gb-meter" style="--tint:var(--g-cyan)"><div class="gb-ring" style="--p:100"><span>' + PPO.svg('storage', 34) + '</span></div><b>' + t('storage') + '</b>' +
+      '<span class="gb-big">' + PPO.krw(st.storage_gb) + '<small>GB</small></span></div></div>' : '';
+    var gwB = (st.gift_waiting || []).map(function (g) { return '<div class="gb-row" style="--tint:var(--g-orange)"><span class="ic">' + PPO.svg('gift', 30) + '</span><span class="t"><b>' +
+      esc(PPO.planName(g.plan)) + ' ' + g.months + (EN2 ? ' mo' : '개월') + '</b><span>' + (EN2 ? 'Starts when your current plan ends' : '지금 요금제가 끝나면 시작돼요') + '</span></span></div>'; }).join('');
+    var acts = [
+      PPO.tileB('ppo_plans.html', 'plan', st.plan ? t('changePlan') : t('pickPlan'), EN2 ? '6 plans' : '6가지 요금제'),
+      PPO.tileB('ppo_topup.html', 'topup', t('topup'), t('tTopupD')),
+      PPO.tileB('ppo_redeem.html', 'gift', t('giftBox'), EN2 ? 'Received · enter code' : '받은 선물 · 번호 등록'),
+      PPO.tileB('burum_numbers.html', 'number', t('tNumber'), t('tNumberD')),
+      (st.plan && st.auto_renew ? PPO.tileB('#manage', 'settings', EN2 ? 'Manage subscription' : '구독 관리', EN2 ? 'Cancel anytime' : '해지도 여기서') : ''),
+      PPO.tileB('#lang', 'lang', EN2 ? 'Language' : '언어', EN2 ? 'English → 한국어' : '한국어 → English'),
+      PPO.tileB('#out', 'out', t('logout'), '')
+    ].join('');
+    V.innerHTML = banner + meters + gwB + '<div class="gb-grid">' + acts + '</div>';
+    V.addEventListener('click', async function (e) {
+      var a = e.target.closest('[data-act]'); if (!a) return;
+      if (a.dataset.act === 'manage') PPO.manageSubs();
+      if (a.dataset.act === 'lang') { try { localStorage.setItem('alias_lang_v1', PPO.en ? 'kr' : 'en'); } catch (er) {} location.reload(); }
+      if (a.dataset.act === 'out') { await AL.sb.auth.signOut(); location.replace('ppo_start.html'); }
+    });
+    return;
+  }
   var head;
   if (st.plan) {
     head = '<div class="card navy"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="muted">' + t('myPlan') + '</span>' +

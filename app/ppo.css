@@ -110,3 +110,53 @@ input.code{font:700 17px 'Space Grotesk',sans-serif;letter-spacing:1px;text-tran
 html[lang="en"] .gb-tile.soon::after{content:"Soon"}
 .gb-tile:active,.gb-hero:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.gb-tile:active,.gb-hero:active{transform:none}}
+
+/* ── 화면A · B 바꾸기 단추 ── */
+.ppo-ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.ppo-ab button{height:36px;border-radius:9px;border:0;background:transparent;color:var(--sub);font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer;padding:0 8px;white-space:nowrap}
+.ppo-ab button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(14,23,38,.08)}
+.ppo-ab.mini{margin-left:auto;padding:3px;gap:2px;border-radius:10px;flex:0 0 auto}
+.ppo-ab.mini button{height:28px;font-size:11.5px;padding:0 8px;border-radius:8px}
+.ppo-top h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppo-ab button:focus-visible,.gb-tile:focus-visible,.gb-hero:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── 화면B 공통 ── */
+.mode-b body{font-size:16px}
+.mode-b .ppo-top h1{font-size:22px}
+.mode-b .ppo-nav a{height:68px;font-size:11.5px}
+.mode-b .ppo-nav a svg{display:block}
+.mode-b .ppo-nav a:not(.on){opacity:.72}
+button.gb-tile{border:0;font:inherit;text-align:left;cursor:pointer}
+.gb-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gb-meter{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:20px;background:var(--tint);min-width:0}
+.gb-ring{--p:0;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:6px;
+  background:conic-gradient(var(--blue) calc(var(--p) * 1%),color-mix(in srgb,var(--card) 70%,transparent) 0)}
+.gb-ring span{width:50px;height:50px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center}
+.gb-meter b{font-size:15px;font-weight:900}
+.gb-big{font:700 24px 'Space Grotesk','Noto Sans KR',sans-serif;line-height:1.15}
+.gb-big small{font:500 13px 'Noto Sans KR',sans-serif;margin-left:2px}
+.gb-top{font-size:12px;font-weight:700;color:var(--ok)}
+.gb-banner{display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;background:var(--navy);color:#FFFFFF}
+.gb-banner .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gb-banner .t b{font-size:22px;font-weight:900;line-height:1.2}
+.gb-banner .t span{font-size:13.5px;color:var(--navy-sub)}
+.gb-banner .t .pr{font:700 18px 'Space Grotesk','Noto Sans KR',sans-serif;color:#FFFFFF}
+.gb-plan{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:22px;background:var(--card);border:3px solid transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.gb-plan.on{border-color:var(--blue)}
+.gb-plan .hd{display:flex;align-items:center;gap:12px}
+.gb-plan .nm{display:flex;flex-direction:column;min-width:0;flex:1}
+.gb-plan .nm b{font-size:20px;font-weight:900}
+.gb-plan .pr{font:700 22px 'Space Grotesk','Noto Sans KR',sans-serif;white-space:nowrap}
+.gb-plan .pr small{font:500 12px 'Noto Sans KR',sans-serif;color:var(--sub)}
+.gb-plan .ic4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gb-plan .ic4 span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:700;text-align:center}
+.gb-badge{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font:900 20px 'Noto Sans KR',sans-serif;flex:0 0 auto}
+.gb-buy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:20px;background:var(--tint);min-width:0;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gb-buy .pr{margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--accent);color:#FFFFFF;font:700 14px 'Space Grotesk','Noto Sans KR',sans-serif}
+.gb-buy:disabled{opacity:.55;cursor:default}
+.gb-list{display:flex;flex-direction:column;gap:8px}
+.gb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card);text-decoration:none;color:inherit;border:0;font:inherit;text-align:left;cursor:pointer;width:100%}
+.gb-row .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.gb-row .t b{font-size:16px}
+.gb-row .t span{font-size:12.5px;color:var(--sub)}
+.gb-row .ic{width:44px;height:44px;border-radius:14px;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:0 0 auto}

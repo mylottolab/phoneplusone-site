@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1726">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="ppo.css?v=20261201b">
+<link rel="stylesheet" href="ppo.css?v=20261201c">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261124d"></script>
-<script src="ppo.js?v=20261201b"></script>
+<script src="ppo.js?v=20261201c"></script>
 <title>요금제 — 폰플러스원</title>
 </head>
 <body>
@@ -27,7 +27,37 @@
   } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
   var yearly = false, pick = (st.plan && st.plan.code) || 'plus';
   var mins = function (v) { return v == null ? t('unlimited') : PPO.krw(v) + t('min'); };
+  var BADGE = { essential: ['#64748B', '에', 'E'], lite: ['#0891B2', '라', 'L'], basic: ['#2563EB', '베', 'B'], plus: ['#C2410C', '플', 'P'], pro: ['#7C3AED', '프', 'P'], signature: ['#0E1726', '시', 'S'] };
+  function drawB() {
+    var cards = plans.map(function (p) {
+      var cur = st.plan && st.plan.code === p.code, bd = BADGE[p.code] || ['#334155', '?', '?'];
+      var price = yearly ? p.price_krw * 12 : p.price_krw;
+      var chip = function (k, v) { return '<span>' + PPO.svg(k, 26) + v + '</span>'; };
+      return '<button class="gb-plan' + (p.code === pick ? ' on' : '') + '" data-c="' + p.code + '">' +
+        '<div class="hd"><span class="gb-badge" style="background:' + bd[0] + '">' + bd[PPO.en ? 2 : 1] + '</span>' +
+        '<span class="nm"><b>' + esc(PPO.planName(p.code)) + '</b>' + (cur ? '<span class="tag ok" style="align-self:flex-start">' + t('current') + '</span>' : '') + '</span>' +
+        '<span class="pr">' + PPO.krw(price) + '<small>' + (yearly ? t('perYear') : t('perMonth')) + '</small></span></div>' +
+        '<div class="ic4">' + chip('voice', mins(p.voice_min)) + chip('video', mins(p.video_min)) + chip('interp', mins(p.interp_min)) + chip('storage', p.storage_gb + 'GB') + '</div></button>';
+    }).join('');
+    var sel = plans.filter(function (p) { return p.code === pick; })[0];
+    var isCur = st.plan && st.plan.code === pick;
+    V.innerHTML = '<div class="seg" role="group"><button data-y="0" class="' + (yearly ? '' : 'on') + '">' + t('monthly') + '</button><button data-y="1" class="' + (yearly ? 'on' : '') + '">' + t('yearly') + '</button></div>' +
+      cards +
+      '<button class="btn" id="go" style="height:58px;font-size:17px"' + (isCur && !yearly ? ' disabled' : '') + '>' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
+        ' · ' + (st.plan ? t('change') : t('start')) + '</button>' +
+      '<p class="note">' + t('allFeatures') + '<br>' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
+    wire();
+  }
+  function wire() {
+    V.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { pick = b.dataset.c; draw(); }; });
+    V.querySelectorAll('[data-y]').forEach(function (b) { b.onclick = function () { yearly = b.dataset.y === '1'; draw(); }; });
+    document.getElementById('go').onclick = async function () {
+      var b = this; b.disabled = true; PPO.toast(t('paying'));
+      if (!(await PPO.subscribe(pick, yearly))) b.disabled = false;
+    };
+  }
   function draw() {
+    if (PPO.isB) return drawB();
     var cards = plans.map(function (p) {
       var cur = st.plan && st.plan.code === p.code;
       var price = yearly ? p.price_krw * 12 : p.price_krw;

@@ -173,17 +173,87 @@
   };
 
   /* ── 화면 틀 ─────────────────────────────────────────────────── */
+  /* ── 화면A(체계형) · 화면B(그림형) — 앱 전체에 적용, 고른 것은 이 휴대폰에 기억 ── */
+  var MK = 'ppo_home_mode';
+  P.mode = (function () { try { return localStorage.getItem(MK) === 'b' ? 'b' : 'a'; } catch (e) { return 'a'; } })();
+  P.isB = P.mode === 'b';
+  if (P.isB) document.documentElement.classList.add('mode-b');
+  P.setMode = function (m) { try { localStorage.setItem(MK, m === 'b' ? 'b' : 'a'); } catch (e) {} location.reload(); };
+  P.modeSwitch = function (cls) {
+    return '<div class="ppo-ab ' + (cls || '') + '" role="group" aria-label="' + (P.en ? 'Screen style' : '화면 형태') + '">' +
+      '<button type="button" data-ab="a" class="' + (P.isB ? '' : 'on') + '" aria-pressed="' + !P.isB + '">' + (P.en ? 'A · List' : 'A 체계형') + '</button>' +
+      '<button type="button" data-ab="b" class="' + (P.isB ? 'on' : '') + '" aria-pressed="' + P.isB + '">' + (P.en ? 'B · Visual' : 'B 그림형') + '</button></div>';
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ab]');
+    if (b && (b.dataset.ab === 'b') !== P.isB) P.setMode(b.dataset.ab);
+  });
+
   P.top = function (title, back) {
     var h = document.createElement('header'); h.className = 'ppo-top';
     h.innerHTML = (back ? '<a class="ppo-back" href="' + P.esc(back) + '" aria-label="' + P.t('back') + '">‹</a>' : '<span class="ppo-mark">PhonePlus<b>+1</b></span>') +
-      (title ? '<h1>' + P.esc(title) + '</h1>' : '');
+      (title ? '<h1>' + P.esc(title) + '</h1>' : '') + P.modeSwitch('mini');
     document.body.prepend(h);
   };
+
+  /* 그림형 그림 — 모두 이 파일 안의 SVG (밖에서 불러오지 않음) */
+  var HAND = 'M23.6 28.4c2.7 5.3 7 9.6 12.4 12.4l4.1-4.1c.5-.5 1.3-.7 1.9-.4 2.1.7 4.4 1.1 6.7 1.1 1 0 1.9.8 1.9 1.9v6.5c0 1-.8 1.9-1.9 1.9C31.2 47.6 16.4 32.8 16.4 15.3c0-1 .8-1.9 1.9-1.9h6.6c1 0 1.9.8 1.9 1.9 0 2.3.4 4.6 1.1 6.7.2.7 0 1.4-.5 1.9l-3.8 4.5z';
+  P.G = {
+    call: '<circle cx="32" cy="32" r="28" fill="#FFFFFF" opacity=".16"/><path fill="#FFFFFF" d="' + HAND + '" transform="translate(-1 2) scale(.92)"/>',
+    voice: '<circle cx="32" cy="32" r="26" fill="#2563EB"/><path fill="#FFFFFF" d="' + HAND + '" transform="translate(6 8) scale(.72)"/>',
+    video: '<rect x="6" y="16" width="36" height="32" rx="8" fill="#7C3AED"/><path d="M42 27l15-8v26l-15-8z" fill="#C4B5FD"/><circle cx="24" cy="32" r="6" fill="#FFFFFF"/>',
+    contacts: '<circle cx="24" cy="24" r="9" fill="#2563EB"/><path d="M8 50c1.5-9 8-14 16-14s14.5 5 16 14z" fill="#2563EB"/><circle cx="43" cy="27" r="7" fill="#93C5FD"/><path d="M33 50c1.3-7.5 5.4-11.5 10-11.5S51.7 42.5 53 50z" fill="#93C5FD"/>',
+    interp: '<rect x="6" y="10" width="32" height="24" rx="8" fill="#0F766E"/><path d="M14 34l-2 9 9-9z" fill="#0F766E"/><text x="22" y="28" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="900" font-size="15" fill="#FFFFFF">가</text><rect x="26" y="26" width="32" height="24" rx="8" fill="#5EEAD4"/><path d="M50 50l2 8-9-8z" fill="#5EEAD4"/><text x="42" y="44" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#0E1726">A</text>',
+    hotline: '<circle cx="32" cy="32" r="25" fill="#FECACA"/><circle cx="32" cy="32" r="18" fill="#DC2626"/><path fill="#FFFFFF" d="M27.3 29.6c1.6 3.1 4.1 5.6 7.2 7.2l2.4-2.4c.3-.3.8-.4 1.1-.2 1.2.4 2.6.6 3.9.6.6 0 1.1.5 1.1 1.1v3.8c0 .6-.5 1.1-1.1 1.1-10.2 0-18.5-8.3-18.5-18.5 0-.6.5-1.1 1.1-1.1h3.8c.6 0 1.1.5 1.1 1.1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1z" transform="translate(-2.5 -2.5)"/>',
+    room: '<rect x="5" y="12" width="34" height="22" rx="9" fill="#7C3AED"/><circle cx="15" cy="23" r="2.6" fill="#FFFFFF"/><circle cx="22" cy="23" r="2.6" fill="#FFFFFF"/><circle cx="29" cy="23" r="2.6" fill="#FFFFFF"/><rect x="24" y="30" width="34" height="22" rx="9" fill="#C4B5FD"/><path d="M50 52l3 7-10-7z" fill="#C4B5FD"/><path d="M12 34l-3 7 10-7z" fill="#7C3AED"/>',
+    shop: '<rect x="10" y="28" width="44" height="26" rx="3" fill="#FFFFFF" stroke="#BE185D" stroke-width="3"/><path d="M8 16h48l-4 13H12z" fill="#BE185D"/><path d="M20 16l-2 13M32 16v13M44 16l2 13" stroke="#FFFFFF" stroke-width="3"/><rect x="27" y="38" width="10" height="16" rx="2" fill="#F9A8D4"/><rect x="15" y="35" width="8" height="7" rx="1.5" fill="#F9A8D4"/><rect x="41" y="35" width="8" height="7" rx="1.5" fill="#F9A8D4"/>',
+    car: '<path d="M8 38l5-13c1-2.6 3.5-4 6.2-4h25.6c2.7 0 5.2 1.4 6.2 4l5 13v9c0 1.7-1.3 3-3 3H11c-1.7 0-3-1.3-3-3z" fill="#CA8A04"/><path d="M16 25h32l3.5 11h-39z" fill="#FEF08A"/><circle cx="19" cy="48" r="5.5" fill="#0E1726"/><circle cx="45" cy="48" r="5.5" fill="#0E1726"/><rect x="25" y="40" width="14" height="6" rx="1.5" fill="#FFFFFF"/>',
+    qr: '<path d="M32 6l22 8v16c0 14-9.5 24-22 28C19.5 54 10 44 10 30V14z" fill="#0E7490"/><rect x="20" y="19" width="10" height="10" rx="1.5" fill="#FFFFFF"/><rect x="34" y="19" width="10" height="10" rx="1.5" fill="#FFFFFF"/><rect x="20" y="33" width="10" height="10" rx="1.5" fill="#FFFFFF"/><rect x="23" y="22" width="4" height="4" fill="#0E7490"/><rect x="37" y="22" width="4" height="4" fill="#0E7490"/><rect x="23" y="36" width="4" height="4" fill="#0E7490"/><rect x="34" y="33" width="4" height="4" fill="#FFFFFF"/><rect x="40" y="39" width="4" height="4" fill="#FFFFFF"/><rect x="34" y="39" width="4" height="4" fill="#A5F3FC"/>',
+    number: '<rect x="10" y="8" width="44" height="48" rx="10" fill="#0E1726"/><g fill="#FFFFFF"><circle cx="22" cy="21" r="3.2"/><circle cx="32" cy="21" r="3.2"/><circle cx="42" cy="21" r="3.2"/><circle cx="22" cy="31" r="3.2"/><circle cx="32" cy="31" r="3.2"/><circle cx="42" cy="31" r="3.2"/><circle cx="22" cy="41" r="3.2"/><circle cx="32" cy="41" r="3.2"/></g><rect x="37" y="36" width="15" height="11" rx="3.5" fill="#C2410C"/><text x="44.5" y="44.6" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="8.5" fill="#FFFFFF">+1</text>',
+    gift: '<rect x="10" y="26" width="44" height="28" rx="4" fill="#EA580C"/><rect x="7" y="18" width="50" height="11" rx="3" fill="#FB923C"/><rect x="29" y="18" width="6" height="36" fill="#FFFFFF"/><path d="M32 18c-4-8-14-9-14-3 0 4 7 4 14 3zM32 18c4-8 14-9 14-3 0 4-7 4-14 3z" fill="#FED7AA" stroke="#EA580C" stroke-width="2"/>',
+    topup: '<rect x="8" y="18" width="42" height="28" rx="6" fill="none" stroke="#15803D" stroke-width="4"/><rect x="50" y="26" width="6" height="12" rx="2" fill="#15803D"/><rect x="13" y="23" width="14" height="18" rx="2.5" fill="#86EFAC"/><path d="M38 25v14M31 32h14" stroke="#15803D" stroke-width="4" stroke-linecap="round"/>',
+    notify: '<path d="M10 26h10l22-12v36L20 38H10z" fill="#D97706"/><rect x="14" y="38" width="8" height="14" rx="3" fill="#FCD34D"/><path d="M48 24c4 3 4 13 0 16M53 19c7 6 7 20 0 26" stroke="#D97706" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+    onetime: '<path d="M8 20h48v8a5 5 0 0 0 0 10v8H8v-8a5 5 0 0 0 0-10z" fill="#DB2777"/><path d="M24 22v22" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="3 3"/><text x="40" y="37" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="13" fill="#FFFFFF">1×</text>',
+    storage: '<path d="M18 46h30a10 10 0 0 0 1-20 14 14 0 0 0-27-3 11 11 0 0 0-4 23z" fill="#0891B2"/><path d="M32 30v12M26 36l6-6 6 6" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    plan: '<rect x="10" y="10" width="44" height="44" rx="12" fill="#0E1726"/><path d="M20 34l8 8 16-18" stroke="#FDBA74" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    settings: '<circle cx="32" cy="32" r="22" fill="#64748B"/><circle cx="32" cy="32" r="8" fill="#FFFFFF"/><g stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"><path d="M32 14v6M32 44v6M14 32h6M44 32h6M19 19l4 4M41 41l4 4M19 45l4-4M41 23l4-4"/></g>',
+    lang: '<circle cx="32" cy="32" r="23" fill="#0F766E"/><path d="M9 32h46M32 9c8 7 8 39 0 46M32 9c-8 7-8 39 0 46" stroke="#FFFFFF" stroke-width="3" fill="none"/>',
+    out: '<rect x="10" y="12" width="26" height="40" rx="5" fill="#94A3B8"/><path d="M30 32h24M46 24l8 8-8 8" stroke="#B91C1C" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    home: '<path d="M10 30L32 12l22 18v22H40V38H24v14H10z" fill="#C2410C"/>'
+  };
+  P.svg = function (k, size) { return '<svg viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true">' + (P.G[k] || '') + '</svg>'; };
+  P.TINT = { voice: '--g-blue', video: '--g-violet', interp: '--g-teal', notify: '--g-yellow', onetime: '--g-pink', storage: '--g-cyan',
+             contacts: '--g-blue', hotline: '--g-red', room: '--g-violet', shop: '--g-pink', car: '--g-yellow', qr: '--g-cyan',
+             number: '--g-gray', gift: '--g-orange', topup: '--g-green', plan: '--g-gray', settings: '--g-gray', lang: '--g-teal', out: '--g-red' };
+  /* 그림형 남은 양: 둥근 게이지 + 큰 숫자 */
+  P.meterB = function (key, m) {
+    var sec = key === 'voice' || key === 'video' || key === 'interp';
+    var unit = sec ? P.t('min') : (key === 'notify' ? P.t('people') : P.t('count'));
+    var f = function (v) { return P.krw(sec ? Math.floor((v || 0) / 60) : (v || 0)); };
+    var unl = m.plan === null;
+    var pct = unl ? 100 : (m.plan > 0 ? Math.max(0, Math.min(100, Math.round(100 * (m.plan_left || 0) / m.plan))) : 0);
+    return '<div class="gb-meter" style="--tint:var(' + (P.TINT[key] || '--g-gray') + ')">' +
+      '<div class="gb-ring" style="--p:' + pct + '"><span>' + P.svg(key, 34) + '</span></div>' +
+      '<b>' + P.t(key) + '</b><span class="gb-big">' + (unl ? P.t('unlimited') : f(m.plan_left) + '<small>' + unit + '</small>') + '</span>' +
+      (unl ? '' : '<span class="gb-d">/ ' + f(m.plan) + unit + '</span>') +
+      (m.topup_left > 0 ? '<span class="gb-top">+ ' + P.t('topLeft') + ' ' + f(m.topup_left) + unit + '</span>' : '') + '</div>';
+  };
+  /* 그림형 큰 타일 하나 */
+  P.tileB = function (href, key, title, desc, soon) {
+    var inner = '<span class="gb-ill">' + P.svg(key, 54) + '</span><b>' + P.esc(title) + '</b>' + (desc ? '<span class="gb-d">' + desc + '</span>' : '');
+    var st = ' style="--tint:var(' + (P.TINT[key] || '--g-gray') + ')"';
+    if (soon) return '<div class="gb-tile soon"' + st + ' aria-disabled="true">' + inner + '</div>';
+    if (href && href.charAt(0) === '#') return '<button type="button" class="gb-tile" data-act="' + href.slice(1) + '"' + st + '>' + inner + '</button>';
+    return '<a class="gb-tile" href="' + href + '"' + st + '>' + inner + '</a>';
+  };
   P.nav = function (on) {
-    var items = [['ppo_start.html', '🏠', 'home'], ['wafa_dial.html', '📞', 'tCall'], ['alias_contacts.html', '👤', 'tContacts'],
-                 ['ppo_gift.html', '🎁', 'tGift'], ['ppo_usage.html', '⚙️', 'tUsage']];
+    var items = [['ppo_start.html', '🏠', 'home', 'home'], ['wafa_dial.html', '📞', 'tCall', 'voice'], ['alias_contacts.html', '👤', 'tContacts', 'contacts'],
+                 ['ppo_gift.html', '🎁', 'tGift', 'gift'], ['ppo_usage.html', '⚙️', 'tUsage', 'settings']];
     var n = document.createElement('nav'); n.className = 'ppo-nav'; n.setAttribute('aria-label', 'menu');
-    n.innerHTML = items.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === on ? ' class="on" aria-current="page"' : '') + '><span>' + x[1] + '</span>' + P.t(x[2]) + '</a>'; }).join('');
+    n.innerHTML = items.map(function (x) {
+      var ic = P.isB ? P.svg(x[3], 26) : x[1];
+      return '<a href="' + x[0] + '"' + (x[2] === on ? ' class="on" aria-current="page"' : '') + '><span>' + ic + '</span>' + P.t(x[2]) + '</a>';
+    }).join('');
     document.body.appendChild(n); document.body.classList.add('has-nav');
   };
   P.meter = function (key, m) {

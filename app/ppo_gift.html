@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1726">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="ppo.css?v=20261201b">
+<link rel="stylesheet" href="ppo.css?v=20261201c">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261124d"></script>
-<script src="ppo.js?v=20261201b"></script>
+<script src="ppo.js?v=20261201c"></script>
 <title>선물하기 — 폰플러스원</title>
 </head>
 <body>
@@ -38,7 +38,7 @@
     var sel = prods.filter(function (p) { return p.sku === S.sku; })[0];
     var max = sel.kind === 'gift_month' ? 24 : 10;
     if (S.qty > max) S.qty = max;
-    V.innerHTML =
+    V.innerHTML = (PPO.isB ? '<div class="gb-banner">' + PPO.svg('gift', 56) + '<div class="t"><b>' + t('gift') + '</b><span>' + t('tGiftD') + '</span></div></div>' : '') +
       '<div class="card"><span class="label">1 · ' + (EN ? 'Recipient' : '받는 분') + '</span>' +
         '<div class="seg"><button data-w="id" class="' + (S.way === 'id' ? 'on' : '') + '">' + (EN ? 'By @ID' : '아이디로 바로') + '</button>' +
         '<button data-w="link" class="' + (S.way === 'link' ? 'on' : '') + '">' + (EN ? 'Gift code · link' : '상품권 번호 · 링크') + '</button></div>' +
@@ -50,10 +50,16 @@
       '<div class="card"><span class="label">2 · ' + (EN ? 'Gift' : '선물할 것') + '</span>' +
         '<div class="seg"><button data-c="plan" class="' + (S.cat === 'plan' ? 'on' : '') + '">' + (EN ? 'Plan pass' : '요금제') + '</button>' +
         '<button data-c="topup" class="' + (S.cat === 'topup' ? 'on' : '') + '">' + (EN ? 'Top-up · interpreting' : '보충권 · 통역') + '</button></div>' +
-        list.map(function (p) {
+        (PPO.isB
+          ? '<div class="gb-grid">' + list.map(function (p) {
+              var key = p.kind === 'gift_month' ? 'plan' : p.meter;
+              return '<button class="gb-buy" data-s="' + p.sku + '" style="--tint:var(' + (PPO.TINT[key] || '--g-gray') + ');' + (p.sku === S.sku ? 'outline:3px solid var(--blue);outline-offset:-3px' : '') + '">' +
+                PPO.svg(key, 40) + '<b style="font-size:15px">' + esc(name(p)) + '</b><span class="pr">' + PPO.krw(p.price_krw) + t('won') + '</span></button>';
+            }).join('') + '</div>'
+          : list.map(function (p) {
           return '<button class="plan' + (p.sku === S.sku ? ' on' : '') + '" data-s="' + p.sku + '" style="text-align:left;font:inherit;color:inherit;cursor:pointer;padding:10px 14px">' +
             '<div class="hd"><b style="font-size:15px">' + esc(name(p)) + '</b><span class="pr">' + PPO.krw(p.price_krw) + '<small>' + t('won') + '</small></span></div></button>';
-        }).join('') +
+        }).join('')) +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14px">' +
           (sel.kind === 'gift_month' ? (EN ? 'How many months?' : '몇 장(몇 달)?') : (EN ? 'Quantity' : '수량')) + '</b>' +
           (sel.kind === 'gift_month' ? '<span class="note">' + (EN ? 'Several passes add up' : '여러 장이면 쓰는 기간이 이어져요') + '</span>' : '') + '</span>' +
