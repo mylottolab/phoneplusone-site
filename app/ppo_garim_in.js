@@ -35,21 +35,52 @@
     var h = a.getAttribute('href') || '';
     if (PAY.test(h)) { e.preventDefault(); e.stopPropagation(); location.href = ROOT + 'ppo_plans.html'; }
   }, true);
+  var EN = /^en/.test(get('alias_lang_v1') || '');
+  var ent = null; try { ent = JSON.parse(get('ppo_garim_ent') || 'null'); } catch (e) {}
+  var hasPlan = !!(ent && ent.plan && ent.until && new Date(ent.until) > new Date());
+
   var css = document.createElement('style');
   css.textContent =
     '.store-btns,.storebtn,[data-ios][data-play],#toBurum{display:none!important}' +
-    '#ppoHome{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
-    'display:flex;align-items:center;gap:4px;padding:9px 14px;border-radius:999px;background:#1d4ed8;color:#fff;font:700 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;' +
-    'text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92}';
+    (hasPlan ? '#subReminderBanner{display:none!important}' : '') +
+    /* 오른쪽 가장자리 작은 손잡이 — 메뉴를 가리지 않게. 위아래로 끌어 옮길 수 있고 자리를 기억합니다 */
+    '#ppoHome{position:fixed;right:0;top:var(--ppo-home-top,42%);z-index:2147483000;width:34px;padding:10px 0 9px 3px;' +
+    'display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px 0 0 14px;background:#1d4ed8;color:#fff;' +
+    'font:800 10px/1.15 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-decoration:none;' +
+    'box-shadow:-2px 3px 12px rgba(0,0,0,.28);opacity:.88;touch-action:none;-webkit-user-select:none;user-select:none;' +
+    'padding-right:env(safe-area-inset-right,0px)}' +
+    '#ppoHome svg{width:18px;height:18px}#ppoHome span{writing-mode:vertical-rl;letter-spacing:1px}';
   (document.head || document.documentElement).appendChild(css);
 
-  /* ③ 홈 단추 */
+  /* ③ 홈 손잡이 */
   function addHome() {
     if (document.getElementById('ppoHome') || !document.body) return;
-    var en = /^en/.test(get('alias_lang_v1') || '');
     var a = document.createElement('a');
-    a.id = 'ppoHome'; a.href = ROOT + 'ppo_start.html'; a.textContent = en ? '‹ PhonePlusOne' : '‹ 폰플러스원';
+    a.id = 'ppoHome'; a.href = ROOT + 'ppo_start.html';
+    a.setAttribute('aria-label', EN ? 'PhonePlusOne home' : '폰플러스원 홈');
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>' + (EN ? 'PPO' : '폰플러스원') + '</span>';
+    var top = +get('ppo_home_top'); if (top > 5 && top < 90) document.documentElement.style.setProperty('--ppo-home-top', top + '%');
+    var y0 = null, t0 = 0, moved = false;
+    a.addEventListener('pointerdown', function (e) { y0 = e.clientY; t0 = a.getBoundingClientRect().top; moved = false; try { a.setPointerCapture(e.pointerId); } catch (x) {} });
+    a.addEventListener('pointermove', function (e) {
+      if (y0 === null) return;
+      var dy = e.clientY - y0; if (!moved && Math.abs(dy) < 6) return;
+      moved = true;
+      var pct = Math.min(88, Math.max(8, (t0 + dy) / innerHeight * 100));
+      document.documentElement.style.setProperty('--ppo-home-top', pct + '%');
+      try { localStorage.setItem('ppo_home_top', pct.toFixed(1)); } catch (x) {}
+    });
+    a.addEventListener('pointerup', function () { y0 = null; });
+    a.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } });
     document.body.appendChild(a);
+
+    /* 요금제가 없을 때 가림콜 구독 안내 → 폰플러스원 요금제 안내로 */
+    var b = document.getElementById('subReminderBanner');
+    if (b && !hasPlan) {
+      b.removeAttribute('data-i18n');
+      b.innerHTML = EN ? '💡 Pick a PhonePlusOne plan first to use this. <a href="' + ROOT + 'ppo_plans.html">See plans</a>'
+                       : '💡 폰플러스원 요금제를 먼저 고르시면 바로 쓰실 수 있어요. <a href="' + ROOT + 'ppo_plans.html">요금제 보기</a>';
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addHome); else addHome();
 })();
