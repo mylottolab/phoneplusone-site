@@ -55,6 +55,10 @@
     tRoomD: ['모임 · 동창 단톡방', 'Group chat rooms'], tShopD: ['가게 손님 창구', 'Desk for your shop'], tCarD: ['번호 없이 주차 연락', 'Parking contact, no number'], tQrD: ['차 · 물건 · 아이 비상연락', 'Emergency contact QR'],
     tUsage: ['나 · 요금', 'Me · Plan'], tGift: ['선물', 'Gifts'],
     weaveNo: ['내 위브번호', 'My Weave numbers'], noNumber: ['아직 번호가 없어요', 'No number yet'], getNumber: ['번호 받기', 'Get a number'], getFree: ['필요하면 무료로 받기', 'Get one free if needed'],
+    aliasHelpQ: ['별칭 번호가 뭔가요?', 'What is an alias number?'],
+    aliasHelpT: ['꼭 받지 않으셔도 돼요 — 필요한 경우에만', 'Optional — only if you need it'],
+    aliasHelpB: ['평소에는 위의 <b>바로 연결 번호</b> 하나면 충분합니다.<br>별칭 번호는 중고거래 · 처음 만나는 사람처럼 <b>내 번호를 알려 주기 싫은 상대</b>에게 주는 두 번째 번호예요. 걸려 오면 바로 울리지 않고, <b>내가 수락해야</b> 연결됩니다.<br>요금제에 무료로 들어 있으니, 필요해지면 그때 받으세요.',
+                 'For everyday calls, your <b>direct number</b> above is all you need.<br>An alias number is a second number for people you <b>don’t want to give your number to</b> — online sellers, first meetings. Calls don’t ring right away; they connect <b>only when you accept</b>.<br>It’s included free in your plan, so get one only when you need it.'],
     numNote: ['위브번호는 위브 사용자끼리만 연결되는 앱 전용 번호입니다. 112 · 119 등 긴급전화는 휴대폰의 기본 전화를 이용해 주세요.',
               'Weave numbers connect only between Weave users. For 112 / 119 and other emergencies, use your phone’s built-in dialer.'],
   };
