@@ -35,6 +35,13 @@
     var h = a.getAttribute('href') || '';
     if (PAY.test(h)) { e.preventDefault(); e.stopPropagation(); location.href = ROOT + 'ppo_plans.html'; }
   }, true);
+  /* 글 칸을 누르면 아이폰이 화면을 확대해 오른쪽이 잘리던 것 — 확대를 막고 폭을 화면에 맞춥니다 */
+  function fitViewport() {
+    var v = document.querySelector('meta[name=viewport]');
+    if (!v) { v = document.createElement('meta'); v.name = 'viewport'; (document.head || document.documentElement).appendChild(v); }
+    v.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
+  }
+  fitViewport(); document.addEventListener('DOMContentLoaded', fitViewport);
   var EN = /^en/.test(get('alias_lang_v1') || '');
   var ent = null; try { ent = JSON.parse(get('ppo_garim_ent') || 'null'); } catch (e) {}
   var hasPlan = !!(ent && ent.plan && ent.until && new Date(ent.until) > new Date());
