@@ -9,7 +9,7 @@
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261201a"></script>
-<script src="ppo.js?v=20261201e"></script>
+<script src="ppo.js?v=20261202a"></script>
 <title>폰플러스원</title>
 </head>
 <body>
@@ -62,8 +62,8 @@
 
   var T = [
     ['wafa_dial.html', '📞', 'tCall', 'tCallD'], ['alias_contacts.html', '👤', 'tContacts', 'tContactsD'], ['interp_face.html', '🌐', 'tInterp', 'tInterpD'],
-    ['nureum.html', '📟', 'tHotline', 'tHotlineD'], [null, '💬', 'tRoom', 'soon'], [null, '🏪', 'tShop', 'soon'],
-    [null, '🚗', 'tCar', 'soon'], [null, '🛟', 'tQr', 'soon'], ['ppo_topup.html', '➕', 'tTopup', 'tTopupD'],
+    ['nureum.html', '📟', 'tHotline', 'tHotlineD'], ['ppo_garim.html?go=room', '💬', 'tRoom', 'tRoomD'], ['ppo_garim.html?go=shop', '🏪', 'tShop', 'tShopD'],
+    ['ppo_garim.html?go=car', '🚗', 'tCar', 'tCarD'], ['ppo_garim.html?go=qr', '🛟', 'tQr', 'tQrD'], ['ppo_topup.html', '➕', 'tTopup', 'tTopupD'],
   ];
 
   /* ── 화면A(체계형) · 화면B(그림형) — 앱 전체 설정(ppo.js). 홈에서는 위쪽 작은 단추 대신 큰 단추로 ── */
@@ -85,10 +85,10 @@
     ['alias_contacts.html', 'contacts', 'tContacts', 'tContactsD', '--g-blue'],
     ['interp_face.html', 'interp', 'tInterp', 'tInterpD', '--g-teal'],
     ['nureum.html', 'hotline', 'tHotline', 'tHotlineD', '--g-red'],
-    [null, 'room', 'tRoom', 'soon', '--g-violet'],
-    [null, 'shop', 'tShop', 'soon', '--g-pink'],
-    [null, 'car', 'tCar', 'soon', '--g-yellow'],
-    [null, 'qr', 'tQr', 'soon', '--g-cyan'],
+    ['ppo_garim.html?go=room', 'room', 'tRoom', 'tRoomD', '--g-violet'],
+    ['ppo_garim.html?go=shop', 'shop', 'tShop', 'tShopD', '--g-pink'],
+    ['ppo_garim.html?go=car', 'car', 'tCar', 'tCarD', '--g-yellow'],
+    ['ppo_garim.html?go=qr', 'qr', 'tQr', 'tQrD', '--g-cyan'],
     ['wafa_number.html', 'number', 'tNumber', 'tNumberD', '--g-gray'],
     ['ppo_gift.html', 'gift', 'gift', 'tGiftD', '--g-orange'],
     ['ppo_topup.html', 'topup', 'tTopup', 'tTopupD', '--g-green'],

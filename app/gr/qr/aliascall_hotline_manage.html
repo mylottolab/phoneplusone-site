@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261202a"></script>
+<meta charset="UTF-8">
+<script src="aliascall_hold.js?v=20261102"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aliascall — 핫라인 관리</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="aliascall_push.js?v=20261122a"></script>
+<!-- 2026-09-29: 초대 QR 을 그리는 도구 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12302E; --ink-soft:#3E5654; --paper:#B8D3BE; --card:#FFFFFF;
+  --teal:#1F6F6B; --teal-deep:#123F3D; --teal-tint:#E4EFEE;
+  --coral:#E8734A; --coral-tint:#FDEAE1;
+  --line:#DCE3DE; --danger:#C1483A; --found:#2E7D4F; --found-tint:rgba(46,125,79,.1);
+  --brass:#C9A24B;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; min-height:100vh; word-break:keep-all; }
+@media (min-width:760px){ body{ display:flex; justify-content:center; background:linear-gradient(180deg,#9FC2A6,#B8D3BE); } .app-shell{ max-width:430px; width:100%; box-shadow:0 0 60px rgba(0,0,0,.15); min-height:100vh; background:var(--paper); } }
+h1,h2,h3{ font-family:'Space Grotesk',sans-serif; margin:0; font-weight:600; }
+.mono{ font-family:'IBM Plex Mono',monospace; }
+
+header{ padding:20px 24px 6px; display:flex; align-items:center; gap:9px; }
+.back-btn{ background:none; border:none; font-size:18px; color:var(--ink); cursor:pointer; padding:2px 4px 2px 0; }
+.brand-mark{ width:28px; height:28px; border-radius:8px; background:var(--teal); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; font-family:'Space Grotesk',sans-serif; }
+.brand-name{ font-size:16px; font-weight:600; }
+.brand-name em{ font-style:normal; color:var(--coral); }
+
+main{ max-width:400px; margin:0 auto; padding:20px 24px 60px; }
+.page-title{ font-size:22px; margin-bottom:16px; }
+
+.login-needed{ text-align:center; padding:60px 20px; color:var(--ink-soft); font-size:13px; display:none; }
+.empty-state{ text-align:center; color:var(--ink-soft); font-size:13px; padding:40px 10px; }
+
+.hl-item{ background:var(--card); border-radius:16px; padding:18px; margin-bottom:16px; }
+.hl-item-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.hl-item-callsign{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:600; color:var(--coral); background:var(--coral-tint); padding:3px 9px; border-radius:14px; }
+.hl-item-expiry{ font-size:10.5px; color:var(--ink-soft); }
+.hl-item-title{ font-size:16px; font-weight:600; margin-bottom:4px; }
+.hl-item-meta{ font-size:12px; color:var(--ink-soft); margin-bottom:12px; }
+
+.invite-row{ display:flex; gap:6px; margin-bottom:14px; }
+/* 2026-09-29 — 초대 단추 셋 · 이름 바꾸기 · QR 크게 */
+.inv-acts{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px; }
+.inv-acts button{ min-height:48px; border:1.5px solid var(--line); background:#fff; border-radius:12px; font-size:12.5px; font-weight:700; color:var(--ink); cursor:pointer; font-family:inherit; }
+.inv-acts button.main{ background:var(--teal); border-color:var(--teal); color:#fff; }
+.inv-link{ font-size:10.5px; font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); word-break:break-all; margin:0 2px 10px; }
+.inv-sec{ font-size:11.5px; color:#8E2F12; margin:-2px 2px 10px; }
+.ttl-row{ display:flex; align-items:center; gap:6px; }
+.ttl-edit{ border:none; background:none; font-size:15px; cursor:pointer; padding:4px 6px; min-width:36px; min-height:36px; }
+.ttl-box{ display:none; gap:6px; margin:6px 0 10px; }
+.ttl-box.show{ display:flex; }
+.ttl-box input{ flex:1; border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; font-size:14px; font-family:inherit; }
+.ttl-box button{ border:none; border-radius:10px; padding:0 14px; font-weight:700; cursor:pointer; background:var(--teal); color:#fff; font-family:inherit; }
+.qr-big{ display:none; position:fixed; inset:0; background:#fff; z-index:80; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; }
+.qr-big.show{ display:flex; }
+.qr-big .t{ font-size:17px; font-weight:700; }
+.qr-big .d{ font-size:13px; color:var(--ink-soft); line-height:1.6; max-width:320px; }
+.qr-big button{ position:absolute; top:calc(16px + env(safe-area-inset-top,0px)); right:16px; min-width:48px; min-height:48px; border:none; border-radius:24px; background:var(--teal-tint); font-size:20px; cursor:pointer; }
+.key-missing-box{ background:rgba(201,162,75,.12); border:1px dashed var(--brass); border-radius:10px; padding:11px 12px; font-size:11.5px; color:var(--ink-soft); margin-bottom:14px; line-height:1.5; }
+
+/* 2026-08-23 신설: 만료 후 파일삭제 예정 경고 배너 */
+.expiry-warning{ background:rgba(193,72,58,.1); border:1.5px solid var(--danger); border-radius:12px; padding:13px 14px; margin-bottom:14px; }
+.expiry-warning-stage{ font-size:10.5px; font-weight:700; color:var(--danger); margin-bottom:5px; }
+.expiry-warning-msg{ font-size:12px; color:var(--ink); line-height:1.5; margin-bottom:10px; }
+.expiry-warning-btn{ width:100%; background:var(--danger); color:#fff; border:none; border-radius:8px; padding:9px; font-size:12px; font-weight:700; cursor:pointer; }
+.invite-row input{ flex:1; border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; font-size:11.5px; font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); background:var(--teal-tint); }
+.invite-row button{ background:var(--teal); color:#fff; border:none; border-radius:10px; padding:0 16px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+
+.usage-bar-track{ background:var(--line); border-radius:20px; height:6px; overflow:hidden; margin-bottom:4px; }
+.usage-bar-fill{ background:var(--teal); height:100%; border-radius:20px; }
+.usage-add{ display:inline-block; margin:4px 0 10px; font-size:12.5px; font-weight:700; color:var(--teal-deep); text-decoration:none; border:1.5px solid var(--line); border-radius:10px; padding:7px 11px; }
+.acb-info{ font-size:12px; color:var(--ink-soft,#3E5654); margin:2px 0 4px; line-height:1.6; }
+.acb-left{ color:var(--teal-deep,#123F3D); }
+.acb-tag{ font-weight:800; color:#8E2F12; }
+button.usage-add{ font-family:inherit; cursor:pointer; background:transparent; margin-right:6px; }
+.usage-add[data-hot]{ border-color:#C0532F; color:#8E2F12; background:#FBEAE7; }
+.usage-label{ font-size:10.5px; color:var(--ink-soft); margin-bottom:14px; }
+
+.section-label{ font-size:11.5px; font-weight:700; color:var(--ink-soft); margin:14px 0 8px; }
+.request-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid var(--line); }
+.request-nick{ font-size:13px; font-weight:600; }
+.request-btns{ display:flex; gap:6px; flex-shrink:0; }
+.req-btn{ border:none; border-radius:8px; padding:6px 12px; font-size:11.5px; font-weight:700; cursor:pointer; }
+.req-btn.approve{ background:var(--found); color:#fff; }
+.req-btn.reject{ background:var(--danger); color:#fff; }
+
+.member-row{ display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--line); font-size:12.5px; }
+.member-badge{ font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:8px; background:var(--found-tint); color:var(--found); }
+
+/* 2026-08-25 신설: 언어 전환 버튼 */
+.lang-toggle{ margin-left:auto; background:var(--card,#fff); color:inherit; border:1.5px solid var(--line); border-radius:20px; padding:6px 13px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; flex-shrink:0; }
+.lang-toggle:active{ opacity:.6; }
+
+/* 2026-08-26 신설(v51): 전문관리용 구독 관리 */
+.section-head{ font-size:13px; font-weight:700; color:var(--teal-deep); margin:18px 0 10px; }
+.sub-card{ background:var(--card); border:1.5px solid var(--teal); border-radius:14px; padding:16px; margin-bottom:14px; }
+.sub-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.sub-name{ font-size:15px; font-weight:700; flex:1; min-width:0; }
+.sub-badge{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:11px; background:var(--teal-tint); color:var(--teal-deep); white-space:nowrap; }
+.sub-badge.warn{ background:#FDF0D5; color:#8A6A1F; }
+.sub-badge.danger{ background:#FCE9E6; color:var(--danger); }
+.sub-meta{ display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft); margin-bottom:12px; }
+.sub-meta b{ color:var(--ink); }
+.sub-bar{ height:5px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:12px; }
+.sub-bar i{ display:block; height:100%; background:var(--teal); }
+.sub-bar i.warn{ background:#D9A441; }
+.sub-bar i.danger{ background:var(--danger); }
+.sub-tools{ display:flex; gap:7px; margin-bottom:12px; flex-wrap:wrap; }
+.sub-tools input{ flex:1; min-width:140px; border:1.5px solid var(--line); border-radius:9px; padding:9px 11px; font-size:13px; font-family:inherit; }
+.sub-tools button{ border:none; border-radius:9px; padding:9px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; background:var(--teal); color:#fff; white-space:nowrap; }
+.sub-tools button:disabled{ opacity:.45; cursor:default; }
+.sub-tools button.ghost{ background:var(--teal-tint); color:var(--teal-deep); }
+.new-room-box{ display:none; background:var(--teal-tint); border-radius:11px; padding:12px; margin-bottom:12px; }
+.new-room-box.show{ display:block; }
+.new-room-box label{ font-size:11.5px; font-weight:700; color:var(--ink); display:block; margin-bottom:3px; }
+.new-room-box .nb-hint{ font-size:10.5px; color:var(--ink-soft); margin-bottom:5px; line-height:1.45; }
+.new-room-box input{ width:100%; box-sizing:border-box; border:1.5px solid var(--line); border-radius:9px; padding:9px 11px; font-size:13px; font-family:inherit; margin-bottom:12px; background:var(--card); }
+.new-room-box .nb-btns{ display:flex; gap:6px; }
+.new-room-box .nb-btns button{ border:none; border-radius:9px; padding:9px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; background:var(--teal); color:#fff; }
+.new-room-box .nb-btns button.ghost{ background:var(--card); color:var(--teal-deep); }
+.new-room-box .nb-btns button:disabled{ opacity:.45; cursor:default; }
+
+/* 2026-09-01 신설: 방 목록 머리줄 — 목록이 카드의 주인공이 되게 */
+.rooms-head{ display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin:16px 0 8px; padding-top:14px; border-top:1px solid var(--line); }
+.rooms-head-title{ font-size:13px; font-weight:700; color:var(--teal-deep); }
+.rooms-new-btn{ border:none; border-radius:9px; padding:8px 13px; font-size:12.5px; font-weight:700;
+  cursor:pointer; font-family:inherit; background:var(--teal); color:#fff; white-space:nowrap; flex-shrink:0; }
+.rooms-new-btn:disabled{ opacity:.4; cursor:default; }
+.rooms-search{ width:100%; box-sizing:border-box; border:1.5px solid var(--line); border-radius:9px;
+  padding:9px 11px; font-size:13px; font-family:inherit; margin-bottom:10px; }
+
+/* 목록 아래 도구줄·설정 — 매일 보는 자리를 비켜줍니다 */
+.card-sep{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+.settings-toggle{ width:100%; background:none; border:none; cursor:pointer; font-family:inherit;
+  font-size:12px; font-weight:700; color:var(--ink-soft); padding:10px 0 2px; text-align:left; }
+.settings-box{ display:none; padding-top:8px; }
+.settings-box.show{ display:block; }
+.room-row{ display:flex; align-items:center; gap:9px; padding:10px 2px; border-top:1px solid var(--line); }
+.room-row.dim{ opacity:.55; }
+.room-info{ flex:1; min-width:0; }
+.room-name{ font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.room-sub{ font-size:11px; color:var(--ink-soft); margin-top:2px; }
+.room-dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.room-dot.on{ background:var(--found,#2E7D4F); }
+.room-dot.off{ background:var(--line); }
+.room-acts{ display:flex; gap:5px; flex-shrink:0; }
+/* 2026-09-01 신설: 이름 바꾸기 — 손님에게 보이는 이름과 내 메모를 갈라 받습니다.
+   prompt() 한 칸으로는 둘을 구분해 물어볼 수 없었습니다. */
+.rename-box{ display:none; background:var(--teal-tint); border-radius:11px; padding:12px; margin:0 2px 10px; }
+.rename-box.show{ display:block; }
+.rename-box label{ font-size:11.5px; font-weight:700; color:var(--ink); display:block; margin-bottom:3px; }
+.rename-box .rn-hint{ font-size:10.5px; color:var(--ink-soft); margin-bottom:5px; line-height:1.45; }
+.rename-box input{ width:100%; box-sizing:border-box; border:1.5px solid var(--line); border-radius:9px; padding:9px 11px; font-size:13px; font-family:inherit; margin-bottom:12px; background:var(--card); }
+.rename-box .rn-btns{ display:flex; gap:6px; }
+.rename-box .rn-btns button{ border:none; border-radius:9px; padding:9px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; background:var(--teal); color:#fff; }
+.rename-box .rn-btns button.ghost{ background:var(--card); color:var(--teal-deep); }
+.rename-box .rn-btns button:disabled{ opacity:.45; cursor:default; }
+/* 손님에게 보이는 이름이 아직 없는 방 — 목록에서 바로 눈에 띄게
+   ⚠ 이름·시간과 같은 줄에 두면 좁은 칸에서 서로를 밀어냅니다. 제 줄을 줍니다. */
+.room-warn{ font-size:10.5px; color:#8A6A1F; background:#FDF0D5; border-radius:7px;
+  padding:2px 8px; display:inline-block; margin-top:4px; white-space:nowrap; }
+/* 2026-08-28(v68): 좁은 화면에서 단추 4개가 이름 칸을 다 먹어
+   방 이름이 "📣 …"로 잘려 어느 방인지 구분되지 않던 문제.
+   단추를 아랫줄로 내려 이름에 한 줄을 통째로 줍니다.
+
+   🔴 2026-09-01 수정: @media (max-width:560px)로 걸어뒀더니 소용이 없었습니다.
+     미디어쿼리는 브라우저 창 너비를 보는데, 화면 본체(.app-shell)는
+     창이 아무리 넓어도 430px입니다. PC에서 창을 넓게 쓰면 규칙이 안 걸려
+     430px 안에 이름칸과 단추 4개가 한 줄로 욱여넣어졌습니다.
+     ("(이…" 로 잘리고 "마지막 대화 오늘"이 세 줄로 쪼개지던 증상)
+   → 창 너비와 무관하게 항상 아랫줄로 내립니다. */
+.room-row{ flex-wrap:wrap; }
+.room-info{ flex:1 1 auto; min-width:0; }
+.room-acts{ width:100%; justify-content:flex-end; margin-top:6px; }
+/* 공개 목록에서 들어온 방 표시 — 이름 칸 밖으로 뺍니다 */
+.room-tag{ display:inline-block; flex-shrink:0; font-size:10px; font-weight:700;
+  background:var(--coral-tint, #FDEAE1); color:var(--coral, #E8734A);
+  border-radius:6px; padding:2px 6px; margin-right:5px; vertical-align:1px; }
+.room-acts button{ border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:6px 9px; font-size:11px; cursor:pointer; font-family:inherit; color:var(--ink); white-space:nowrap; }
+.rooms-more{ text-align:center; font-size:12px; color:var(--teal); background:none; border:none; cursor:pointer; padding:10px; width:100%; font-family:inherit; }
+.sub-status{ font-size:11.5px; color:var(--ink-soft); min-height:15px; margin-top:6px; }
+
+/* 2026-08-27 신설(v59): 의뢰인에게 보일 이름 */
+.set-name-label{ font-size:11.5px; font-weight:700; color:var(--ink-soft); margin-bottom:5px; }
+.set-name-hint{ font-size:10.5px; color:var(--ink-soft); line-height:1.5; margin-top:4px; }
+</style>
+<!-- 🔴 2026-10-07 화면 설정(주간/야간·색깔·글자) -->
+<script src="aliascall_theme.js?v=20261103b"></script>
+</head>
+<body>
+<div class="app-shell">
+
+<header>
+  <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'">←</button>
+  <div class="brand-mark">A</div>
+  <div class="brand-name"><span class="ac-brand">가림<em>콜</em></span></div>
+  <button type="button" class="lang-toggle" id="langToggleBtn" data-i18n="langToggle" data-i18n-aria="langAria" aria-label="언어 바꾸기">EN</button>
+</header>
+
+<main>
+  <div class="page-title" data-i18n="pageTitle">핫라인 관리</div>
+  <div class="login-needed" id="loginNeeded" data-i18n="loginNeeded">로그인이 필요합니다.</div>
+  <div id="content">
+    <!-- 2026-08-26 신설(v51): 전문관리용 구독 -->
+  <div id="subsSection" style="display:none;">
+    <div class="section-head" data-i18n="subsTitle">📁 전문관리용 구독</div>
+    <div id="subsList"></div>
+  </div>
+
+  <div id="legacyHead" class="section-head" style="display:none;" data-i18n="legacyTitle">📌 개별 핫라인</div>
+  <div id="hlList"><div class="empty-state" data-i18n="loading">불러오는 중…</div></div>
+  </div>
+</main>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://qmwaraittiurkynszjts.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// =====================================================================
+// 2026-08-25 신설: 다국어(한국어/영어)
+// =====================================================================
+const I18N = {
+  ko: {
+    docTitle: 'Aliascall — 핫라인 관리',
+    langToggle: 'EN', langAria: '언어 바꾸기',
+    pageTitle: '핫라인 관리',
+    loginNeeded: '로그인이 필요합니다.',
+    loading: '불러오는 중…',
+    loadFail: '불러오지 못했어요: ',
+    empty: '아직 개설한 핫라인이 없어요.',
+    subsTitle: '📁 전문관리용 구독',
+    subExpires: '만료',
+    subUsage: '이번 달 사용량',
+    subActive: '활성',
+    subArchived: '접어둠',
+    displayNameLabel: '의뢰인에게 보일 내 이름',
+    displayNameHint: '대화방에서 상대에게 이렇게 보입니다. 비워두면 "개설자"로 표시됩니다.',
+    displayNamePlaceholder: '예: 김변호사',
+    displayNameSave: '저장',
+    displayNameSaved: '저장했어요.',
+    // 2026-08-28 신설(v68): 공개 문의 하루 한도
+    capLabel: '공개 문의 하루 한도',
+    capHint: '공개 목록으로 들어오는 문의를 하루에 몇 건까지 받을지 정합니다. 자정이 아니라 최근 24시간 기준이라, 가득 차도 시간이 지나면 한 건씩 다시 열립니다.',
+    capHintDefault: '비워두면 기본값을 따릅니다.',
+    capNotPublic: '공개 목록에 등록하면 이 설정을 쓸 수 있습니다.',
+    capSave: '저장',
+    capSaved: '저장했어요.',
+    capCleared: '기본값을 따릅니다.',
+    capClamped: '요금제 상한까지만 적용됐어요.',
+    roomTagPublic: '공개',
+    capMax: '최대',
+    capUnit: '건',
+    digestBtn: '📖 대화 모아보기',
+    bizBtn: '📣 업체 공개 등록',
+    newRoomBtn: '+ 새 방 만들기',
+    newRoomLabel: '의뢰인 이름 (선택)',
+    newRoomPlaceholder: '예: 김철수 의뢰인',
+    newRoomCreate: '만들기',
+    newRoomCancel: '취소',
+    roomSearch: '이름으로 찾기…',
+    // 2026-09-01 신설
+    roomsHeading: '방',
+    settingsOpen: '⚙ 구독 설정 펼치기',
+    settingsClose: '⚙ 구독 설정 접기',
+    newRoomNameLater: '방은 만들어졌어요. 이름은 목록의 [이름 바꾸기]에서 넣어주세요.',
+    roomsNone: '아직 만든 방이 없어요. "+ 새 방 만들기"를 눌러보세요.',
+    roomsNoMatch: '찾는 방이 없어요.',
+    roomLastTalk: '마지막 대화',
+    roomNever: '대화 없음',
+    roomOpen: '열기',
+    roomCopy: '초대링크',
+    roomArchive: '접어두기',
+    roomUnarchive: '다시 열기',
+    roomRename: '이름 바꾸기',
+    roomUnnamed: '(이름 없음)',
+    showArchived: '접어둔 방 보기',
+    hideArchived: '접어둔 방 숨기기',
+    limitFull: '방 한도를 모두 사용 중입니다. 오래된 방을 접어두거나 한도를 늘려주세요.',
+    subExpired: '구독이 만료되었습니다. 연장 후 이용해주세요.',
+    renewSub: '연장하기',
+    legacyTitle: '📌 개별 핫라인',
+    createFail: '방을 만들지 못했어요.',
+    archiveFail: '처리하지 못했어요.',
+    renamePrompt: '이 방의 이름을 입력하세요',
+    // 2026-09-01 신설: 이름이 두 개로 갈립니다
+    renameShownLabel: '손님에게 보이는 이름',
+    renameShownHint: '대화방 위쪽에 뜹니다. 손님도 봅니다.',
+    renameShownPh: '예: 강남점 상담실',
+    renameMemoLabel: '내 메모 (나만 봄)',
+    renameMemoHint: '이 목록에만 보입니다. 손님에게는 안 보입니다.',
+    renameMemoPh: '예: 김철수 의뢰인',
+    renameSave: '저장',
+    renameCancel: '취소',
+    renameSaved: '저장했어요',
+    noShownName: '손님에겐 “상담”으로 보임',
+    stage1: '1차 안내', stage2: '2차 안내', stage3: '마지막 안내 ⚠️',
+    renewBtn: '지금 연장하기',
+    approve: '승인', reject: '거절',
+    ownerBadge: '개설자', removeBtn: '내보내기',
+    keyMissing: '🔒 이 핫라인은 암호화되어 있어요. 결제 완료 시 받으신 열쇠(키)를 입력해야 초대링크와 대화방을 열 수 있습니다.',
+    keyPlaceholder: '여기에 열쇠(#k= 뒷부분)를 붙여넣으세요',
+    keySave: '저장',
+    copy: '복사', copied: '복사됨!',
+    invSend: '🔗 초대 보내기', invQr: '▦ QR 보여주기', invCopy: '📋 복사',
+    invText: '번호 없이 대화하는 회선 "{n}"에 초대합니다. 아래 링크를 눌러 들어오세요.\n{u}',
+    invSec: '🔒 암호화 회선입니다. 링크 끝의 #k= 부분까지 그대로 보내야 들어올 수 있습니다.',
+    invQrT: '폰 카메라로 찍으면 바로 들어옵니다', invQrD: '마주 앉아 있을 때 상대에게 이 화면을 보여주세요. 링크를 따로 보내지 않아도 됩니다.',
+    copiedToast: '링크를 복사했습니다. 카카오톡이나 문자에 붙여넣어 보내세요.',
+    ttlEdit: '회선 이름 바꾸기', ttlSave: '저장', ttlPh: '예) 아내와 · 김 과장 · 우리 가족', ttlFail: '이름을 바꾸지 못했습니다.',
+    openRoom: '💬 대화방 열기',
+    alertNeedKey: '열쇠를 입력해주세요.',
+    alertActionFail: '처리에 실패했어요.',
+    alertActionFailRetry: '처리에 실패했어요. 잠시 후 다시 시도해주세요.',
+    alertRemoved: '내보냈습니다. 새 초대 링크가 발급되었어요 — 목록에서 확인해주세요.',
+  },
+  en: {
+    docTitle: 'Aliascall — Manage hotlines',
+    langToggle: '한국어', langAria: 'Change language',
+    pageTitle: 'Manage hotlines',
+    loginNeeded: 'Please sign in.',
+    loading: 'Loading…',
+    loadFail: "Couldn't load: ",
+    empty: "You haven't created any hotlines yet.",
+    subsTitle: '📁 Pro Business subscriptions',
+    subExpires: 'Expires',
+    subUsage: 'This month',
+    subActive: 'Active',
+    subArchived: 'Archived',
+    displayNameLabel: 'Your name as clients see it',
+    displayNameHint: 'This is how you appear in the chat. Leave blank to show "Host".',
+    displayNamePlaceholder: 'e.g. Attorney Kim',
+    displayNameSave: 'Save',
+    displayNameSaved: 'Saved.',
+    // 2026-08-28 (v68)
+    capLabel: 'Daily inquiry limit',
+    capHint: 'How many public-directory inquiries you accept per day. This is a rolling 24-hour window, not a midnight reset, so slots free up gradually.',
+    capHintDefault: 'Leave blank to use the default.',
+    capNotPublic: 'List your business in the public directory to use this setting.',
+    capSave: 'Save',
+    capSaved: 'Saved.',
+    capCleared: 'Using the default.',
+    capClamped: 'Capped at your plan limit.',
+    roomTagPublic: 'Public',
+    capMax: 'max',
+    capUnit: '',
+    digestBtn: '📖 Conversation digest',
+    bizBtn: '📣 List my business',
+    newRoomBtn: '+ New room',
+    newRoomLabel: 'Client name (optional)',
+    newRoomPlaceholder: 'e.g. Kim Chulsoo',
+    newRoomCreate: 'Create',
+    newRoomCancel: 'Cancel',
+    roomSearch: 'Search by name…',
+    // 2026-09-01 신설
+    roomsHeading: 'Rooms',
+    settingsOpen: '⚙ Show subscription settings',
+    settingsClose: '⚙ Hide subscription settings',
+    newRoomNameLater: 'Room created. Add its name with Rename in the list below.',
+    roomsNone: 'No rooms yet. Tap "+ New room" to start.',
+    roomsNoMatch: 'No matching rooms.',
+    roomLastTalk: 'Last message',
+    roomNever: 'No messages',
+    roomOpen: 'Open',
+    roomCopy: 'Invite link',
+    roomArchive: 'Archive',
+    roomUnarchive: 'Reopen',
+    roomRename: 'Rename',
+    roomUnnamed: '(No name)',
+    showArchived: 'Show archived',
+    hideArchived: 'Hide archived',
+    limitFull: 'All rooms are in use. Archive an old room or raise your limit.',
+    subExpired: 'Your subscription has expired. Please renew to continue.',
+    renewSub: 'Renew',
+    legacyTitle: '📌 Individual hotlines',
+    createFail: "Couldn't create the room.",
+    archiveFail: "Couldn't complete that.",
+    renamePrompt: 'Enter a name for this room',
+    // 2026-09-01 신설
+    renameShownLabel: 'Name your guests see',
+    renameShownHint: 'Shown at the top of the room. Guests see this.',
+    renameShownPh: 'e.g. Gangnam consulting room',
+    renameMemoLabel: 'My note (private)',
+    renameMemoHint: 'Only shown in this list. Guests never see it.',
+    renameMemoPh: 'e.g. Client — J. Kim',
+    renameSave: 'Save',
+    renameCancel: 'Cancel',
+    renameSaved: 'Saved',
+    noShownName: 'Guests see “Consultation”',
+    stage1: 'First notice', stage2: 'Second notice', stage3: 'Final notice ⚠️',
+    renewBtn: 'Renew now',
+    approve: 'Approve', reject: 'Decline',
+    ownerBadge: 'Owner', removeBtn: 'Remove',
+    keyMissing: '🔒 This hotline is encrypted. Enter the key you received when payment completed to open the invite link and the room.',
+    keyPlaceholder: 'Paste the key (the part after #k=) here',
+    keySave: 'Save',
+    copy: 'Copy', copied: 'Copied!',
+    invSend: '🔗 Send invite', invQr: '▦ Show QR', invCopy: '📋 Copy',
+    invText: 'You are invited to the private line "{n}" — no phone numbers needed. Tap the link to join:\n{u}',
+    invSec: '🔒 Encrypted line: send the whole link including the #k= part.',
+    invQrT: 'Scan with a phone camera to join', invQrD: 'Show this screen when you are together. No need to send a link.',
+    copiedToast: 'Link copied. Paste it into a message to send.',
+    ttlEdit: 'Rename line', ttlSave: 'Save', ttlPh: 'e.g. My wife · Mr. Kim · Family', ttlFail: 'Could not rename the line.',
+    openRoom: '💬 Open the room',
+    alertNeedKey: 'Please enter the key.',
+    alertActionFail: "Couldn't complete that.",
+    alertActionFailRetry: "Couldn't complete that. Please try again in a moment.",
+    alertRemoved: 'Removed. A new invite link has been issued — check the list.',
+  },
+};
+
+const TIER_LABEL_EN = {
+  hotline_1to1: 'Hotline (2)', hotline_everybody: 'Hotline Everybody (2)',
+  economy_4: 'Economy (4)', premium_4: 'Premium (4)',
+  hotline_1to1_secure: 'Hotline Secure (2)', hotline_everybody_secure: 'Everybody Secure (2)',
+  economy_4_secure: 'Economy Secure (4)', premium_4_secure: 'Premium Secure (4)',
+};
+function tierLabel(tier){
+  return (LANG === 'en' ? TIER_LABEL_EN[tier] : TIER_LABEL[tier]) || TIER_LABEL[tier] || tier;
+}
+
+const LANG_KEYS = ['aliascall_lang', 'aliascall_language', 'ac_lang', 'lang'];
+let LANG = (typeof window.getAliascallLang === 'function')
+  ? window.getAliascallLang()
+  : ((navigator.language || 'ko').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en');
+function T(k){ const d = I18N[LANG] || I18N.ko; return d[k] !== undefined ? d[k] : (I18N.ko[k] !== undefined ? I18N.ko[k] : k); }
+function applyI18n(){
+  document.documentElement.lang = LANG;
+  document.title = T('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', T(el.dataset.i18nAria)); });
+}
+applyI18n();
+document.getElementById('langToggleBtn').addEventListener('click', () => {
+  LANG = (LANG === 'ko') ? 'en' : 'ko';
+  if (typeof window.setAliascallLang === 'function') window.setAliascallLang(LANG);
+  else LANG_KEYS.forEach((k) => { try { localStorage.setItem(k, LANG); } catch (e) {} });
+  applyI18n();
+  loadHotlines(); // 목록은 JS로 그리므로 다시 그려줌
+});
+
+
+const TIER_LABEL = { hotline_1to1: '핫라인 (2명)', hotline_everybody: '핫라인 에브리바디 (2명)', economy_4: '이코노미 (4명)', premium_4: '프리미엄 (4명)',
+  hotline_1to1_secure: '핫라인 Secure (2명)', hotline_everybody_secure: '에브리바디 Secure (2명)', economy_4_secure: '이코노미 Secure (4명)', premium_4_secure: '프리미엄 Secure (4명)' };
+
+
+// =====================================================================
+// 2026-08-26 신설(v51·v55): 전문관리용 구독 관리
+//
+// 기존 8종은 "결제 1건 = 방 1개"라 아래 hlList에 그대로 나옵니다.
+// 전문관리용은 "구독 1건 = 방 여러 개"라 구독 카드 안에 방 목록이 들어갑니다.
+//
+// ⚠ 방이 120개까지 갑니다. 전부 나열하면 못 씁니다. 그래서:
+//   · 기본은 활성 방만, 접어둔 방은 접혀 있음
+//   · 이름 검색이 주 인터페이스
+//   · 처음에는 15개만 보여주고 "더 보기"로 늘림
+// =====================================================================
+
+const PRO_TIER_LABEL = {
+  ko: { pro_starter: '프로 스타터', pro_business: '프로 비즈니스', pro_enterprise: '프로 엔터프라이즈' },
+  en: { pro_starter: 'Pro Starter', pro_business: 'Pro Business', pro_enterprise: 'Pro Enterprise' },
+};
+const ROOMS_PAGE = 15;
+
+let subsCache = [];
+let proUsage = {};   // 🔴 2026-10-01 구독 id → { used, cap } (모든 방 합계 · 추가 사용량 포함)
+let roomsBySub = {};              // subId -> 방 배열
+const subViewState = {};          // subId -> { keyword, showArchived, shown }
+
+function proTierLabel(tier){
+  return (PRO_TIER_LABEL[LANG] || PRO_TIER_LABEL.ko)[tier] || tier;
+}
+
+// 마지막 대화가 언제였는지 사람이 읽기 쉽게
+function relTime(iso){
+  if (!iso) return T('roomNever');
+  const diff = Date.now() - new Date(iso).getTime();
+  const day = Math.floor(diff / 86400000);
+  if (day <= 0) return (LANG === 'en') ? 'today' : '오늘';
+  if (day === 1) return (LANG === 'en') ? 'yesterday' : '어제';
+  if (day < 30) return (LANG === 'en') ? (day + ' days ago') : (day + '일 전');
+  const mon = Math.floor(day / 30);
+  return (LANG === 'en') ? (mon + ' months ago') : (mon + '개월 전');
+}
+
+// 활성 = 최근 N개월 안에 대화가 있었고 접어두지 않은 방
+// ⚠ 판정 기준(개월)은 관리자 환경설정에서 바뀔 수 있어 서버 값을 그대로 씁니다.
+let activeMonths = 3;
+function isRoomActive(r){
+  if (r.archived_at) return false;
+  if (!r.last_activity_at) return false;
+  return (Date.now() - new Date(r.last_activity_at).getTime()) < activeMonths * 30 * 86400000;
+}
+
+async function loadSubscriptions(){
+  try {
+    const { data: setting } = await sb.rpc('get_setting_number', { p_key: 'active_room_months', p_default: 3 });
+    if (setting) activeMonths = Number(setting) || 3;
+  } catch (e) { /* 기본값 3 사용 */ }
+
+  const { data: subs, error } = await sb.rpc('my_subscriptions_summary');
+  if (error) { console.error('[subs] 조회 실패', error); return; }
+  subsCache = subs || [];
+  /* 🔴 2026-10-01 — 프로는 모든 방이 쓴 양을 합쳐 구독 한도(+추가 사용량)와 비교합니다(my_usage_targets) */
+  try {
+    const { data: ut } = await sb.rpc('my_usage_targets');
+    proUsage = {};
+    (ut || []).filter((t) => t.kind === 'pro').forEach((t) => { proUsage[t.id] = { used: Number(t.used_gb) || 0, cap: Number(t.cap_gb) || 0 }; });
+  } catch (e) { proUsage = {}; }
+  if (subsCache.length === 0) { document.getElementById('subsSection').style.display = 'none'; return; }
+
+  // 구독에 속한 방 전부 (한 번에 받아서 화면에서 나눔 — 요청 수를 줄이기 위함)
+  const ids = subsCache.map((s) => s.id);
+  const { data: rooms } = await sb.from('hotlines')
+    .select('id, subscription_id, invite_token, client_label, title, last_activity_at, archived_at, created_at')
+    .in('subscription_id', ids)
+    .order('last_activity_at', { ascending: false });
+
+  roomsBySub = {};
+  (rooms || []).forEach((r) => {
+    if (!roomsBySub[r.subscription_id]) roomsBySub[r.subscription_id] = [];
+    roomsBySub[r.subscription_id].push(r);
+  });
+
+  document.getElementById('subsSection').style.display = 'block';
+  renderSubscriptions();
+}
+
+function renderSubscriptions(){
+  const box = document.getElementById('subsList');
+  box.innerHTML = '';
+  subsCache.forEach((sub) => box.appendChild(renderSubCard(sub)));
+}
+
+function renderSubCard(sub){
+  if (!subViewState[sub.id]) subViewState[sub.id] = { keyword: '', showArchived: false, shown: ROOMS_PAGE };
+  const st = subViewState[sub.id];
+
+  const limit = (sub.max_rooms || 0) + (sub.extra_rooms || 0);
+  const active = sub.active_rooms || 0;
+  const expired = new Date(sub.expires_at) < new Date() || sub.status !== 'active';
+  const ratio = limit > 0 ? Math.min(100, Math.round(active / limit * 100)) : 0;
+  const level = expired ? 'danger' : (ratio >= 100 ? 'danger' : ratio >= 80 ? 'warn' : '');
+
+  const card = document.createElement('div');
+  card.className = 'sub-card';
+
+  // ── 머리 ──
+  const top = document.createElement('div');
+  top.className = 'sub-top';
+  const name = document.createElement('div');
+  name.className = 'sub-name';
+  name.textContent = sub.business_name || proTierLabel(sub.tier);
+  top.appendChild(name);
+  const badge = document.createElement('span');
+  badge.className = 'sub-badge' + (level ? ' ' + level : '');
+  badge.textContent = expired ? T('subExpired').split('.')[0] : `${T('subActive')} ${active}/${limit}`;
+  top.appendChild(badge);
+  card.appendChild(top);
+
+  const meta = document.createElement('div');
+  meta.className = 'sub-meta';
+  const locale = (LANG === 'en') ? 'en-US' : 'ko-KR';
+  const pu = proUsage[sub.id] || { used: 0, cap: Number(sub.usage_cap_gb) || 0 };
+  const upct = pu.cap > 0 ? Math.min(100, Math.round(pu.used / pu.cap * 100)) : 0;
+  meta.innerHTML =
+    `<span>${T('subExpires')} <b>${new Date(sub.expires_at).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}</b></span>` +
+    `<span>${T('subUsage')} <b>${pu.used.toFixed(1)} / ${pu.cap}GB</b></span>` +
+    `<span>${T('subArchived')} <b>${sub.archived_rooms || 0}</b></span>`;
+  card.appendChild(meta);
+  /* 🔴 2026-10-01 — 사용량 막대(모든 방 합계) · [＋ 사용량 추가](구독 전체에 더함) */
+  const ubar = document.createElement('div');
+  ubar.className = 'usage-bar-track';
+  ubar.title = (LANG === 'en' ? 'Data used by all rooms' : '모든 방이 함께 쓴 사용량');
+  ubar.innerHTML = `<div class="usage-bar-fill" style="width:${upct}%;${upct >= 90 ? 'background:#C0532F;' : ''}"></div>`;
+  card.appendChild(ubar);
+  const ulab = document.createElement('div');
+  ulab.className = 'usage-label';
+  ulab.textContent = (LANG === 'en' ? 'Shared by all rooms · ' : '모든 방이 함께 씀 · ') + upct + '%';
+  card.appendChild(ulab);
+  if (!expired) {
+    const uadd = document.createElement('a');
+    uadd.className = 'usage-add'; uadd.href = 'aliascall_plans.html?usagePro=' + encodeURIComponent(sub.id);
+    if (upct >= 80) uadd.dataset.hot = '1';
+    uadd.textContent = (LANG === 'en' ? '＋ Add usage to the whole plan (1GB · KRW 2,000)' : '＋ 사용량 추가 — 구독 전체에 (1GB · 2,000원)');
+    card.appendChild(uadd);
+    /* 🔴 2026-11-03 다음 달 몫 당겨 쓰기 · 남은 기간 · 다시 채우는 날 */
+    const firstRoom = (roomsBySub[sub.id] || []).find((r) => !r.archived_at) || (roomsBySub[sub.id] || [])[0];
+    if (firstRoom) {
+      const bx = document.createElement('div');
+      card.appendChild(bx);
+      acUsageStateOf(firstRoom.id).then((st) => { bx.innerHTML = acBorrowHtml('pro', sub.id, st); });
+    }
+  }
+
+  const bar = document.createElement('div');
+  bar.className = 'sub-bar';
+  bar.innerHTML = `<i class="${level}" style="width:${ratio}%"></i>`;
+  card.appendChild(bar);
+
+  // ─────────────────────────────────────────────────────────
+  // 🔴 2026-09-01 배치 정리
+  //   예전 순서: 내 이름 설정 → 공개 한도 → 도구줄(검색+단추 4개) → 방 목록
+  //   설정칸 둘이 카드 위쪽을 차지해서, 정작 매일 쓰는 방 목록이 맨 아래로
+  //   밀려 있었습니다. "의뢰인에게 보일 내 이름"이 카드 제목처럼 보여
+  //   방 이름으로 오해되기도 했습니다(Demo Room).
+  //   → 방 목록을 위로. 설정은 접어서 아래로. 검색은 방이 많을 때만.
+  // ─────────────────────────────────────────────────────────
+
+  const status = document.createElement('div');
+  status.className = 'sub-status';
+
+  // ── 방 목록 머리줄 ──
+  const roomsHead = document.createElement('div');
+  roomsHead.className = 'rooms-head';
+  const roomCount = (roomsBySub[sub.id] || []).filter((r) => !r.archived_at).length;
+  const roomsTitle = document.createElement('div');
+  roomsTitle.className = 'rooms-head-title';
+  roomsTitle.textContent = `${T('roomsHeading')} (${roomCount})`;
+  const newBtn = document.createElement('button');
+  newBtn.type = 'button';
+  newBtn.className = 'rooms-new-btn';
+  newBtn.textContent = T('newRoomBtn');
+  newBtn.disabled = expired || active >= limit;
+  roomsHead.appendChild(roomsTitle);
+  roomsHead.appendChild(newBtn);
+  card.appendChild(roomsHead);
+
+  // ── 검색 ──
+  // ⚠ 방이 몇 개 없을 때는 찾을 것이 없어 자리만 차지합니다.
+  if (roomCount >= 6) {
+    const search = document.createElement('input');
+    search.type = 'text';
+    search.className = 'rooms-search';
+    search.placeholder = T('roomSearch');
+    search.value = st.keyword;
+    search.addEventListener('input', () => {
+      st.keyword = search.value;
+      st.shown = ROOMS_PAGE;
+      redrawRooms(sub, card);
+    });
+    card.appendChild(search);
+  }
+
+  // ── 새 방 만들기 ──
+  // 🔴 2026-09-01: 이름을 두 칸으로 받습니다.
+  //   예전에는 clientLabel(내 메모) 하나만 받아서 새 방이 늘 title 없이 태어났고,
+  //   손님 화면에는 전부 "상담"으로 보였습니다. 만들 때 받는 것이 가장 확실합니다.
+  const nb = document.createElement('div');
+  nb.className = 'new-room-box';
+
+  const nbTLab = document.createElement('label'); nbTLab.textContent = T('renameShownLabel');
+  const nbTHint = document.createElement('div'); nbTHint.className = 'nb-hint'; nbTHint.textContent = T('renameShownHint');
+  const nbTitle = document.createElement('input');
+  nbTitle.type = 'text'; nbTitle.maxLength = 40; nbTitle.placeholder = T('renameShownPh');
+  nbTitle.autocomplete = 'off'; nbTitle.spellcheck = false;
+
+  const nbMLab = document.createElement('label'); nbMLab.textContent = T('renameMemoLabel');
+  const nbMHint = document.createElement('div'); nbMHint.className = 'nb-hint'; nbMHint.textContent = T('renameMemoHint');
+  const nbMemo = document.createElement('input');
+  nbMemo.type = 'text'; nbMemo.maxLength = 40; nbMemo.placeholder = T('renameMemoPh');
+  nbMemo.autocomplete = 'off'; nbMemo.spellcheck = false;
+
+  nb.appendChild(nbTLab); nb.appendChild(nbTHint); nb.appendChild(nbTitle);
+  nb.appendChild(nbMLab); nb.appendChild(nbMHint); nb.appendChild(nbMemo);
+
+  const nbActs = document.createElement('div');
+  nbActs.className = 'nb-btns';
+  const okBtn = document.createElement('button');
+  okBtn.type = 'button'; okBtn.textContent = T('newRoomCreate');
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button'; cancelBtn.className = 'ghost'; cancelBtn.textContent = T('newRoomCancel');
+  nbActs.appendChild(okBtn); nbActs.appendChild(cancelBtn);
+  nb.appendChild(nbActs);
+  card.appendChild(nb);
+
+  newBtn.addEventListener('click', () => {
+    nb.classList.add('show');
+    nbTitle.focus();
+  });
+  cancelBtn.addEventListener('click', () => {
+    nb.classList.remove('show');
+    nbTitle.value = ''; nbMemo.value = '';
+    status.textContent = '';
+  });
+
+  okBtn.addEventListener('click', async () => {
+    okBtn.disabled = true;
+    status.textContent = T('loading');
+    const titleVal = nbTitle.value.trim();
+    const memoVal = nbMemo.value.trim();
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/aliascall-hotline-room-create`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+        body: JSON.stringify({ subscriptionId: sub.id, clientLabel: memoVal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        // ⚠ 서버가 reason을 함께 주므로 안내를 갈라서 보여줍니다.
+        status.textContent = (data.reason === 'room_limit') ? T('limitFull')
+                           : (data.reason === 'expired') ? T('subExpired')
+                           : (data.error || T('createFail'));
+        okBtn.disabled = false;
+        return;
+      }
+
+      // ⚠ 방 만들기 함수는 clientLabel만 받습니다(서버 파일을 아직 안 고쳤습니다).
+      //   그래서 만들어진 방 번호를 받아 title을 곧바로 한 번 더 저장합니다.
+      //   번호를 못 받으면 이름은 목록에서 [이름 바꾸기]로 넣으시면 됩니다.
+      const newId = data.hotlineId || data.id || (data.hotline && data.hotline.id);
+      let titleSaved = !titleVal;
+      if (titleVal && newId) {
+        try {
+          const { data: rn } = await sb.rpc('set_room_names', {
+            p_hotline_id: newId, p_label: memoVal, p_title: titleVal,
+          });
+          titleSaved = !!(rn && rn.ok);
+        } catch (e) { console.warn('[subs] 새 방 이름 저장 실패', e); }
+      }
+
+      nb.classList.remove('show');
+      nbTitle.value = ''; nbMemo.value = '';
+      status.textContent = titleSaved ? '' : T('newRoomNameLater');
+      await loadSubscriptions();
+    } catch (e) {
+      console.error('[subs] 방 생성 실패', e);
+      status.textContent = T('createFail');
+    }
+    okBtn.disabled = false;
+  });
+
+  // ── 방 목록 ──
+  const roomsBox = document.createElement('div');
+  roomsBox.className = 'rooms-box';
+  card.appendChild(roomsBox);
+  card.appendChild(status);
+
+  // ── 이 구독 전체에 쓰는 도구 ──
+  const tools = document.createElement('div');
+  tools.className = 'sub-tools card-sep';
+
+  // ⚠ 2026-08-27 신설: 방을 하나씩 열지 않고 기간별로 모아 보는 화면.
+  //   의뢰인이 37명, 환자가 120명이면 일일이 열어보는 건 불가능합니다.
+  const digestBtn = document.createElement('button');
+  digestBtn.type = 'button';
+  digestBtn.className = 'ghost';
+  digestBtn.textContent = T('digestBtn');
+  digestBtn.addEventListener('click', () => {
+    window.location.href = 'aliascall_hotline_digest.html?sub=' + encodeURIComponent(sub.id);
+  });
+  tools.appendChild(digestBtn);
+
+  // ⚠ 2026-08-28 신설: 공개 목록에 올리는 입구.
+  //   여기가 없으면 상품을 사고도 어디서 등록하는지 알 수 없습니다.
+  const bizBtn = document.createElement('button');
+  bizBtn.type = 'button';
+  bizBtn.className = 'ghost';
+  bizBtn.textContent = T('bizBtn');
+  bizBtn.addEventListener('click', () => {
+    window.location.href = 'aliascall_business_register.html?sub=' + encodeURIComponent(sub.id);
+  });
+  tools.appendChild(bizBtn);
+
+  if (expired) {
+    const renew = document.createElement('button');
+    renew.type = 'button'; renew.className = 'ghost';
+    renew.textContent = T('renewSub');
+    renew.addEventListener('click', () => { window.location.href = `aliascall_hotline_purchase.html?tier=${sub.tier}`; });
+    tools.appendChild(renew);
+  }
+  card.appendChild(tools);
+
+  // ── 설정 (접어둠) ──
+  // ⚠ 한 번 정하면 거의 안 바꾸는 것들입니다. 매일 보는 자리를 차지하지 않게 접습니다.
+  const setToggle = document.createElement('button');
+  setToggle.type = 'button';
+  setToggle.className = 'settings-toggle';
+  setToggle.textContent = T('settingsOpen');
+  const setBox = document.createElement('div');
+  setBox.className = 'settings-box';
+  setToggle.addEventListener('click', () => {
+    const open = setBox.classList.toggle('show');
+    setToggle.textContent = open ? T('settingsClose') : T('settingsOpen');
+  });
+  card.appendChild(setToggle);
+  card.appendChild(setBox);
+
+  // ── 2026-08-27(v59): 의뢰인에게 보일 내 이름 ──
+  // ⚠ 방마다 따로 받으면 30번 입력해야 하고 실수로 달라질 수 있어, 구독에 한 번만 등록합니다.
+  // ⚠ 이것은 "개설자 본인의 이름"입니다. 방 이름이 아닙니다.
+  const nameBox = document.createElement('div');
+  nameBox.className = 'sub-tools';
+  nameBox.style.alignItems = 'flex-start';
+  const nameWrap = document.createElement('div');
+  nameWrap.style.flex = '1';
+  nameWrap.style.minWidth = '150px';
+  const nameLbl = document.createElement('div');
+  nameLbl.className = 'set-name-label';
+  nameLbl.textContent = T('displayNameLabel');
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.maxLength = 20;
+  nameInput.placeholder = T('displayNamePlaceholder');
+  nameInput.value = sub.display_name || '';
+  nameInput.style.width = '100%';
+  nameInput.style.boxSizing = 'border-box';
+  const nameHint = document.createElement('div');
+  nameHint.className = 'set-name-hint';
+  nameHint.textContent = T('displayNameHint');
+  nameWrap.appendChild(nameLbl); nameWrap.appendChild(nameInput); nameWrap.appendChild(nameHint);
+  nameBox.appendChild(nameWrap);
+  const nameBtn = document.createElement('button');
+  nameBtn.type = 'button'; nameBtn.className = 'ghost';
+  nameBtn.textContent = T('displayNameSave');
+  nameBtn.addEventListener('click', async () => {
+    nameBtn.disabled = true;
+    const { data, error } = await sb.rpc('set_subscription_display_name', {
+      p_subscription_id: sub.id, p_name: nameInput.value,
+    });
+    if (error || !data?.ok) { alert(data?.error || T('archiveFail')); nameBtn.disabled = false; return; }
+    sub.display_name = data.display_name;
+    nameHint.textContent = T('displayNameSaved');
+    setTimeout(() => { nameHint.textContent = T('displayNameHint'); }, 1500);
+    nameBtn.disabled = false;
+  });
+  nameBox.appendChild(nameBtn);
+  setBox.appendChild(nameBox);
+
+  // ── 2026-08-28 신설(v68): 공개 문의 하루 한도 ──
+  // ⚠ 예전에는 30건이 코드에 박혀 있어 바꾸려면 배포가 필요했습니다.
+  //   급한 날 한도를 올리는 일이 흔한데, 그때마다 개발자를 불러야 했습니다.
+  // ⚠ 상한은 요금제의 방 개수(max_rooms + extra_rooms)입니다.
+  //   서버가 넘는 값을 잘라서 저장하므로 화면만 믿지 않습니다.
+  const capBox = document.createElement('div');
+  capBox.className = 'sub-tools';
+  capBox.style.alignItems = 'flex-start';
+  capBox.style.display = 'none';   // 값을 받아온 뒤에만 보입니다
+  setBox.appendChild(capBox);
+  buildCapSetting(sub, capBox);
+
+  drawRooms(sub, roomsBox);
+  return card;
+}
+
+// ── 2026-08-28 신설(v68): 공개 문의 하루 한도 설정칸 ──
+// ⚠ 공개 목록에 올린 업체에만 의미가 있습니다.
+//   등록 전에는 무엇을 설정하는지 알 수 없어 안내만 보여줍니다.
+async function buildCapSetting(sub, box){
+  let info = null;
+  try {
+    const { data, error } = await sb.rpc('get_inquiry_daily_cap', { p_subscription_id: sub.id });
+    if (error || !data || !data.ok) return;   // 못 받으면 칸을 아예 안 보입니다
+    info = data;
+  } catch (e) { return; }
+
+  box.style.display = 'flex';
+
+  const wrap = document.createElement('div');
+  wrap.style.flex = '1';
+  wrap.style.minWidth = '150px';
+
+  const lbl = document.createElement('div');
+  lbl.className = 'set-name-label';
+  lbl.textContent = '📣 ' + T('capLabel');
+  wrap.appendChild(lbl);
+
+  // 아직 공개 등록 전이면 안내만 합니다.
+  if (!info.is_public) {
+    const hint0 = document.createElement('div');
+    hint0.className = 'set-name-hint';
+    hint0.style.marginTop = '0';
+    hint0.textContent = T('capNotPublic');
+    wrap.appendChild(hint0);
+    box.appendChild(wrap);
+    return;
+  }
+
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex; align-items:center; gap:8px;';
+
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.min = String(info.min);
+  input.max = String(info.max);
+  input.inputMode = 'numeric';
+  input.autocomplete = 'off';   // ⚠ 다른 값이 드롭다운으로 새어 나오지 않게
+  input.placeholder = String(info['default']);
+  input.value = (info.value === null || info.value === undefined) ? '' : String(info.value);
+  input.style.cssText = 'width:90px; flex:0 0 auto;';
+  row.appendChild(input);
+
+  const maxTag = document.createElement('span');
+  maxTag.style.cssText = 'font-size:11.5px; color:var(--ink-soft); white-space:nowrap;';
+  maxTag.textContent = T('capMax') + ' ' + info.max + T('capUnit');
+  row.appendChild(maxTag);
+
+  wrap.appendChild(row);
+
+  const hint = document.createElement('div');
+  hint.className = 'set-name-hint';
+  hint.textContent = T('capHint') + ' ' + T('capHintDefault');
+  wrap.appendChild(hint);
+  box.appendChild(wrap);
+
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ghost';
+  btn.textContent = T('capSave');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const raw = input.value.trim();
+    // 비워두면 "기본값을 따름"으로 되돌립니다.
+    // ⚠ 0은 무제한이 아닙니다. 서버가 최소 1로 올립니다.
+    //   문의를 아예 닫으시려면 공개 목록에서 내리셔야 합니다.
+    const val = raw === '' ? null : Number(raw);
+    if (val !== null && !isFinite(val)) { btn.disabled = false; return; }
+    try {
+      const { data, error } = await sb.rpc('set_inquiry_daily_cap', {
+        p_subscription_id: sub.id, p_value: val,
+      });
+      if (error || !data || !data.ok) { alert(T('archiveFail')); btn.disabled = false; return; }
+      input.value = (data.value === null || data.value === undefined) ? '' : String(data.value);
+      hint.textContent = (data.value === null || data.value === undefined) ? T('capCleared')
+                       : (data.clamped ? T('capClamped') : T('capSaved'));
+      setTimeout(() => { hint.textContent = T('capHint') + ' ' + T('capHintDefault'); }, 2500);
+    } catch (e) {
+      console.error('[subs] 한도 저장 실패', e);
+      alert(T('archiveFail'));
+    }
+    btn.disabled = false;
+  });
+  box.appendChild(btn);
+}
+
+function redrawRooms(sub, card){
+  drawRooms(sub, card.querySelector('.rooms-box'));
+}
+
+function drawRooms(sub, box){
+  const st = subViewState[sub.id];
+  const all = roomsBySub[sub.id] || [];
+  box.innerHTML = '';
+
+  if (all.length === 0) {
+    const e = document.createElement('div');
+    e.className = 'sub-status';
+    e.textContent = T('roomsNone');
+    box.appendChild(e);
+    return;
+  }
+
+  const kw = st.keyword.trim().toLowerCase();
+  let list = all.filter((r) => {
+    if (!st.showArchived && r.archived_at) return false;
+    if (!kw) return true;
+    return String(r.client_label || r.title || '').toLowerCase().includes(kw);
+  });
+
+  if (list.length === 0) {
+    const e = document.createElement('div');
+    e.className = 'sub-status';
+    e.textContent = T('roomsNoMatch');
+    box.appendChild(e);
+  }
+
+  list.slice(0, st.shown).forEach((r) => box.appendChild(renderRoomRow(sub, r)));
+
+  if (list.length > st.shown) {
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'rooms-more';
+    more.textContent = `+ ${list.length - st.shown}`;
+    more.addEventListener('click', () => { st.shown += ROOMS_PAGE; drawRooms(sub, box); });
+    box.appendChild(more);
+  }
+
+  const archivedCount = all.filter((r) => r.archived_at).length;
+  if (archivedCount > 0) {
+    const tog = document.createElement('button');
+    tog.type = 'button'; tog.className = 'rooms-more';
+    tog.textContent = st.showArchived ? T('hideArchived') : `${T('showArchived')} (${archivedCount})`;
+    tog.addEventListener('click', () => { st.showArchived = !st.showArchived; st.shown = ROOMS_PAGE; drawRooms(sub, box); });
+    box.appendChild(tog);
+  }
+}
+
+function renderRoomRow(sub, r){
+  // 2026-09-01: 행 아래로 이름 바꾸기 상자가 펼쳐지므로 감싸는 칸을 둡니다.
+  //   테두리(border-top)는 .room-row에 있어 겉모습은 그대로입니다.
+  const wrap = document.createElement('div');
+  const row = document.createElement('div');
+  row.className = 'room-row' + (r.archived_at ? ' dim' : '');
+
+  const dot = document.createElement('span');
+  dot.className = 'room-dot ' + (isRoomActive(r) ? 'on' : 'off');
+  row.appendChild(dot);
+
+  const info = document.createElement('div');
+  info.className = 'room-info';
+  const nm = document.createElement('div');
+  nm.className = 'room-name';
+  // 2026-08-28(v68): '📣 채무과다' → [공개] 채무과다
+  // ⚠ 이모지가 좁은 이름 칸에서 두 칸을 먹어 별명이 통째로 잘렸습니다.
+  // 2026-09-01 신설: 손님에게 보이는 이름(title)이 비어 있는 방을 표시합니다.
+  // ⚠ title이 없으면 대화방 머리말은 tier 기본값으로 뜹니다 —
+  //   전문관리용 세 등급은 전부 "상담"이라 방이 50개면 손님이 구분하지 못합니다.
+  const warn = document.createElement('span');
+  warn.className = 'room-warn';
+  warn.textContent = T('noShownName');
+
+  // 저장 직후 다시 그려야 해서 함수로 뺐습니다.
+  function paintName(){
+    nm.innerHTML = '';
+    const rawLabel = r.client_label || r.title || T('roomUnnamed');
+    const isPub = /^📣\s*/.test(rawLabel);
+    if (isPub) {
+      const tag = document.createElement('span');
+      tag.className = 'room-tag';
+      tag.textContent = T('roomTagPublic');
+      nm.appendChild(tag);
+    }
+    nm.appendChild(document.createTextNode(rawLabel.replace(/^📣\s*/, '')));
+    warn.style.display = r.title ? 'none' : 'inline-block';
+  }
+
+  const sb2 = document.createElement('div');
+  sb2.className = 'room-sub';
+  sb2.textContent = `${T('roomLastTalk')} ${relTime(r.last_activity_at)}`
+    + (r.archived_at ? ` · ${T('subArchived')}` : '');
+  info.appendChild(nm); info.appendChild(sb2); info.appendChild(warn);
+  paintName();
+  row.appendChild(info);
+
+  const acts = document.createElement('div');
+  acts.className = 'room-acts';
+
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button'; openBtn.textContent = T('roomOpen');
+  openBtn.addEventListener('click', () => {
+    window.location.href = `aliascall_hotline_room.html?hotline=${r.id}`;
+  });
+  acts.appendChild(openBtn);
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button'; copyBtn.textContent = T('roomCopy');
+  copyBtn.addEventListener('click', () => {
+    /* 2026-09-29 — 앱에서는 보내기 창, 아니면 복사 */
+    const url = `${window.location.origin}/aliascall_hotline_join.html?t=${r.invite_token}`;
+    shareInvite(url, r.title || '');
+  });
+  acts.appendChild(copyBtn);
+
+  // 🔴 2026-09-01: 이름 칸이 두 개로 갈렸습니다.
+  //   예전에는 prompt() 한 칸으로 받아 client_label에만 넣었는데,
+  //   대화방 머리말은 title을 읽어서 입력한 이름이 손님에게 가지 않았습니다.
+  //   ⚠ 둘을 하나로 합치면 안 됩니다. client_label은 "김철수 의뢰인" 같은
+  //     개설자 메모라, 그대로 대화방에 내보내면 손님이 자기 이름을 봅니다.
+  const box = document.createElement('div');
+  box.className = 'rename-box';
+
+  const tLab = document.createElement('label'); tLab.textContent = T('renameShownLabel');
+  const tHint = document.createElement('div'); tHint.className = 'rn-hint'; tHint.textContent = T('renameShownHint');
+  const tIn = document.createElement('input');
+  tIn.type = 'text'; tIn.placeholder = T('renameShownPh'); tIn.value = r.title || '';
+
+  const mLab = document.createElement('label'); mLab.textContent = T('renameMemoLabel');
+  const mHint = document.createElement('div'); mHint.className = 'rn-hint'; mHint.textContent = T('renameMemoHint');
+  const mIn = document.createElement('input');
+  mIn.type = 'text'; mIn.placeholder = T('renameMemoPh');
+  // 2026-08-28(v68): 📣는 표시용이라 물어볼 때 빼고, 저장할 때 되붙입니다.
+  mIn.value = (r.client_label || '').replace(/^📣\s*/, '');
+
+  const btns = document.createElement('div'); btns.className = 'rn-btns';
+  const saveBtn = document.createElement('button'); saveBtn.type = 'button'; saveBtn.textContent = T('renameSave');
+  const cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'ghost'; cancelBtn.textContent = T('renameCancel');
+  btns.appendChild(saveBtn); btns.appendChild(cancelBtn);
+
+  box.appendChild(tLab); box.appendChild(tHint); box.appendChild(tIn);
+  box.appendChild(mLab); box.appendChild(mHint); box.appendChild(mIn);
+  box.appendChild(btns);
+
+  cancelBtn.addEventListener('click', () => {
+    tIn.value = r.title || '';
+    mIn.value = (r.client_label || '').replace(/^📣\s*/, '');
+    box.classList.remove('show');
+  });
+
+  saveBtn.addEventListener('click', async () => {
+    const hadTag = /^📣\s*/.test(r.client_label || '');
+    const memo = mIn.value.trim();
+    const newLabel = memo ? ((hadTag ? '📣 ' : '') + memo) : '';
+    const newTitle = tIn.value.trim();
+    saveBtn.disabled = true;
+    try {
+      // ⚠ 두 칸을 한 번에 저장합니다. 나눠 부르면 한쪽만 들어간 채 실패할 수 있습니다.
+      const { data, error } = await sb.rpc('set_room_names', {
+        p_hotline_id: r.id, p_label: newLabel, p_title: newTitle,
+      });
+      if (error || !data || !data.ok) { alert((data && data.error) || T('archiveFail')); saveBtn.disabled = false; return; }
+      r.client_label = newLabel || null;
+      r.title = newTitle || null;
+      paintName();
+      box.classList.remove('show');
+    } catch (e) {
+      console.error('[rooms] 이름 저장 실패', e);
+      alert(T('archiveFail'));
+    }
+    saveBtn.disabled = false;
+  });
+
+  const renameBtn = document.createElement('button');
+  renameBtn.type = 'button'; renameBtn.textContent = T('roomRename');
+  renameBtn.addEventListener('click', () => {
+    const opening = !box.classList.contains('show');
+    box.classList.toggle('show');
+    if (opening) tIn.focus();
+  });
+  acts.appendChild(renameBtn);
+
+  const arcBtn = document.createElement('button');
+  arcBtn.type = 'button';
+  arcBtn.textContent = r.archived_at ? T('roomUnarchive') : T('roomArchive');
+  arcBtn.addEventListener('click', async () => {
+    const next = !r.archived_at;
+    const { data, error } = await sb.rpc('set_room_archived', { p_hotline_id: r.id, p_archived: next });
+    if (error || !data?.ok) { alert(data?.error || T('archiveFail')); return; }
+    await loadSubscriptions();
+  });
+  acts.appendChild(arcBtn);
+
+  row.appendChild(acts);
+  wrap.appendChild(row);
+  wrap.appendChild(box);   // 2026-09-01: 이름 바꾸기 상자는 행 바로 아래에 펼쳐집니다
+  return wrap;
+}
+
+async function loadHotlines(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { document.getElementById('loginNeeded').style.display = 'block'; document.getElementById('content').style.display = 'none'; return; }
+
+  // 2026-08-26(v51): 전문관리용 구독을 먼저 그림
+  await loadSubscriptions();
+
+  // ⚠ 구독에 속한 방(subscription_id 있음)은 위 구독 카드 안에 들어가므로 여기서 제외합니다.
+  //   기존 8종만 이 목록에 남습니다.
+  const { data: hotlines, error } = await sb.from('hotlines').select('*')
+    .eq('owner_user_id', session.user.id).is('subscription_id', null)
+    .order('created_at', { ascending: false });
+  const listEl = document.getElementById('hlList');
+  const legacyHead = document.getElementById('legacyHead');
+  if (error) { listEl.innerHTML = '<div class="empty-state">' + T('loadFail') + error.message + '</div>'; return; }
+  if (!hotlines || hotlines.length === 0) {
+    // 구독이 있으면 "핫라인이 없다"는 안내가 오히려 혼란스러우므로 목록 자체를 숨깁니다.
+    listEl.innerHTML = subsCache.length > 0 ? '' : '<div class="empty-state">' + T('empty') + '</div>';
+    legacyHead.style.display = 'none';
+    return;
+  }
+  legacyHead.style.display = subsCache.length > 0 ? 'block' : 'none';
+
+  const html = await Promise.all(hotlines.map((h) => renderHotlineItem(h)));
+  listEl.innerHTML = html.join('');
+  wireHotlineItems();
+  focusHotlineFromUrl();
+}
+
+/* 2026-09-29 — 연락처 ⋯ "초대하기" 로 오면 그 회선 카드로 내려가 잠깐 빛납니다 */
+function focusHotlineFromUrl(){
+  const id = new URLSearchParams(location.search).get('focus');
+  if (!id || focusHotlineFromUrl._done) return;
+  const card = document.querySelector('.hl-item[data-hotline-id="' + CSS.escape(id) + '"]');
+  if (!card) return;
+  focusHotlineFromUrl._done = true;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  card.style.transition = 'box-shadow .3s';
+  card.style.boxShadow = '0 0 0 3px #E8734A';
+  setTimeout(() => { card.style.boxShadow = ''; }, 2200);
+}
+
+/* 🔴 2026-11-01 — 회선번호 (aliascall_numbers.html). 한 번만 읽어 둡니다 */
+let _acNumP = null;
+function acNumMap(){
+  if (!_acNumP) _acNumP = sb.rpc('ac_num_mine').then((r) => { const m = {}; ((r && r.data) || []).forEach((x) => { if (x.hotline) m[x.hotline] = x.number; }); return m; }).catch(() => ({}));
+  return _acNumP;
+}
+function acNumFmt(n){ n = String(n || ''); return n.length === 7 ? n.slice(0, 3) + ' ' + n.slice(3) : n.length === 8 ? n.slice(0, 4) + ' ' + n.slice(4) : n; }
+/* 🔴 2026-11-01 — 사람 번호(1:1)로 생긴 대화방: 연장 · 사용량 · 회선번호 단추 대신 "1:1" 표시 (이용권 기간 동안 무료) */
+let _acDirP = null;
+function acDirectMap(){
+  if (!_acDirP) _acDirP = sb.rpc('ac_direct_mine').then((r) => { const m = {}; ((r && r.data) || []).forEach((x) => { m[x.hotline] = x.number || ''; }); return m; }).catch(() => ({}));
+  return _acDirP;
+}
+async function acNumRow(h){
+  const dm = await acDirectMap();
+  if (h.id in dm) return `<div class="usage-add" style="pointer-events:none;opacity:.9">🙋 ${LANG === 'en' ? '1:1 chat via my number' : '내 번호'} ${dm[h.id] ? '<b>' + acNumFmt(dm[h.id]) + '</b>' : ''} ${LANG === 'en' ? '· free while your plan is active' : '로 연결된 1:1 대화방 · 이용권 기간 동안 무료'}</div>`;
+  if ((window.acHeld && acHeld()) || (h.expires_at && new Date(h.expires_at) < new Date())) return '';   // 아이폰 앱 심사 중 · 끝난 회선은 그대로
+  const n = (await acNumMap())[h.id];
+  const en = LANG === 'en';
+  return `<a class="usage-add" href="aliascall_numbers.html?hotline=${h.id}">${n
+    ? (en ? '📞 Line number ' : '📞 회선번호 ') + '<b>' + acNumFmt(n) + '</b>' + (en ? ' · change' : ' · 바꾸기 · 알려 주기')
+    : (en ? '📞 Get a number (10 digits · one free)' : '📞 회선번호 받기 (10자리 무료 · 좋은 번호도 있어요)')}</a>`;
+}
+
+
+/* =====================================================================
+   🔴 2026-11-03 — 다음 달 몫 당겨 쓰기 (회선 · 프로 구독)
+   이번 달에 한 달치를 더하고 이용 기간을 한 달 줄입니다. 남은 기간이 한 달보다 길 때만.
+   ===================================================================== */
+function acFmtDate(d){ return new Date(d).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'numeric', day: 'numeric' }); }
+function acLeftText(exp){
+  const now = new Date(), e = new Date(exp);
+  if (!(e > now)) return LANG === 'en' ? 'ended' : '끝남';
+  let m = (e.getFullYear() - now.getFullYear()) * 12 + (e.getMonth() - now.getMonth());
+  let t = new Date(now); t.setMonth(t.getMonth() + m);
+  if (t > e) { m -= 1; t = new Date(now); t.setMonth(t.getMonth() + m); }
+  const d = Math.floor((e - t) / 86400000);
+  if (LANG === 'en') return (m ? m + ' mo ' : '') + d + ' days left';
+  return (m ? m + '개월 ' : '') + d + '일 남음';
+}
+function acMinusMonth(exp, n){ const d = new Date(exp); d.setMonth(d.getMonth() - (Number(n) || 1)); return d; }
+function acBorrowHtml(kind, id, st){
+  if (!st || !st.found || !st.expires_at) return '';   // SQL(usage_borrow) 전에는 숨김
+  const refill = st.refill_at ? (LANG === 'en' ? 'Refills ' : '') + new Date(st.refill_at).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR', { month: 'numeric', day: 'numeric' }) + (LANG === 'en' ? '' : ' 다시 채움') : '';
+  let h = `<div class="acb-info">${LANG === 'en' ? 'Plan until' : '이용 기간'} <b>~${acFmtDate(st.expires_at)}</b> · <b class="acb-left">${acLeftText(st.expires_at)}</b>${refill ? ' · ' + refill : ''}` +
+          (Number(st.borrow_gb) > 0 ? ` · <span class="acb-tag">${LANG === 'en' ? 'Borrowed +' : ((Number(st.cycle_months) || 1) > 1 ? '이번 기간 당겨 씀 +' : '이번 달 당겨 씀 +')}${Number(st.borrow_gb)}GB</span>` : '') + `</div>`;
+  if (st.can_borrow) {
+    const gb = Number(st.base_gb) || 0, cm = Number(st.cycle_months) || 1;
+    h += `<button type="button" class="usage-add acb-btn"${st.over ? ' data-hot="1"' : ''} data-acb-kind="${kind}" data-acb-id="${id}" data-acb-gb="${gb}" data-acb-exp="${st.expires_at}" data-acb-cm="${cm}">` +
+         (LANG === 'en' ? `⏩ Borrow the next ${cm > 1 ? cm + '-month period' : 'month'} (+${gb}GB · plan ${cm} month${cm > 1 ? 's' : ''} shorter)`
+                        : `⏩ 다음 ${cm > 1 ? '기간' : '달'} 몫 당겨 쓰기 (+${gb}GB · 기간 ${cm}개월 줄어듦)`) + `</button>`;
+  }
+  return h;
+}
+async function acBorrowAsk(kind, id, gb, exp, cm){
+  cm = Number(cm) || 1;
+  const newExp = acMinusMonth(exp, cm);
+  const msg = LANG === 'en'
+    ? `Borrow ${gb}GB from the next ${cm > 1 ? cm + '-month period' : 'month'} now?\n\nPlan end: ${acFmtDate(exp)} → ${acFmtDate(newExp)}\nAfter this: ${acLeftText(newExp)}\n\nThe borrowed data is for this month only.`
+    : `전체 사용 기한을 단축하더라도 남은 기간이 보유한 사용량을 당겨 사용하시겠습니까?\n\n수락하시면 ${gb}GB를 사용하실 수 있는 대신 사용 기한은 ${acFmtDate(newExp)}로 단축됩니다(${cm}개월 줄어듦 · 당긴 뒤 ${acLeftText(newExp)}).\n\n당긴 양은 이번 ${cm > 1 ? '기간' : '달'} 안에 씁니다.`;
+  if (!confirm(msg)) return false;
+  const { data, error } = await sb.rpc('ac_usage_borrow', { p_kind: kind, p_target: id });
+  if (error || !data || !data.ok) {
+    const why = data && data.error === 'too_short' ? (LANG === 'en' ? 'Not enough time is left on this plan to borrow.' : `남은 이용 기간이 ${cm}개월이 안 되어 당겨 쓸 수 없어요.`)
+              : (LANG === 'en' ? 'Could not borrow. Please try again.' : '당겨 쓰지 못했어요. 잠시 뒤 다시 해 주세요.') + (error ? ' (' + error.message + ')' : '');
+    alert(why); return false;
+  }
+  alert(LANG === 'en'
+    ? `Done — +${data.gb}GB for this month.\nPlan now ends ${acFmtDate(data.expires_at)} (${acLeftText(data.expires_at)}).`
+    : `당겨 썼어요 — 이번 ${cm > 1 ? '기간' : '달'} +${data.gb}GB\n이용 기간: ~${acFmtDate(data.expires_at)} (${acLeftText(data.expires_at)})`);
+  return true;
+}
+document.addEventListener('click', async function(e){
+  const b = e.target.closest && e.target.closest('[data-acb-kind]');
+  if (!b) return;
+  b.disabled = true;
+  const ok = await acBorrowAsk(b.dataset.acbKind, b.dataset.acbId, b.dataset.acbGb, b.dataset.acbExp, b.dataset.acbCm);
+  b.disabled = false;
+  if (ok) location.reload();
+});
+async function acUsageStateOf(hotlineId){
+  try { const { data } = await sb.rpc('hotline_usage_state', { p_hotline: hotlineId }); return data; } catch (e) { return null; }
+}
+
+async function renderHotlineItem(h){
+  const isDirect = (h.id in (await acDirectMap()));   // 🔴 2026-11-01 1:1 대화방
+  const [{ data: members }, { data: requests }] = await Promise.all([
+    sb.from('hotline_members').select('*').eq('hotline_id', h.id).eq('status', 'approved'),
+    sb.from('hotline_join_requests').select('*').eq('hotline_id', h.id).eq('status', 'pending').order('requested_at', { ascending: true }),
+  ]);
+
+  const monthUsed = Number(h.usage_month_gb != null ? h.usage_month_gb : h.usage_used_gb) || 0;   // 🔴 2026-11-03 매달 다시 채움
+  const usagePercent = h.usage_cap_gb > 0 ? Math.min(100, Math.round((monthUsed / h.usage_cap_gb) * 100)) : 0;
+  const expiresLabel = new Date(h.expires_at).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'numeric', day: 'numeric' });
+
+  // 2026-08-23 신설: 만료됐는데 아직 연장 안 한 핫라인 — 30일 뒤 파일 자동삭제 예정 안내
+  // (3단계로 나눠서, 시간이 갈수록 더 급하게 알림 — 카톡 "구독 3회 알림"과 비슷한 취지)
+  const daysSinceExpiry = Math.floor((Date.now() - new Date(h.expires_at).getTime()) / 86400000);
+  let expiryWarningHtml = '';
+  if (daysSinceExpiry >= 0 && daysSinceExpiry < 30) {
+    const daysLeft = 30 - daysSinceExpiry;
+    let stage, message;
+    // 2026-08-25: 남은 일수가 문장 중간에 들어가 어순이 달라지므로 언어별로 따로 씀
+    const dayWord = daysLeft === 1 ? 'day' : 'days';
+    if (daysSinceExpiry < 10) {
+      stage = T('stage1');
+      message = (LANG === 'en')
+        ? `This hotline has expired. If you don't renew within ${daysLeft} ${dayWord}, the photos, videos and voice files shared so far will be deleted.`
+        : `핫라인이 만료됐어요. ${daysLeft}일 안에 연장하지 않으면 그동안의 사진·동영상·음성 파일이 삭제됩니다.`;
+    } else if (daysSinceExpiry < 20) {
+      stage = T('stage2');
+      message = (LANG === 'en')
+        ? `You still haven't renewed. Your files will be deleted in ${daysLeft} ${dayWord}.`
+        : `아직 연장하지 않으셨어요. ${daysLeft}일 후 파일이 삭제됩니다.`;
+    } else {
+      stage = T('stage3');
+      message = (LANG === 'en')
+        ? `Your files will be permanently deleted in ${daysLeft} ${dayWord}. Renew now if you want to keep them.`
+        : `${daysLeft}일 후 파일이 영구 삭제됩니다. 보관하고 싶으시면 지금 연장해주세요.`;
+    }
+    expiryWarningHtml = `
+      <div class="expiry-warning">
+        <div class="expiry-warning-stage">${stage}</div>
+        <div class="expiry-warning-msg">${message}</div>
+        <button class="expiry-warning-btn" onclick="goRenewLine('${h.id}', '${h.tier}')">${T('renewBtn')}</button>
+      </div>`;
+  }
+
+  // 2026-08-21 신설: 암호화(Secure) 상품 여부에 따라 링크 구성이 달라짐 — 암호화 상품은
+  // 이 브라우저에 저장해둔 열쇠(localStorage)가 있어야 완전한 링크를 만들 수 있음
+  const secure = h.tier.endsWith('_secure');
+  const cachedKey = secure ? (localStorage.getItem('aliascall_hotline_key_' + h.id) || '') : '';
+  const inviteUrl = secure
+    ? (cachedKey ? `${window.location.origin}/aliascall_hotline_join.html?t=${h.invite_token}#k=${cachedKey}` : '')
+    : `${window.location.origin}/aliascall_hotline_join.html?t=${h.invite_token}`;
+  const roomUrl = secure
+    ? (cachedKey ? `aliascall_hotline_room.html?hotline=${h.id}#k=${cachedKey}` : '')
+    : `aliascall_hotline_room.html?hotline=${h.id}`;
+
+  const requestsHtml = (requests || []).length === 0 ? '' : `
+    <div class="section-label">${LANG === 'en' ? `📋 Pending (${requests.length})` : `📋 대기 중 (${requests.length}명)`}</div>
+    ${requests.map((r) => `
+      <div class="request-row">
+        <span class="request-nick">${r.nickname}</span>
+        <span class="request-btns">
+          <button class="req-btn approve" data-action="approve" data-req="${r.id}" data-hotline="${h.id}">${T('approve')}</button>
+          <button class="req-btn reject" data-action="reject" data-req="${r.id}" data-hotline="${h.id}">${T('reject')}</button>
+        </span>
+      </div>
+    `).join('')}
+  `;
+
+  const membersHtml = (members || []).length === 0 ? '' : `
+    <div class="section-label">${LANG === 'en' ? 'Participants' : '참가자'} (${members.length}/${h.max_participants})</div>
+    ${members.map((m) => `
+      <div class="member-row">
+        <span style="flex:1;">${m.nickname}</span>
+        ${m.role === 'owner' ? `<span class="member-badge">${T('ownerBadge')}</span>` : (h.tier === 'hotline_everybody' ? `<button class="req-btn reject" data-action="remove-member" data-hotline="${h.id}" data-anon="${m.member_anon_id}" data-nick="${m.nickname}">${T('removeBtn')}</button>` : '')}
+      </div>
+    `).join('')}
+  `;
+
+  // 암호화 상품인데 이 브라우저에 저장된 키가 없으면 — 링크/입장 버튼 대신 키 입력창을 보여줌
+  const linkSectionHtml = (secure && !cachedKey) ? `
+    <div class="key-missing-box">
+      ${T('keyMissing')}
+      <div class="invite-row" style="margin-top:8px;">
+        <input type="text" placeholder="${T('keyPlaceholder')}" data-key-input="${h.id}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button data-action="save-key" data-hotline="${h.id}">${T('keySave')}</button>
+      </div>
+    </div>
+  ` : `
+    <!-- 2026-09-29 — 초대: 보내기 창 · QR · 복사 (앱에서는 보내기 창구, 없으면 복사) -->
+    <div class="inv-acts">
+      <button type="button" class="main" data-action="share-invite" data-url="${inviteUrl}" data-name="${escAttr(h.title || tierLabel(h.tier))}">${T('invSend')}</button>
+      <button type="button" data-action="qr-invite" data-url="${inviteUrl}">${T('invQr')}</button>
+      <button type="button" data-action="copy-invite" data-url="${inviteUrl}">${T('invCopy')}</button>
+    </div>
+    <div class="inv-link">${inviteUrl}</div>
+    ${secure ? `<div class="inv-sec">${T('invSec')}</div>` : ''}
+    <button class="req-btn approve" style="width:100%; margin-bottom:12px; padding:9px;" onclick="window.location.href='${roomUrl}'">${T('openRoom')}</button>
+  `;
+
+  return `
+    <div class="hl-item" data-hotline-id="${h.id}">
+      <div class="hl-item-head">
+        <span class="hl-item-callsign">${tierLabel(h.tier)}</span>
+        <span class="hl-item-expiry">~${expiresLabel}</span>
+      </div>
+      <div class="ttl-row"><div class="hl-item-title" style="flex:1;">${escAttr(h.title || tierLabel(h.tier))}</div>
+        <button type="button" class="ttl-edit" data-action="ttl-edit" data-hotline="${h.id}" aria-label="${T('ttlEdit')}" title="${T('ttlEdit')}">✏️</button></div>
+      <div class="ttl-box" data-ttl-box="${h.id}">
+        <input type="text" maxlength="30" value="${escAttr(h.title || '')}" placeholder="${T('ttlPh')}" data-ttl-input="${h.id}" data-label="${escAttr(h.client_label || '')}">
+        <button type="button" data-action="ttl-save" data-hotline="${h.id}">${T('ttlSave')}</button>
+      </div>
+      <div class="hl-item-meta">${(members || []).length} / ${h.max_participants}${LANG === 'en' ? ' joined' : '명 참가 중'}</div>
+
+      ${isDirect ? '' : expiryWarningHtml}
+
+      ${linkSectionHtml}
+      ${await acNumRow(h)}
+
+      <div class="usage-bar-track"><div class="usage-bar-fill" style="width:${usagePercent}%;"></div></div>
+      <div class="usage-label">${(Number(h.usage_cycle_months) || 1) > 1 ? (LANG === 'en' ? 'This period' : '이번 기간 사용량') : (LANG === 'en' ? 'This month' : '이번 달 사용량')} ${monthUsed.toFixed(1)}GB / ${h.usage_cap_gb}GB (${usagePercent}%)${h.usage_cycle_at ? ' · ' + (LANG === 'en' ? 'refills ' : '') + new Date(new Date(h.usage_cycle_at).setMonth(new Date(h.usage_cycle_at).getMonth() + (Number(h.usage_cycle_months) || 1))).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR', { month: 'numeric', day: 'numeric' }) + (LANG === 'en' ? '' : ' 다시 채움') : ''}</div>
+      ${/* 🔴 2026-10-01 — 이 회선에 추가 사용량 1GB 더하기 (이 회선이 골라진 채로 이용권 화면) */ (!isDirect && !h.subscription_id && !(h.expires_at && new Date(h.expires_at) < new Date())) ? `<a class="usage-add" href="aliascall_plans.html?usage=${h.id}"${usagePercent >= 80 ? ' data-hot="1"' : ''}>${LANG === 'en' ? '＋ Add usage (1GB · KRW 2,000)' : '＋ 사용량 추가 (1GB · 2,000원)'}</a>` : ''}
+
+      ${(!isDirect && !h.subscription_id && !(h.expires_at && new Date(h.expires_at) < new Date())) ? acBorrowHtml('line', h.id, await acUsageStateOf(h.id)) : ''}
+
+      ${requestsHtml}
+      ${membersHtml}
+    </div>
+  `;
+}
+
+/* 2026-09-29 — 초대 보내기 · QR · 이름 바꾸기 */
+function escAttr(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function acToast(m){
+  let t = document.getElementById('acToast');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'acToast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#12302E;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:20px;z-index:90;max-width:88vw;text-align:center;line-height:1.5;';
+    document.body.appendChild(t);
+  }
+  t.textContent = m; t.style.display = 'block';
+  clearTimeout(acToast._t); acToast._t = setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
+async function shareInvite(url, name){
+  const text = T('invText').replace('{n}', name || '').replace('{u}', url);
+  /* 앱: 자바 보내기 창구(버전 5) · 브라우저: 공유창 · 없으면 복사 */
+  if (window.AliasNative && typeof AliasNative.shareText === 'function') { AliasNative.shareText(text, T('invSend')); return; }
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); acToast(T('copiedToast')); } catch (e) { prompt('', text); }
+}
+function showInviteQr(url){
+  let o = document.getElementById('qrBig');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'qrBig'; o.className = 'qr-big'; o.setAttribute('role', 'dialog');
+    o.innerHTML = '<button type="button" aria-label="닫기">✕</button><div class="t"></div><div id="qrBigBox"></div><div class="d"></div>';
+    o.querySelector('button').addEventListener('click', () => o.classList.remove('show'));
+    document.body.appendChild(o);
+  }
+  o.querySelector('.t').textContent = T('invQrT');
+  o.querySelector('.d').textContent = T('invQrD');
+  const box = o.querySelector('#qrBigBox'); box.innerHTML = '';
+  const size = Math.min(320, window.innerWidth - 60);
+  if (window.QRCode) new QRCode(box, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+  o.classList.add('show');
+}
+
+function wireHotlineItems(){
+  document.querySelectorAll('[data-action="copy-invite"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.url).then(() => acToast(T('copiedToast')));
+    });
+  });
+  document.querySelectorAll('[data-action="share-invite"]').forEach((btn) => {
+    btn.addEventListener('click', () => shareInvite(btn.dataset.url, btn.dataset.name));
+  });
+  document.querySelectorAll('[data-action="qr-invite"]').forEach((btn) => {
+    btn.addEventListener('click', () => showInviteQr(btn.dataset.url));
+  });
+  document.querySelectorAll('[data-action="ttl-edit"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = document.querySelector('[data-ttl-box="' + btn.dataset.hotline + '"]');
+      box.classList.toggle('show');
+      if (box.classList.contains('show')) box.querySelector('input').focus();
+    });
+  });
+  document.querySelectorAll('[data-action="ttl-save"]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.hotline;
+      const inp = document.querySelector('[data-ttl-input="' + id + '"]');
+      btn.disabled = true;
+      try {
+        /* 프로 방과 같은 함수 — 손님에게 보이는 이름(title)만 바꾸고 메모(client_label)는 그대로 */
+        const { data, error } = await sb.rpc('set_room_names', { p_hotline_id: id, p_label: inp.dataset.label || '', p_title: inp.value.trim() });
+        if (error || !data || !data.ok) throw new Error((data && data.error) || (error && error.message) || '');
+        await loadHotlines();
+      } catch (e) { console.error('[lines] 이름 바꾸기 실패', e); alert(T('ttlFail') + (e.message ? '\n' + e.message : '')); btn.disabled = false; }
+    });
+  });
+
+  // 2026-08-21 신설: 암호화 상품의 열쇠(키)를 이 브라우저에 저장 — 다른 기기/브라우저에서
+  // 처음 접속했을 때, 결제 성공시 받았던 키를 여기 붙여넣으면 초대링크/대화방이 다시 열림
+  document.querySelectorAll('[data-action="save-key"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.querySelector(`[data-key-input="${btn.dataset.hotline}"]`);
+      const key = (input.value || '').trim().replace(/^#?k=/, ''); // 혹시 전체 링크를 통째로 붙여넣어도 되게, k= 부분만 추출
+      if (!key) { alert(T('alertNeedKey')); return; }
+      localStorage.setItem('aliascall_hotline_key_' + btn.dataset.hotline, key);
+      loadHotlines();
+    });
+  });
+
+  document.querySelectorAll('[data-action="approve"], [data-action="reject"]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const decision = btn.dataset.action === 'approve' ? 'approve' : 'reject';
+      btn.disabled = true;
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/aliascall-hotline-decide-join`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+          body: JSON.stringify({ requestId: btn.dataset.req, decision }),
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(T('alertActionFail')); btn.disabled = false; return; }
+        loadHotlines(); // 목록 새로고침
+      } catch (e) {
+        console.error('[hotline] 승인/거절 실패', e);
+        alert(T('alertActionFailRetry'));
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // 2026-08-21 신설: "상대방 내보내기" — 핫라인 에브리바디(상대방 교체) 기능
+  document.querySelectorAll('[data-action="remove-member"]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const confirmMsg = (LANG === 'en')
+    ? `Remove ${btn.dataset.nick}? A new invite link will be issued and the old one will stop working.`
+    : `${btn.dataset.nick}님을 내보내시겠어요? 초대 링크가 새로 발급되며, 예전 링크는 더 이상 쓸 수 없습니다.`;
+  if (!confirm(confirmMsg)) return;
+      btn.disabled = true;
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/aliascall-hotline-remove-member`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+          body: JSON.stringify({ hotlineId: btn.dataset.hotline, memberAnonId: btn.dataset.anon }),
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(T('alertActionFail')); btn.disabled = false; return; }
+        alert(T('alertRemoved'));
+        loadHotlines();
+      } catch (e) {
+        console.error('[hotline] 상대방 내보내기 실패', e);
+        alert(T('alertActionFailRetry'));
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+// 새 신청이 들어오면 실시간으로 목록 갱신
+async function subscribeJoinRequests(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  sb.channel('hotline-manage-requests')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'hotline_join_requests' }, () => {
+      loadHotlines(); // RLS가 "내 핫라인" 것만 걸러서 전달해줌
+    })
+    .subscribe();
+}
+
+(async () => {
+  await loadHotlines();
+  subscribeJoinRequests();
+})();
+</script>
+<script>
+/* 🔴 2026-09-28 — [연장하기]
+   앱 안에서는 새 이용권 화면으로 가되, **이 회선을 연장한다**는 것을 담아 보냅니다.
+   담지 않으면 새 회선이 하나 더 생기고 쓰던 방은 그대로 끝납니다.
+   웹에서는 예전처럼 핫라인 구매 화면으로 갑니다. */
+function goRenewLine(id, tier){
+  var inApp = !!(window.AliasNative && window.AliasNative.storeBuy) ||
+              !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (inApp) { location.href = 'aliascall_plans.html?extend=' + encodeURIComponent(id); return; }
+  location.href = 'aliascall_hotline_purchase.html?tier=' + encodeURIComponent(tier);
+}
+</script>
+<script src="aliascall_brandhome.js?v=20261101"></script>
+<script src="aliascall_brand.js?v=20261113a"></script>
+</body>
+</html>

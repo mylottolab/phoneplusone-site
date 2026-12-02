@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261202a"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* 🌗 주야간 */try{var _t=localStorage.getItem("dg_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<title>사장님 — 단골창구</title>
+<meta name="description" content="사업자등록증 없이, 가게 사진과 소개만 올리면 바로 여는 우리 가게 문의 창구. 손님은 QR만 찍으면 번호 없이 사장님께 묻습니다.">
+<meta name="theme-color" content="#123F3D">
+<link rel="icon" href="icon_192.png"><link rel="apple-touch-icon" href="icon_192.png"><link rel="manifest" href="manifest.json">
+<!-- 🧑‍🍳 사장님 쪽 첫 화면 (index 에서 「사장님」을 고르면). 로그인돼 있으면 바로 사장님 화면으로.
+     🏪 2026-11-15 단골창구 독립 사이트(dangol.org) · 앱(com.weaveapp.dangol)의 첫 화면.
+     ?c=가게코드 로 오면(포스터 QR) 바로 그 가게 손님 화면(dangol.html?c=)으로 보냅니다.
+     서버 · 표는 가림콜과 같습니다(가림 서버 9_dangol_desk.sql · 10_dangol_pay.sql). -->
+<link rel="stylesheet" href="dg.css?v=20261116">
+<style>.loginTop{ flex:none; background:var(--teal); color:#fff; font-weight:800; font-size:14.5px; text-decoration:none; border-radius:20px; padding:8px 14px; } :root[data-theme="dark"] .loginTop{ background:var(--teal2); } @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .loginTop{ background:var(--teal2); } }</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="dangol_i18n.js?v=20261122a"></script>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a class="logo" href="./"><img src="icon_192.png" alt="">단골창구</a><span class="sp"></span><a class="s" href="./">‹ 처음</a><a class="loginTop" href="login.html">🔑 로그인</a></div>
+<section class="hero">
+    <span class="tag">🏪 작은 가게도 쉽게</span>
+    <h1>우리 가게 문의 창구,<br>오늘 바로 여세요</h1>
+    <p>사업자등록증 · 전화번호 없이 <b>가게 사진과 짧은 소개</b>만 올리면 끝. 손님은 계산대의 QR을 찍고, 앱 설치 없이 사장님께 바로 묻습니다.</p>
+    <a class="btn w2" href="login.html">우리 가게 단골창구 열기 — 7일 무료</a>
+  </section>
+
+  <section class="card">
+    <b class="h">이렇게 씁니다</b>
+    <div class="steps">
+      <div><span>📸</span>가게 사진 · 소개 올리기</div>
+      <div><span>🖨</span>QR 포스터를 계산대에</div>
+      <div><span>💬</span>손님 문의에 답장</div>
+    </div>
+    <p>자주 묻는 질문(영업시간 · 주차 · 예약)을 적어 두면 손님 화면에서 먼저 답해 줍니다. 새 문의가 오면 사장님 휴대폰에 알림이 갑니다.</p>
+  </section>
+
+  <section class="card">
+    <b class="h">왜 단골창구인가요</b>
+    <p>📵 <b>번호를 드러내지 않아요.</b> 사장님 개인 번호를 알려 주지 않아도 손님과 이야기할 수 있어요.</p>
+    <p>📲 <b>손님은 앱이 필요 없어요.</b> 휴대폰 카메라로 QR만 찍으면 열립니다.</p>
+    <p>🧾 <b>서류가 필요 없어요.</b> 사업자등록증 없이 바로 열립니다. 따로 확인을 받은 가게에는 「✅ 확인됨」이 붙습니다.</p>
+    <p>🛡 <b>안심 장치.</b> 대화에 계좌번호 · 링크가 나오면 손님 화면에 주의 안내가 뜨고, 신고가 들어오면 운영자가 확인해 바로 멈출 수 있어요.</p>
+  </section>
+
+  <section class="card">
+    <b class="h">개설료</b>
+    <div class="price"><b>1년 9,900원</b><span>· 처음 7일 무료</span></div>
+    <p>자동 결제가 없습니다. 기간이 끝나기 전에 원할 때 1년씩 연장하세요. 한 계정으로 가게 3곳까지 열 수 있어요.</p>
+    <a class="btn c" href="login.html">지금 열기</a>
+  </section>
+
+  <a class="btn g" href="login.html">이미 계정이 있어요 · 로그인</a>
+  <p class="foot">
+    <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="delete.html">계정 삭제</a><br>
+    위브앱솔루션 · 대표 이미화 · 사업자등록번호 206-08-71754 · 통신판매업신고 2022-수원권선-1701<br>
+    경기도 수원시 권선구 수성로47 10동 501호 · weapps.kr@gmail.com
+  </p>
+</div>
+<script>
+(function(){ try {
+  var sb = window.supabase.createClient('https://qmwaraittiurkynszjts.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
+  try { setTimeout(function(){ sb.rpc('weave_log_access', { p_app: 'dangol', p_dev: (function(){ try { var k = 'weave_dev', v = localStorage.getItem(k); if (!v) { v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('d' + Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem(k, v); } return v; } catch (e) { return null; } })() }).then(function(){}, function(){}); }, 2500); } catch (e) {}   /* 🛡 접속 기록(3개월 보관) — weave_safety.sql */
+  sb.auth.getSession().then(function(r){ var x = r.data.session; if (x && x.user && !x.user.is_anonymous) location.replace('dangol_owner.html'); });
+} catch (e) {} })();
+</script>
+<script>/* 🌗 주야간 바꾸기 단추 (2026-11-16) — 고른 값은 이 휴대폰에만 기억합니다 */
+(function(){ var R = document.documentElement;
+  function dark(){ var t = R.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'dgTheme';
+  b.style.cssText = 'flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line,#DCE3DE);background:var(--card,#fff);color:var(--ink,#12302E);font-size:18px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.12)';
+  function paint(){ var d = dark(); b.textContent = d ? '☀️' : '🌙'; b.title = b.ariaLabel = d ? '주간 모드로' : '야간 모드로'; }
+  b.onclick = function(){ var t = dark() ? 'light' : 'dark'; R.setAttribute('data-theme', t); try { localStorage.setItem('dg_theme', t); } catch (e) {} paint(); };
+  paint(); var top = document.querySelector('.top');
+  if (top) { b.style.marginLeft = 'auto'; top.appendChild(b); }
+  else { var bar = document.createElement('div');   /* 위쪽 띠가 없는 화면: 맨 위 오른쪽에 한 줄 */
+    bar.style.cssText = 'max-width:640px;margin:0 auto -6px;padding:max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));display:flex;justify-content:flex-end';
+    b.style.width = b.style.height = '34px'; b.style.fontSize = '16px'; bar.appendChild(b); document.body.insertBefore(bar, document.body.firstChild); }
+})();
+</script>
+</body>
+</html>

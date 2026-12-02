@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261202a"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* 🌗 주야간 */try{var _t=localStorage.getItem("dg_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<title>우리 가게 단골창구</title>
+<!-- 🏪 2026-11-15 단골창구 — 사장님 화면 (가림콜 계정). 열기 · 꾸미기(사진 · 소개 · 자주 묻는 질문) · 손님 문의 답장 · QR 포스터.
+     서버: 가림 서버 9_dangol_desk.sql. 손님 화면: dangol.html?c=코드. 새 문의 알림: dangol-notify 함수 → 이 화면 ?t=대화번호. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="aliascall_push.js?v=20261122a"></script>
+<script src="aliascall_store.js"></script>
+<script src="aliascall_web_pay.js"></script>
+<script src="dangol_call.js"></script>
+<style>
+:root{ --bg:#F2F5F4; --card:#fff; --ink:#12302E; --sub:#4E6462; --line:#DCE3DE; --teal:#123F3D; --teal2:#1F6F6B; --coral:#E8734A; --tint:#E4EFEE; --red:#B4232A; --ok:#1F7A4C; --warnbg:#FFF2D9; --warn:#8A4B00; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#111816; --card:#1A2422; --ink:#E6EEEC; --sub:#9DB0AD; --line:#2C3A37; --tint:#1E3532; --red:#FF8A8A; --ok:#7FD6A6; --warnbg:#3A2E14; --warn:#F2C46B; color-scheme:dark; } }
+:root[data-theme="dark"]{ --bg:#111816; --card:#1A2422; --ink:#E6EEEC; --sub:#9DB0AD; --line:#2C3A37; --tint:#1E3532; --red:#FF8A8A; --ok:#7FD6A6; --warnbg:#3A2E14; --warn:#F2C46B; color-scheme:dark; }
+*{ box-sizing:border-box; } [hidden]{ display:none !important; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; font-size:16px; line-height:1.6; word-break:keep-all; }
+.w{ max-width:640px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 50px max(16px, env(safe-area-inset-left)); display:flex; flex-direction:column; gap:14px; }
+.hero{ background:linear-gradient(135deg,var(--teal),var(--teal2)); color:#fff; border-radius:22px; padding:18px; display:flex; gap:12px; align-items:flex-start; }
+.hero a{ color:#fff; text-decoration:none; font-size:24px; font-weight:800; line-height:1; padding-top:2px; }
+.hero h1{ margin:0; font-size:22px; line-height:1.3; } .hero p{ margin:4px 0 0; font-size:14.5px; opacity:.93; }
+.tag{ display:inline-block; background:var(--coral); color:#fff; font-weight:800; font-size:12.5px; border-radius:20px; padding:2px 10px; margin-bottom:6px; }
+.card{ background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card b.h{ font-size:17.5px; } .card p{ margin:0; color:var(--sub); font-size:14.5px; }
+.btn{ display:flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:14px; padding:13px; font:inherit; font-weight:800; font-size:15.5px; text-decoration:none; cursor:pointer; background:var(--teal); color:#fff; }
+.btn.c{ background:var(--coral); } .btn.g{ background:var(--tint); color:var(--ink); } .btn:disabled{ opacity:.55; }
+.row{ display:flex; gap:8px; flex-wrap:wrap; } .row > *{ flex:1; min-width:120px; }
+label{ font-size:13.5px; font-weight:800; color:var(--sub); }
+input, textarea, select{ width:100%; min-width:0; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:12px; padding:11px 12px; font:inherit; font-size:15px; }
+textarea{ min-height:80px; resize:vertical; }
+.tabs{ display:flex; gap:6px; } .tabs button{ flex:1; min-width:0; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:10px 4px; font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; white-space:nowrap; }
+.tabs button.on{ background:var(--teal); color:#fff; border-color:var(--teal); }
+.st{ display:inline-block; font-size:12.5px; font-weight:800; border-radius:20px; padding:2px 10px; }
+.st.live{ background:#E3F4EA; color:var(--ok); } .st.off{ background:var(--warnbg); color:var(--warn); } .st.bad{ background:#FDE7E7; color:var(--red); }
+.code{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:24px; font-weight:800; letter-spacing:3px; }
+.th{ display:flex; flex-direction:column; gap:2px; text-align:left; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px; padding:11px 13px; font:inherit; cursor:pointer; }
+.th.new{ border-color:var(--red); } .th b{ font-size:15.5px; } .th span{ font-size:13.5px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dot{ background:var(--red); color:#fff; border-radius:20px; font-size:12px; padding:0 7px; margin-left:4px; }
+.msgs{ display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow:auto; }
+.m{ border-radius:14px; padding:9px 13px; max-width:90%; font-size:15px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.m small{ display:block; font-size:12px; color:var(--sub); font-weight:700; white-space:normal; }
+.m.g{ align-self:flex-start; background:var(--tint); } .m.o{ align-self:flex-end; background:#E3F4EA; color:#12302E; }
+/* 📷 📞 2026-11-17 사진 · 동영상 · 통화 · 요금제 */
+.m .mm{ display:block; max-width:min(260px,70vw); max-height:320px; border-radius:10px; margin-top:4px; background:var(--line); object-fit:cover; }
+.m.call{ align-self:center; background:transparent; font-size:13px; color:var(--sub); font-weight:700; padding:2px 8px; }
+.pl{ border:1.5px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; } .pl.cur{ border-color:var(--teal2); background:var(--tint); }
+.gal{ display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:var(--cell, 80px); grid-auto-flow:dense; gap:4px; }
+.gal .gp{ position:relative; border-radius:10px; overflow:hidden; background:var(--line); cursor:pointer; border:none; padding:0; }
+.gal .gp img{ width:100%; height:100%; object-fit:cover; display:block; }
+.gal .s2x1{ grid-column:span 2; } .gal .s1x2{ grid-row:span 2; } .gal .s2x2{ grid-column:span 2; grid-row:span 2; }
+.gal .gp .cap{ position:absolute; left:0; right:0; bottom:0; padding:14px 7px 5px; font-size:12px; font-weight:700; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.62)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; }
+.gal .gp.on{ outline:3px solid var(--coral); outline-offset:-3px; }
+.gview{ position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:max(20px,env(safe-area-inset-top,0px)) 16px max(20px,env(safe-area-inset-bottom,0px)); color:#fff; text-align:center; }
+.gview img{ max-width:100%; max-height:76vh; border-radius:12px; object-fit:contain; } .gview p{ margin:0; font-size:16px; font-weight:700; } .gview small{ opacity:.7; }
+.spans{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; } .spans button{ border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:12px; padding:8px 2px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.spans button.on{ border-color:var(--coral); background:var(--tint); } .spans i{ display:grid; grid-template-columns:repeat(2, 13px); grid-template-rows:repeat(2, 13px); gap:2px; } .spans i u{ background:var(--line); border-radius:3px; } .spans i u.f{ background:var(--coral); }
+.use{ display:flex; flex-direction:column; gap:6px; font-size:14px; } .use .r{ display:flex; justify-content:space-between; gap:8px; } .use .bar{ height:8px; border-radius:6px; background:var(--line); overflow:hidden; } .use .bar i{ display:block; height:100%; background:var(--teal2); } .use .bar i.hi{ background:var(--coral); }
+.pl b{ font-size:16.5px; } .pl .q{ font-size:13.5px; color:var(--ink); font-weight:700; } .pbadge{ display:inline-block; background:var(--teal2); color:#fff; font-size:12px; font-weight:800; border-radius:20px; padding:1px 9px; margin-left:6px; }
+.qr{ display:flex; flex-wrap:wrap; gap:6px; } .qr button{ border:1px dashed var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; }
+.photo{ width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; background:var(--tint); display:block; max-width:100%; }
+.faqrow{ border:1.5px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+.x{ align-self:flex-end; background:none; border:none; color:var(--sub); font:inherit; font-size:13px; cursor:pointer; }
+.toast{ position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); background:#12302E; color:#fff; padding:11px 16px; border-radius:12px; font-size:15px; max-width:calc(100% - 32px); opacity:0; transition:.25s; pointer-events:none; z-index:9; }
+.toast.on{ opacity:1; }
+</style>
+<script src="dangol_i18n.js?v=20261122a"></script>
+</head>
+<body>
+<div class="w" id="app"><p>불러오는 중…</p></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+var URL0 = 'https://qmwaraittiurkynszjts.supabase.co';
+var KEY0 = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y';
+var sb = window.sb = window.supabase.createClient(URL0, KEY0);
+try { setTimeout(function(){ sb.rpc('weave_log_access', { p_app: 'dangol', p_dev: (function(){ try { var k = 'weave_dev', v = localStorage.getItem(k); if (!v) { v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('d' + Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem(k, v); } return v; } catch (e) { return null; } })() }).then(function(){}, function(){}); }, 2500); } catch (e) {}   /* 🛡 접속 기록(3개월 보관) — weave_safety.sql */   // aliascall_push.js 가 전역 sb 를 씁니다(앱 알림 등록 · 알림 눌러 들어오기)
+var A = document.getElementById('app'), Q = new URLSearchParams(location.search);
+var DGHOST = /(^|\.)dangol\.org$/.test(location.hostname);   // 🏪 단골창구 독립 사이트 · 앱(dangol.org) — 같은 파일을 aliascall.com 과 함께 씁니다
+var BRAND = DGHOST ? '단골창구' : '가림콜';
+/* 🏪 2026-11-22 새 첫 화면에서 ?tab=set(가게 꾸미기) · gal 로 바로 */
+var ME = null, DESKS = [], DK = null, TAB = ['inbox', 'gal', 'set'].indexOf(Q.get('tab')) >= 0 && !Q.get('t') ? Q.get('tab') : 'inbox', THS = [], CUR = Q.get('t'), poll = null, FAQ = null;
+var CATS = ['음식점', '카페 · 디저트', '미용 · 뷰티', '학원 · 교육', '병원 · 약국', '상점', '생활 서비스', '숙박', '기타'];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, 3000); }
+function when(t){ var d = new Date(t); var k = new Date(d.getTime() + 9 * 3600e3); return (k.getUTCMonth() + 1) + '/' + k.getUTCDate() + ' ' + String(k.getUTCHours()).padStart(2, '0') + ':' + String(k.getUTCMinutes()).padStart(2, '0'); }
+function day(t){ var k = new Date(new Date(t).getTime() + 9 * 3600e3); return k.getUTCFullYear() + '년 ' + (k.getUTCMonth() + 1) + '월 ' + k.getUTCDate() + '일'; }
+function photoUrl(p){ return p ? URL0 + '/storage/v1/object/public/dangol/' + p.split('/').map(encodeURIComponent).join('/') : ''; }
+async function rpc(fn, a){ var r = await sb.rpc(fn, a || {}); if (r.error) throw r.error; return r.data; }
+var ERR = { need_hours: '「영업시간 밖 자동 안내」를 켜려면 여는 시각 · 닫는 시각을 넣어 주세요.', bad_time: '시각을 다시 확인해 주세요.', no_address: '가게 주소를 넣어 주세요.', no_name: '가게 이름을 적어 주세요.', too_many_desks: '단골창구는 한 계정에 3곳까지 열 수 있어요.', not_mine: '내 가게가 아니에요.', photo: '사진을 다시 올려 주세요.', length: '답장은 2,000자까지예요.' };
+function em(e){ var c = (e && (e.error || e.message)) || ''; return ERR[c] || (/dg_|function|schema/.test(c) ? '단골창구 서버를 준비 중입니다(관리자: 9_dangol_desk.sql).' : '잠시 문제가 있었어요: ' + c); }
+var shell = function(sub){ return '<div class="hero"><a href="javascript:history.length>1?history.back():location.replace(\'index.html\')" aria-label="뒤로">←</a><div><span class="tag">🏪 단골창구</span><h1>우리 가게 단골창구</h1><p>' + sub + '</p></div></div>'; };
+
+async function boot(){
+  var s = (await sb.auth.getSession()).data.session;
+  ME = s && s.user;
+  if (!ME) {
+    A.innerHTML = DGHOST
+      ? shell('사장님 계정으로 열고 답장합니다.') + '<div class="card"><b class="h">먼저 로그인해 주세요</b><p>계정이 없으면 <b>닉네임 · 비밀번호</b>만 정하면 30초면 만들어져요. 전화번호 · 사업자등록증은 필요 없어요.</p>' +
+        '<a class="btn" href="login.html">로그인 · 가입하기</a></div>'
+      : shell('가림콜 계정으로 열고 답장합니다.') + '<div class="card"><b class="h">먼저 가림콜에 로그인해 주세요</b><p>가림콜 앱이나 aliascall.com 에서 로그인한 뒤 이 화면을 다시 여시면 됩니다. 계정이 없으면 닉네임 · 비밀번호로 30초면 만듭니다.</p>' +
+        '<a class="btn" href="aliascall_my_account.html">로그인 · 가입하기</a></div>';
+    return;
+  }
+  try { DESKS = await rpc('dg_owner_desks'); } catch (e) { A.innerHTML = shell('') + '<div class="card"><b class="h">' + esc(em(e)) + '</b></div>'; return; }
+  if (!DESKS.length || (Q.get('new') === '1' && DESKS.length < 3)) return openForm();   // 🏪 2026-11-22 새 첫 화면 [가게 한 곳 더 열기]
+  DK = null; var wp = Q.get('webpaid'), pk = null; try { pk = localStorage.getItem(PAYK); } catch (e) {}
+  b0: if (wp !== null && /dangol/.test(Q.get('sku') || SKU)) {   // 💳 웹 결제창에서 돌아옴 (기본형 · 실용형 · 프리미엄형)
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (wp === '1') { try { localStorage.removeItem(PAYK); } catch (e) {} DK = DESKS.filter(function(d){ return d.id === pk; })[0] || DESKS[0]; var ad = /_(voice|video|store)_/.test(Q.get('sku') || ''); setTimeout(function(){ toast(ad ? '추가 구입이 들어갔어요! 이번 달 사용량에 더해졌어요.' : planName(DK.plan) + ' · 결제가 끝났어요! ' + day(DK.until) + '까지 열려 있어요.'); }, 300); break b0; }
+    setTimeout(function(){ toast(Q.get('msg') || '결제를 마치지 못했어요.'); }, 300);
+  }
+  if (!DK) DK = DESKS.filter(function(d){ return d.id === (Q.get('d') || pk || ''); })[0] || DESKS[0];
+  if (CUR) { try { var ts = await rpc('dg_owner_threads', { p_desk: DK.id }); if (!ts.some(function(t){ return t.id === CUR; })) { for (var i = 0; i < DESKS.length; i++) { var t2 = await rpc('dg_owner_threads', { p_desk: DESKS[i].id }); if (t2.some(function(t){ return t.id === CUR; })) { DK = DESKS[i]; break; } } } } catch (e) {} }
+  main();
+}
+
+/* ── 📍 가게 주소 (2026-11-15 · 12_dangol_address.sql) ─────────────────
+   손님이 내비에 찍고 찾아오고, 같은 상호를 구분하도록 주소를 받습니다(필수 · 언제든 고칠 수 있음).
+   [주소 찾기] = 카카오(다음) 우편번호 서비스를 화면 안에 펼칩니다. 못 찾으면 직접 적어도 됩니다. */
+function addrBlock(p, a, dt){
+  return '<label>가게 주소 * <span style="font-weight:600">(손님이 내비 · 지도로 찾아와요)</span></label>' +
+    '<div class="row"><input id="' + p + 'a" maxlength="120" placeholder="[주소 찾기]를 눌러 고르세요" value="' + esc(a || '') + '" style="flex:3"><button class="btn g" id="' + p + 'q" type="button" style="flex:1;padding:10px">주소 찾기</button></div>' +
+    '<div id="' + p + 'w" hidden style="height:420px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden"></div>' +
+    '<input id="' + p + 'd" maxlength="60" placeholder="상세 주소 (예: 1층 · 102호)" value="' + esc(dt || '') + '">';
+}
+var postP = null;
+function loadPost(){
+  if (window.daum && daum.Postcode) return Promise.resolve();
+  if (postP) return postP;
+  postP = new Promise(function(res, rej){ var sc = document.createElement('script'); sc.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'; sc.onload = res; sc.onerror = function(e){ postP = null; rej(e); }; document.head.appendChild(sc); });
+  return postP;
+}
+function addrWire(p, regionId){
+  $(p + 'q').onclick = async function(){
+    var w = $(p + 'w');
+    if (!w.hidden) { w.hidden = true; return; }
+    try { await loadPost(); } catch (e) { toast('주소 찾기를 열지 못했어요. 주소를 직접 적어 주세요.'); $(p + 'a').focus(); return; }
+    w.hidden = false; w.innerHTML = '';
+    new daum.Postcode({ width: '100%', height: '100%',
+      oncomplete: function(x){
+        $(p + 'a').value = x.roadAddress || x.jibunAddress || x.address || '';
+        if (regionId && $(regionId) && !$(regionId).value.trim()) $(regionId).value = ((x.sido || '') + ' ' + (x.sigungu || '')).trim();
+        w.hidden = true; $(p + 'd').focus();
+      } }).embed(w);
+    w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+}
+
+/* ── 처음 열기 ─────────────────────────────────────────── */
+function openForm(){
+  A.innerHTML = shell('사진과 소개만 올리면 바로 열립니다. 사업자등록증은 필요 없어요.') +
+    (DESKS.length ? '' : '<div class="card" style="background:var(--warnbg);border-color:transparent"><p style="color:var(--warn)">🔎 <b>이미 단골창구를 여셨나요?</b> 지금 로그인한 계정(맨 아래 닉네임)에는 열린 가게가 없어요. 다른 닉네임으로 여셨다면 맨 아래 [로그아웃] 뒤 그 닉네임으로 들어오세요.' + (DGHOST ? '' : ' 가림콜 · dangol.org 는 같은 계정을 씁니다.') + '</p></div>') +
+    '<div class="card"><b class="h">우리 가게 단골창구 열기</b>' +
+    '<p>손님이 가게 QR을 찍으면 이 가게 화면이 열리고, 자주 묻는 질문이 먼저 답하고, 그래도 궁금하면 사장님께 묻습니다. <b>사장님 전화번호는 손님에게 보이지 않아요.</b></p>' +
+    '<label>가게 이름 *</label><input id="fn" maxlength="30" placeholder="예) 행복칼국수">' +
+    '<label>업종</label><select id="fc">' + CATS.map(function(c){ return '<option>' + c + '</option>'; }).join('') + '</select>' +
+    addrBlock('fa', '', '') +
+    '<label>한 줄 소개</label><textarea id="fi" maxlength="400" placeholder="예) 동네 30년 칼국수 집입니다. 직접 반죽한 면을 씁니다."></textarea>' +
+    '<div class="row"><div><label>영업시간</label><input id="fh" maxlength="80" placeholder="예) 11:00~21:00 (월 휴무)"></div><div><label>지역</label><input id="fr" maxlength="40" placeholder="예) 수원 권선구"></div></div>' +
+    '<p>💳 <b>개설료 1년 9,900원</b> — 지금 열면 <b>7일 무료</b>로 먼저 써 보실 수 있어요.</p>' +
+    '<button class="btn c" id="fgo" type="button">단골창구 열기 (7일 무료)</button></div>' + acctFoot();
+  wireOut();
+  addrWire('fa', 'fr');
+  $('fgo').onclick = async function(){
+    if ($('faa').value.trim().length < 5) { toast('가게 주소를 넣어 주세요. 손님이 찾아오는 데 필요해요.'); $('faa').focus(); return; }
+    this.disabled = true;
+    try {
+      var r = await rpc('dg_open', { p_name: $('fn').value, p_category: $('fc').value, p_intro: $('fi').value, p_hours: $('fh').value, p_region: $('fr').value,
+        p_address: $('faa').value.trim(), p_address_detail: $('fad').value.trim() });
+      if (!r.ok) throw r; toast('단골창구를 열었어요! 사진과 자주 묻는 질문을 넣어 보세요.'); TAB = 'set'; Q.set('d', r.id); boot();
+    } catch (e) { toast(em(e)); this.disabled = false; }
+  };
+}
+
+/* ── 💳 개설료 1년 9,900원 (2026-11-15) ──────────────────────
+   앱 안: 구글 · 애플 결제만(garim_dangol_1y · 애플 garim_dangol_1y_nr) → aliascall-google-verify
+   웹: 국내카드(이니시스) → aliascall-web-pay → 이 화면으로 돌아옴(?webpaid=)
+   어느 단골창구에 넣을지는 usageKind 'dangol' · usageTargetId(단골창구 번호)로 보냅니다. */
+var SKU = DGHOST ? 'dangol_1y' : 'garim_dangol_1y', PAYK = 'dg_pay_desk';   // 단골창구 앱: 구글 dangol_1y · 애플 dangol_1y_nr
+/* 💳 2026-11-17 요금제 3단계 (22_dangol_plans.sql) — 기본형 9,900 · 실용형 19,800 · 프리미엄형 33,000 (1년 · 자동 결제 없음)
+   중간에 올리면 남은 기간의 값을 새 요금제 날짜로 바꿔 더해 줍니다(서버 dg_grant_plan · 미리 보기 dg_plan_quote). */
+var PLANS = {
+  basic:   { n: '기본형',     p: '9,900원',  f: '글 문의 · 답장 · 공지 · 자동 안내' },
+  plus:    { n: '실용형',     p: '19,800원', f: '기본형 + 📷 사진 · 🎬 짧은 동영상(30초) 주고받기 + 📞 번호 없는 음성 통화' },
+  premium: { n: '프리미엄형', p: '33,000원', f: '실용형 + 🎥 영상 통화' }
+};
+/* 2026-11-17 한 달 기본 사용량 · 추가 구입 (22_dangol_plans.sql) */
+var ADDONS = {
+  voice300: { n: '📞 음성 통화 +300분', p: '3,300원', f: '이번 달 말까지', sku: 'voice_300', need: 'plus' },
+  video100: { n: '🎥 영상 통화 +100분', p: '3,300원', f: '이번 달 말까지 · 프리미엄형', sku: 'video_100', need: 'premium' },
+  store1g:  { n: '💾 사진 · 동영상 보관 +1GB', p: '1,100원', f: '지금 요금제가 끝나는 날까지', sku: 'store_1g', need: 'plus' }
+};
+function gb(b){ return (Number(b || 0) / 1073741824).toFixed(1).replace(/\.0$/, ''); }
+function useBox(d){
+  var u = d.usage; if (!u || !d.live || d.plan === 'basic') return '';
+  var row = function(lab, used, lim, unit){ var r = lim ? Math.min(1, used / lim) : 0;
+    return '<div class="r"><span>' + lab + '</span><b>' + used + ' / ' + lim + unit + '</b></div><div class="bar"><i class="' + (r >= 0.8 ? 'hi' : '') + '" style="width:' + Math.round(r * 100) + '%"></i></div>'; };
+  var warn = (u.voice_lim && u.voice_used >= u.voice_lim) || (u.video_lim && u.video_used >= u.video_lim) ? '다 쓴 통화는 손님 화면에서 단추가 숨겨져요(글 · 사진 문의는 그대로).'
+           : (u.voice_lim && u.voice_used >= u.voice_lim * 0.8) || (u.video_lim && u.video_used >= u.video_lim * 0.8) || (u.bytes_quota && u.bytes_used >= u.bytes_quota * 0.8) ? '곧 한도에 닿아요. 모자라면 추가 구입을 해 주세요.' : '';
+  return '<div class="use"><b style="font-size:14.5px">이번 달 사용량</b>' +
+    row('📞 음성 통화', u.voice_used, u.voice_lim, '분') + (u.video_lim ? row('🎥 영상 통화', u.video_used, u.video_lim, '분') : '') +
+    '<div class="r"><span>💾 사진 · 동영상 보관</span><b>' + gb(u.bytes_used) + ' / ' + gb(u.bytes_quota) + 'GB</b></div><div class="bar"><i class="' + (u.bytes_quota && u.bytes_used >= u.bytes_quota * 0.8 ? 'hi' : '') + '" style="width:' + Math.round(Math.min(1, u.bytes_quota ? u.bytes_used / u.bytes_quota : 0) * 100) + '%"></i></div>' +
+    (warn ? '<p style="color:var(--warn);font-weight:700">⚠ ' + warn + '</p>' : '') +
+    '<button class="btn g" id="addon" type="button">➕ 추가 구입</button><div id="addBox" class="card" hidden style="padding:12px;border-style:dashed"></div></div>';
+}
+function addonSheet(d){
+  var box = $('addBox'); if (!box) return; if (!box.hidden) { box.hidden = true; return; } box.hidden = false;
+  box.innerHTML = '<b class="h">➕ 추가 구입 <span style="font-size:13px;font-weight:700;color:var(--sub)">여러 번 살 수 있어요</span></b>' +
+    Object.keys(ADDONS).filter(function(k){ return ADDONS[k].need === 'plus' || d.plan === 'premium'; }).map(function(k){ var A = ADDONS[k];
+      return '<div class="pl"><div><b>' + A.n + '</b> <span style="float:right;font-weight:800">' + A.p + '</span></div><p>' + A.f + '</p><button class="btn c" type="button" data-add="' + k + '">' + A.n.replace(/^\S+ /, '') + ' · ' + A.p + '</button></div>'; }).join('') +
+    '<p style="font-size:13px">한 달 기본: 음성 600분' + (d.plan === 'premium' ? ' · 영상 100분 · 보관 6GB' : ' · 보관 3GB') + '. 통화 분은 매달 1일에 새로 시작해요(남은 분은 넘어가지 않아요).</p>';
+  box.querySelectorAll('[data-add]').forEach(function(b){ b.onclick = function(){ payYear(d, b, null, b.dataset.add); }; });
+}
+function skuOf(plan){ var b = DGHOST ? 'dangol' : 'garim_dangol'; return plan === 'basic' ? b + '_1y' : b + '_' + plan + '_1y'; }
+function planName(p){ return (PLANS[p] || PLANS.basic).n; }
+async function planSheet(d){
+  var box = $('planBox'); if (!box) return;
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = '<p>요금제를 불러오는 중…</p>';
+  var cur = d.live ? (d.plan || 'basic') : 'basic', qs = {};
+  for (var k in PLANS) { try { qs[k] = await rpc('dg_plan_quote', { p_desk: d.id, p_plan: k }); } catch (e) { qs[k] = null; } }
+  box.innerHTML = '<b class="h">💳 요금제 · 연장 <span style="font-size:13px;font-weight:700;color:var(--sub)">1년 · 자동 결제 없음</span></b>' +
+    Object.keys(PLANS).map(function(k){ var P = PLANS[k], q = qs[k] || {}, line = '';
+      if (q.ok) {
+        if (!d.live) line = '오늘부터 1년 — ' + day(q.until) + '까지';
+        else if (k === cur) line = '지금 쓰는 요금제 · 1년 늘어나 ' + day(q.until) + '까지';
+        else if (q.upgrade) line = '남은 ' + q.rem_days + '일(' + planName(cur) + ')을 ' + planName(k) + ' ' + q.bonus_days + '일로 바꿔 더해 드려요 → ' + day(q.until) + '까지';
+        else line = '지금 ' + planName(cur) + '이 남아 있어요. 사면 산 값만큼 ' + planName(cur) + ' ' + q.bonus_days + '일이 더해져요 → ' + day(q.until) + '까지';
+      }
+      return '<div class="pl' + (d.live && k === cur ? ' cur' : '') + '"><div><b>' + P.n + '</b>' + (d.live && k === cur ? '<span class="pbadge">지금</span>' : '') + ' <span style="float:right;font-weight:800">' + P.p + '</span></div>' +
+        '<p>' + P.f + '</p>' + (line ? '<p class="q">' + esc(line) + '</p>' : '') +
+        '<button class="btn' + (k === cur ? '' : ' c') + '" type="button" data-buy="' + k + '">' + (d.live && k === cur ? '1년 연장' : (d.live && PLANS[k] && q.upgrade ? P.n + '으로 올리기' : P.n + ' 1년')) + ' · ' + P.p + '</button></div>';
+    }).join('') +
+    '<p style="font-size:13px">실용형 · 프리미엄형의 사진 · 동영상과 통화는 문의한 손님과 사장님만 볼 수 있어요. 통화는 인터넷으로 연결돼 서로 전화번호가 보이지 않아요.</p>';
+  box.querySelectorAll('[data-buy]').forEach(function(b){ b.onclick = function(){ payYear(d, b, b.dataset.buy); }; });
+}
+async function payYear(d, btn, plan, addon){
+  plan = plan || 'basic';
+  var sku = addon ? (DGHOST ? 'dangol_' : 'garim_dangol_') + ADDONS[addon].sku : skuOf(plan), label = btn.textContent;
+  if (d.status === 'suspended') return toast('멈춘 단골창구는 연장할 수 없어요. 💬 고객센터로 문의해 주세요.');
+  if (window.ACStore && ACStore.oldApp && ACStore.oldApp()) return toast(BRAND + ' 앱을 최신으로 업데이트한 뒤 다시 눌러 주세요.');
+  try { localStorage.setItem(PAYK, d.id); } catch (e) {}
+  btn.disabled = true; btn.textContent = '결제 창을 여는 중…';
+  var reset = function(){ btn.disabled = false; btn.textContent = label; };
+  if (window.ACStore && ACStore.inApp()) {
+    ACStore.onDone = paid;
+    await ACStore.buy(sku, { usageKind: 'dangol', usageTargetId: d.id });
+    setTimeout(function(){ if (btn.disabled) btn.textContent = '결제를 확인하는 중…'; }, 1500);
+    return;
+  }
+  if (!window.ACWeb) { reset(); return toast('결제 창을 열지 못했어요. 새로 고친 뒤 다시 눌러 주세요.'); }
+  var ok = await ACWeb.inicis(sb, sku, { usageKind: 'dangol', usageTargetId: d.id },
+    { buyername: (ME && ME.user_metadata && ME.user_metadata.nickname) || '회원', buyertel: '', buyeremail: (ME && ME.email) || '' });
+  if (!ok) reset();
+}
+async function paid(r){
+  r = r || {};
+  if (r.ok && (r.kind === 'dangol' || /dangol/.test(String(r.sku || '')))) {
+    try { DESKS = await rpc('dg_owner_desks'); } catch (e) {}
+    var id = null; try { id = localStorage.getItem(PAYK); localStorage.removeItem(PAYK); } catch (e) {}
+    DK = DESKS.filter(function(x){ return x.id === (id || (DK && DK.id)); })[0] || DESKS[0];
+    if (DK) main();
+    if (r.addon) return toast('추가 구입이 들어갔어요! ' + (ADDONS[r.addon] ? ADDONS[r.addon].n : ''));
+    toast((DK && DK.plan && DK.plan !== 'basic' ? planName(DK.plan) + ' · ' : '') + '결제가 끝났어요! ' + (DK ? day(DK.until) + '까지 열려 있어요.' : '') + (r.bonusDays ? ' (남은 기간 ' + r.bonusDays + '일을 더해 드렸어요)' : ''));
+    return;
+  }
+  if (DK) main();
+  if (r.canceled) return toast('결제를 취소했어요.');
+  if (r.pending) return toast('결제가 아직 끝나지 않았어요. 끝나면 자동으로 연장돼요.');
+  if (r.ok) return;
+  var why = String(r.error || '');
+  if (/[{}]|permission|HTTP|androidpublisher|token|apple/i.test(why)) {   // 서버 · 스토어 속 사정은 보이지 않게
+    try { console.warn('[dangol pay]', why); } catch (e) {}
+    why = '결제 확인이 늦어지고 있어요. 다시 결제하지 마시고 잠시 뒤 앱을 다시 열어 주세요. 확인되지 않은 결제는 자동으로 취소돼요.';
+  }
+  toast('결제를 마치지 못했어요. ' + why);
+}
+window.ACStore && (ACStore.onDone = paid);   // 결제 도중 앱이 꺼졌다 켜져도 여기서 마무리
+
+/* ── 가게 화면 ─────────────────────────────────────────── */
+/* 👤 2026-11-16 로그아웃 — 화면 맨 아래 「○○ 로그인 중 · 로그아웃」 (dangol.org 만. 가림콜에서는 가림콜 내 계정에서 로그아웃) */
+function acctFoot(){
+  if (!DGHOST || !ME) return '';
+  var nick = (ME.user_metadata && ME.user_metadata.nickname) || ''; if (!nick) { try { nick = decodeURIComponent(String(ME.email || '').split('@')[0]); } catch (e) {} }
+  return '<p style="text-align:center;font-size:13.5px;color:var(--sub);margin:6px 0 0">👤 <b>' + esc(nick) + '</b> 로그인 중 · <button type="button" id="logout" style="background:none;border:none;color:var(--teal2,#1F6F6B);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0">로그아웃</button></p>';
+}
+function wireOut(){
+  var b = $('logout'); if (!b) return;
+  b.onclick = async function(){
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 로그아웃'; setTimeout(function(){ b.dataset.sure = ''; b.textContent = '로그아웃'; }, 4000); return; }
+    if (poll) clearInterval(poll);
+    try { await sb.auth.signOut(); } catch (e) {}
+    location.replace('index.html');
+  };
+}
+function main(){
+  var d = DK, live = d.live, link = (DGHOST ? 'https://dangol.org/?c=' : 'https://aliascall.com/dangol.html?c=') + d.code;
+  var st = d.status === 'suspended' ? '<span class="st bad">멈춤 — 신고 확인 중</span>' : live ? '<span class="st live">운영 중</span>' : '<span class="st off">쉬는 중 — 기간이 끝났어요</span>';
+  var h = shell(esc(d.name) + ' · ' + (d.verified ? '✅ 확인됨' : '확인 전')) +
+    (DESKS.length > 1 ? '<select id="pick">' + DESKS.map(function(x){ return '<option value="' + x.id + '"' + (x.id === d.id ? ' selected' : '') + '>' + esc(x.name) + (x.unread ? ' (' + x.unread + ')' : '') + '</option>'; }).join('') + '</select>' : '') +
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' + st + '<span style="font-size:14px;color:var(--sub)">' + day(d.until) + '까지</span></div>' +
+      '<div>가게 코드 <span class="code">' + esc(d.code) + '</span></div>' +
+      '<div class="row"><a class="btn" href="dangol_poster.html?c=' + encodeURIComponent(d.code) + '&n=' + encodeURIComponent(d.name) + '">🖨 QR 포스터</a><button class="btn g" id="cp" type="button">주소 복사</button><a class="btn g" target="_blank" rel="noopener" href="' + link + '">손님 화면 보기</a></div>' +
+      '<div style="font-size:14.5px">요금제 <b>' + planName(live ? d.plan : 'basic') + '</b>' + (live && d.plan !== 'basic' ? ' — ' + esc(PLANS[d.plan].f.replace(/^[^+]*\+ /, '')) : '') + '</div>' +
+      '<button class="btn c" id="ext" type="button">💳 요금제 · 연장' + (live && d.plan === 'basic' ? ' (사진 · 통화 추가)' : '') + '</button>' +
+      '<div id="planBox" class="card" hidden style="padding:12px;border-style:dashed"></div>' + useBox(d) +
+      (live && d.plan !== 'basic' ? '<button class="btn ' + (d.call_on ? 'g' : 'c') + '" id="callOn" type="button">' + (d.call_on ? '📞 손님 통화 받기 — 켜짐 (누르면 끔)' : '📵 손님 통화 받기 — 꺼짐 (누르면 켬)') + '</button>' +
+        '<p style="font-size:13px">' + (d.call_on ? '손님 화면에 「' + (d.plan === 'premium' ? '음성 · 영상 통화' : '음성 통화') + '」 단추가 보여요. 영업시간 밖에는 자동으로 숨겨져요.' : '통화 단추가 손님에게 보이지 않아요. 글 · 사진 문의는 그대로 받아요.') + '</p>' : '') + '</div>' +
+    '<div class="card" style="gap:8px">' + (d.notice ? '<p style="color:var(--ink)">📢 공지: <b>' + esc(d.notice) + '</b></p>' : '<p>📢 공지가 없어요. 「🛠 가게 꾸미기」에서 한 줄 넣을 수 있어요.</p>') +
+      (d.away ? '<p>🌙 지금은 영업시간 밖이라 손님에게 자동 안내가 나가요.</p>' : '') +
+      '<button class="btn ' + (d.busy ? 'c' : 'g') + '" id="busy" type="button">' + (d.busy ? '🔕 지금 바쁨 — 켜짐 (누르면 끔)' : '🔔 지금 바쁨 켜기 — 손님에게 자동 안내') + '</button></div>' +
+    (d.address ? '' : '<div class="card" style="background:var(--warnbg);border-color:transparent"><p style="color:var(--warn)">📍 <b>가게 주소를 넣어 주세요.</b> 손님이 내비로 찾아오고, 같은 이름의 가게와 구분돼요. 「🛠 가게 꾸미기」에서 넣을 수 있어요.</p></div>') +
+    '<div class="tabs"><button type="button" data-tab="inbox"' + (TAB === 'inbox' ? ' class="on"' : '') + '>💬 문의' + (d.unread ? ' <span class="dot">' + d.unread + '</span>' : '') + '</button><button type="button" data-tab="gal"' + (TAB === 'gal' ? ' class="on"' : '') + '>📸 갤러리</button><button type="button" data-tab="set"' + (TAB === 'set' ? ' class="on"' : '') + '>🛠 가게 꾸미기</button></div>' +
+    '<div id="pane"></div>' + acctFoot();
+  A.innerHTML = h;
+  wireOut();
+  if ($('pick')) $('pick').onchange = function(){ DK = DESKS.filter(function(x){ return x.id === $('pick').value; })[0]; CUR = null; FAQ = null; main(); };
+  $('cp').onclick = function(){ (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ toast('주소를 복사했어요: ' + link); }, function(){ toast(link); }); };
+  $('ext').onclick = function(){ planSheet(d); };
+  if ($('addon')) $('addon').onclick = function(){ addonSheet(d); };
+  if ($('callOn')) $('callOn').onclick = async function(){ this.disabled = true;
+    try { var r = await rpc('dg_set_call', { p_desk: d.id, p_on: !d.call_on }); if (!r.ok) throw r; d.call_on = r.call_on; toast(d.call_on ? '손님 통화를 받아요. 📞' : '손님 통화 받기를 껐어요.'); main(); }
+    catch (e) { toast(em(e)); this.disabled = false; } };
+  ringStart();
+  $('busy').onclick = async function(){ this.disabled = true;
+    try { var r = await rpc('dg_set_busy', { p_desk: d.id, p_busy: !d.busy }); if (!r.ok) throw r; d.busy = r.busy; toast(d.busy ? '「지금 바쁨」을 켰어요. 손님이 물으면 자동으로 안내해요.' : '「지금 바쁨」을 껐어요.'); main(); }
+    catch (e) { toast(em(e)); this.disabled = false; } };
+  A.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(){ TAB = b.dataset.tab; main(); }; });
+  if (TAB === 'set') settings(); else if (TAB === 'gal') gallery(); else inbox();
+}
+
+/* ── 손님 문의 ─────────────────────────────────────────── */
+var QUICK = ['네, 가능합니다.', '죄송하지만 지금은 어렵습니다.', '확인해 보고 바로 알려 드릴게요.', '방문해 주시면 자세히 안내해 드릴게요.', '고맙습니다. 또 찾아 주세요!'];
+async function inbox(){
+  if (poll) clearInterval(poll);
+  try { THS = await rpc('dg_owner_threads', { p_desk: DK.id }); } catch (e) { $('pane').innerHTML = '<div class="card"><b class="h">' + esc(em(e)) + '</b></div>'; return; }
+  paintInbox();
+  poll = setInterval(async function(){
+    if (document.hidden || TAB !== 'inbox') return;
+    var typing = $('rep') && $('rep').value.trim();
+    try { THS = await rpc('dg_owner_threads', { p_desk: DK.id }); if (!typing) paintInbox(); } catch (e) {}
+  }, 20000);
+}
+function paintInbox(force){
+  var p = $('pane'); if (!p) return;
+  var t = THS.filter(function(x){ return x.id === CUR; })[0];
+  if (t) {
+    var sig = t.id + ':' + t.msgs.length + ':' + t.status;   /* 같으면 다시 그리지 않음(보던 동영상 · 쓰던 글이 끊기지 않게) */
+    if (force !== true && p.dataset.sig === sig && $('ms')) return;
+    p.dataset.sig = sig;
+    p.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b class="h">' + esc(t.name) + '</b><button class="btn g" id="bk" type="button" style="padding:6px 12px">← 목록</button></div>' +
+      '<div class="msgs" id="ms">' + t.msgs.map(function(m){ var fx = !m.u && !m.o && /[A-Za-z]{3,}/.test(m.b) && !/[가-힣]/.test(m.b);   /* 🌐 2026-11-17 외국인 손님 글 → 파파고로 번역 */
+        if (m.k === 'call') return '<div class="m call">' + esc(m.b) + ' · ' + when(m.t) + '</div>';
+        return '<div class="m ' + (m.o ? 'o' : 'g') + '"><small>' + (m.o ? '나(사장님)' : esc(t.name)) + ' · ' + when(m.t) + '</small>' + (m.u ? mediaTag(m) : esc(m.b)) +
+          (fx ? '<a href="https://papago.naver.com/?sk=auto&tk=ko&st=' + encodeURIComponent(m.b) + '" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:13px;font-weight:800">🌐 파파고로 번역해 보기</a>' : '') + '</div>'; }).join('') + '</div>' +
+      (t.msgs.some(function(m){ return !m.o && /[A-Za-z]{3,}/.test(m.b) && !/[가-힣]/.test(m.b); }) ? '<p style="font-size:13px">🌐 외국인 손님이에요. 답장은 한국어로 써도 되지만, 파파고에서 영어로 바꿔 붙여 넣으면 더 잘 통해요.</p>' : '') +
+      '<div class="qr">' + QUICK.map(function(q, i){ return '<button type="button" data-q="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+      '<textarea id="rep" maxlength="2000" placeholder="답장 쓰기 — 손님 화면에 그대로 보여요. 계좌번호 · 링크는 손님 화면에 경고가 함께 떠요."></textarea>' +
+      '<div class="row"><button class="btn" id="send" type="button">답장 보내기</button><button class="btn g" id="sendx" type="button">답장하고 끝내기</button></div>' +
+      (DK.media ? '<button class="btn g" id="opick" type="button">📷 사진 · 동영상 보내기</button><input type="file" id="ofile" accept="' + (window.DGCall && DGCall.oldIOSApp() ? 'image/*' : 'image/*,video/*') + '" hidden>' : '') +
+      '<p style="font-size:13px">「단골창구」 앱에서 답장 알림을 켠 손님에게는 알림이 가요. 그 밖의 손님은 단골창구를 다시 열면 답장이 보입니다.</p></div>';
+    var ms = $('ms'); ms.scrollTop = ms.scrollHeight;
+    $('bk').onclick = function(){ CUR = null; paintInbox(); };
+    p.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ var r = $('rep'); r.value = (r.value ? r.value + ' ' : '') + QUICK[Number(b.dataset.q)]; r.focus(); }; });
+    $('send').onclick = function(){ reply(t, false); }; $('sendx').onclick = function(){ reply(t, true); };
+    if ($('opick')) { $('opick').onclick = function(){ $('ofile').click(); }; $('ofile').onchange = function(){ var f = this.files && this.files[0]; this.value = ''; if (f) ownerMedia(t, f); }; }
+    fillMedia($('ms'), t.id);
+    if (t.unread) rpc('dg_owner_set', { p_thread: t.id, p_status: 'seen' }).then(function(){ t.unread = 0; }).catch(function(){});
+    return;
+  }
+  p.dataset.sig = '';
+  var open = THS.filter(function(x){ return x.status !== 'closed'; }), done = THS.filter(function(x){ return x.status === 'closed'; });
+  var row = function(x){ var last = x.msgs[x.msgs.length - 1] || {};
+    return '<button type="button" class="th' + (x.unread ? ' new' : '') + '" data-t="' + x.id + '"><b>' + esc(x.name) + (x.unread ? '<span class="dot">' + x.unread + '</span>' : '') + (x.status === 'answered' ? ' <span class="st live">답함</span>' : '') + '</b><span>' + esc((last.o ? '↳ ' : '') + (last.b || '')) + '</span><span>' + when(x.updated_at) + '</span></button>'; };
+  p.innerHTML = '<div id="pushBox"></div><div class="card"><b class="h">💬 손님 문의 ' + open.length + '건</b>' + (open.length ? open.map(row).join('') : '<p>아직 문의가 없어요. QR 포스터를 계산대에 붙여 보세요!</p>') + '</div>' +
+    (done.length ? '<details class="card"><summary style="font-weight:800;cursor:pointer">끝난 문의 ' + done.length + '건</summary>' + done.map(row).join('') + '</details>' : '');
+  p.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ CUR = b.dataset.t; paintInbox(); }; });
+  pushBox();
+}
+/* 🔔 2026-11-15 새 문의 알림 — 앱 안이면 [알림 받기](허락 · 폰 주소 등록), 웹이면 앱 안내.
+   가림콜 앱은 첫 화면에서 이미 등록하므로, 허락이 있으면 아무것도 보이지 않습니다. */
+async function pushBox(){
+  var bx = $('pushBox'); if (!bx) return;
+  var nat = typeof aliascallIsNativeApp === 'function' && aliascallIsNativeApp();
+  if (!nat) {
+    bx.innerHTML = DGHOST ? '<div class="card" style="background:var(--warnbg);border-color:transparent"><p style="color:var(--warn)">🔔 새 문의가 오면 바로 알림을 받으려면 휴대폰에 <b>「단골창구」 앱</b>을 깔고 같은 닉네임으로 로그인하세요.</p></div>' : '';
+    return;
+  }
+  try {
+    var P = _nativePush(); if (!P) return;
+    var perm = await P.checkPermissions();
+    if (perm && perm.receive === 'granted') { if (typeof aliascallAutoRegisterPush === 'function') aliascallAutoRegisterPush(sb); bx.innerHTML = ''; return; }
+    bx.innerHTML = '<div class="card" style="background:var(--warnbg);border-color:transparent"><p style="color:var(--warn)">🔔 알림을 켜면 손님 문의가 오는 순간 휴대폰이 알려 드려요.</p><button class="btn c" id="pushGo" type="button">새 문의 알림 받기</button></div>';
+    $('pushGo').onclick = async function(){ this.disabled = true; var ok = await _subscribeCore(sb); if (ok) { toast('알림을 켰어요. 🔔'); bx.innerHTML = ''; } else this.disabled = false; };
+  } catch (e) {}
+}
+/* ── 📷 사진 · 동영상 (실용형 · 프리미엄형) ── */
+var MURL = {};
+function mediaTag(m){
+  return m.k === 'video' ? '<video class="mm" data-p="' + esc(m.u) + '" controls playsinline preload="metadata"></video>'
+                         : '<a data-a="' + esc(m.u) + '" target="_blank" rel="noopener"><img class="mm" data-p="' + esc(m.u) + '" alt="사진"></a>';
+}
+async function mediaFn(body){
+  var ss = (await sb.auth.getSession()).data.session;
+  var r = await fetch(URL0 + '/functions/v1/dangol-media', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY0, Authorization: 'Bearer ' + (ss ? ss.access_token : KEY0) }, body: JSON.stringify(body) });
+  return r.json().catch(function(){ return {}; });
+}
+async function fillMedia(box, thread){
+  if (!box) return; var els = box.querySelectorAll('[data-p]'); if (!els.length) return;
+  var need = Array.prototype.some.call(els, function(e){ return !MURL[e.dataset.p] || MURL[e.dataset.p].at < Date.now() - 50 * 60e3; });
+  if (need) { try { var r = await mediaFn({ act: 'view', thread: thread }); if (r && r.urls) Object.keys(r.urls).forEach(function(k){ MURL[k] = { u: r.urls[k], at: Date.now() }; }); } catch (e) {} }
+  els.forEach(function(e){ var x = MURL[e.dataset.p]; if (x && e.getAttribute('src') !== x.u) e.src = x.u; });
+  box.querySelectorAll('[data-a]').forEach(function(a){ var x = MURL[a.dataset.a]; if (x) a.href = x.u; });
+}
+async function ownerMedia(t, f){
+  var vid = /^video\//.test(f.type), btn = $('opick'), secs = null, blob = f, ext = 'jpg';
+  try {
+    if (vid) {
+      secs = await new Promise(function(res){ var v = document.createElement('video'), u = URL.createObjectURL(f); v.preload = 'metadata'; v.onloadedmetadata = function(){ URL.revokeObjectURL(u); res(v.duration || 0); }; v.onerror = function(){ res(0); }; v.src = u; });
+      if (secs > 31) return toast('동영상은 30초까지 보낼 수 있어요.');
+      if (f.size > 30 * 1024 * 1024) return toast('동영상이 너무 커요(30MB까지).');
+      ext = /quicktime/.test(f.type) ? 'mov' : /webm/.test(f.type) ? 'webm' : 'mp4';
+    } else {
+      var img = await new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = URL.createObjectURL(f); });
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+    }
+    btn.disabled = true; btn.textContent = '보내는 중…';
+    var tk = await mediaFn({ act: 'up', kind: vid ? 'video' : 'photo', ext: ext, thread: t.id });
+    if (!tk || !tk.ok) throw { error: tk && tk.error };
+    var up = await sb.storage.from('dangol_chat').uploadToSignedUrl(tk.path, tk.token, blob, { contentType: vid ? (f.type || 'video/mp4') : 'image/jpeg' });
+    if (up.error) throw up.error;
+    var r = await rpc('dg_owner_media', { p_thread: t.id, p_path: tk.path, p_secs: secs ? Math.round(secs) : null });
+    if (!r.ok) throw r;
+    try { var ss = (await sb.auth.getSession()).data.session; if (ss) fetch(URL0 + '/functions/v1/dangol-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY0, Authorization: 'Bearer ' + ss.access_token }, body: JSON.stringify({ reply: t.id }) }).catch(function(){}); } catch (x) {}
+    toast('보냈어요.');
+    THS = await rpc('dg_owner_threads', { p_desk: DK.id }); paintInbox(true);
+  } catch (e) { toast(e && e.error === 'plan' ? '사진 · 동영상은 실용형부터 쓸 수 있어요.' : e && e.error === 'full' ? '보관함이 가득 찼어요. 「➕ 추가 구입」에서 보관 +1GB 를 사 주세요.' : '보내지 못했어요. 다시 해 주세요.'); if (btn) { btn.disabled = false; btn.textContent = '📷 사진 · 동영상 보내기'; } }
+}
+/* ── 📞 손님 전화 받기 ── 화면이 열려 있으면 4초마다 「울리는 전화」를 봅니다. 앱이 닫혀 있으면 알림(dangol-notify)으로 깨웁니다. */
+var ringT = null, ringOn = false, ringSeen = {};
+function ringStart(){
+  if (ringT) return;
+  var tick = async function(){
+    if (ringOn || document.hidden) return;
+    var ds = DESKS.filter(function(x){ return x.live && x.plan && x.plan !== 'basic'; });
+    for (var i = 0; i < ds.length; i++) {
+      var r = null; try { r = await rpc('dg_owner_ring', { p_desk: ds[i].id }); } catch (e) {}
+      if (r && r.call && !ringSeen[r.call] && window.DGCall) {
+        ringSeen[r.call] = 1; ringOn = true;
+        var eng = DGCall.owner({ sb: sb, url: URL0, key: KEY0, rpc: rpc, toast: toast, call: r.call, desk: ds[i].id, video: !!r.video, who: r.name + ' · ' + ds[i].name, maxMin: 30,
+          onEnd: function(){ ringOn = false; setTimeout(async function(){ try { THS = await rpc('dg_owner_threads', { p_desk: DK.id }); if (TAB === 'inbox') paintInbox(true); } catch (e) {} }, 1200); } });
+        if (!eng) ringOn = false;   // 옛 아이폰 앱: 받지 못하고 안내만
+        return;
+      }
+    }
+  };
+  tick(); ringT = setInterval(tick, 4000);
+}
+
+async function reply(t, close){
+  var b = $('rep').value.trim(); if (!b) { $('rep').focus(); return; }
+  $('send').disabled = $('sendx').disabled = true;
+  try { var r = await rpc('dg_owner_reply', { p_thread: t.id, p_body: b, p_close: close }); if (!r.ok) throw r; toast(close ? '답장하고 끝냈어요.' : '답장했어요.');
+    /* 🔔 단골창구 앱에서 「답장 알림」을 켠 손님에게 알림 (11_dangol_guest_push.sql · dangol-notify) */
+    try { var ss = (await sb.auth.getSession()).data.session; if (ss) fetch(URL0 + '/functions/v1/dangol-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY0, Authorization: 'Bearer ' + ss.access_token }, body: JSON.stringify({ reply: t.id }) }).catch(function(){}); } catch (x) {}
+    THS = await rpc('dg_owner_threads', { p_desk: DK.id }); if (close) CUR = null; paintInbox(true); }
+  catch (e) { toast(em(e)); $('send').disabled = $('sendx').disabled = false; }
+}
+
+/* ── 📸 우리 가게 갤러리 (2026-11-17 · 23_dangol_gallery.sql) ─────────────
+   사장님만 올리고, 손님은 가게 화면에서 봅니다. 블록 크기(작게 · 가로 · 세로 · 크게) · 한 줄 설명 · 순서만. 값 · 주문 없음. */
+var SH = [], SHMAX = 12, SEL = null;
+var SPANS = [['1x1', '작게', [1, 0, 0, 0]], ['2x1', '가로', [1, 1, 0, 0]], ['1x2', '세로', [1, 0, 1, 0]], ['2x2', '크게', [1, 1, 1, 1]]];
+function galCell(){ var g = document.querySelector('.gal'); if (g) g.style.setProperty('--cell', Math.floor((g.clientWidth - 12) / 4) + 'px'); }
+window.addEventListener('resize', galCell);
+async function gallery(){
+  if (poll) clearInterval(poll);
+  try { var r = await rpc('dg_owner_shots', { p_desk: DK.id }); if (!r.ok) throw r; SH = r.shots; SHMAX = r.max; } catch (e) { $('pane').innerHTML = '<div class="card"><b class="h">' + esc(em(e)) + '</b></div>'; return; }
+  paintGal();
+}
+function paintGal(){
+  var p = $('pane'); if (!p) return; var x = SEL !== null ? SH.filter(function(s){ return s.id === SEL; })[0] : null;
+  p.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="h">📸 우리 가게 갤러리</b><span style="font-size:13.5px;color:var(--sub);font-weight:800">' + SH.length + ' / ' + SHMAX + '장</span></div>' +
+    '<p>신상 · 새 메뉴 · 가게 모습을 올리면 손님 화면 가게 소개 아래에 보여요. <b>새로 올린 사진이 맨 앞</b>에 와요. 사진을 누르면 크기 · 설명 · 순서를 바꿀 수 있어요.</p>' +
+    '<button class="btn c" id="gAdd" type="button"' + (SH.length >= SHMAX ? ' disabled' : '') + '>＋ 사진 올리기' + (SH.length >= SHMAX ? ' (가득 찼어요)' : '') + '</button><input type="file" id="gFile" accept="image/*" multiple hidden>' +
+    (SH.length >= SHMAX ? '<p style="font-size:13px">' + (SHMAX < 80 ? '더 올리려면 오래된 사진을 지우거나, 요금제를 올리면 ' + (SHMAX < 40 ? '40장(실용형) · 80장(프리미엄형)' : '80장(프리미엄형)') + '까지 올릴 수 있어요.' : '오래된 사진을 지우면 더 올릴 수 있어요.') + '</p>' : '') +
+    (SH.length ? '<div class="gal">' + SH.map(function(s){ return '<button type="button" class="gp s' + s.s + (s.id === SEL ? ' on' : '') + '" data-g="' + s.id + '"><img loading="lazy" alt="" src="' + esc(photoUrl(s.p)) + '">' + (s.c ? '<span class="cap">' + esc(s.c) + '</span>' : '') + '</button>'; }).join('') + '</div>'
+               : '<p>아직 사진이 없어요. 오늘 나온 신상이나 대표 메뉴부터 올려 보세요!</p>') + '</div>' +
+    (x ? '<div class="card" id="gEdit"><b class="h">이 사진</b><img alt="" src="' + esc(photoUrl(x.p)) + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--tint)">' +
+      '<label>블록 크기</label><div class="spans">' + SPANS.map(function(z){ return '<button type="button" data-s="' + z[0] + '" class="' + (x.s === z[0] ? 'on' : '') + '"><i>' + z[2].map(function(f){ return '<u class="' + (f ? 'f' : '') + '"></u>'; }).join('') + '</i>' + z[1] + '</button>'; }).join('') + '</div>' +
+      '<label>한 줄 설명 (선택 · 40자)</label><input id="gCap" maxlength="40" placeholder="예) 오늘 나온 소금빵 · 겨울 신상 니트">' +
+      '<div class="row"><button class="btn g" id="gUp" type="button">◀ 앞으로</button><button class="btn g" id="gDn" type="button">뒤로 ▶</button></div>' +
+      '<div class="row"><button class="btn" id="gSave" type="button">저장</button><button class="btn g" id="gDel" type="button">지우기</button></div>' +
+      '<button class="btn g" id="gClose" type="button" style="font-size:14px">닫기</button></div>' : '');
+  galCell();
+  $('gAdd').onclick = function(){ $('gFile').click(); };
+  $('gFile').onchange = function(){ var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (fs.length) galUpload(fs); };
+  p.querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){ SEL = +b.dataset.g; paintGal(); var e = $('gEdit'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  if (!x) return;
+  var span = x.s; $('gCap').value = x.c || '';
+  p.querySelectorAll('[data-s]').forEach(function(b){ b.onclick = function(){ span = b.dataset.s; p.querySelectorAll('[data-s]').forEach(function(z){ z.classList.toggle('on', z === b); }); }; });
+  $('gClose').onclick = function(){ SEL = null; paintGal(); };
+  $('gSave').onclick = async function(){ this.disabled = true; try { var r = await rpc('dg_shot_set', { p_id: x.id, p_span: span, p_caption: $('gCap').value }); if (!r.ok) throw r; x.s = span; x.c = $('gCap').value.trim() || null; toast('저장했어요. 손님 화면에 바로 보여요.'); paintGal(); } catch (e) { toast(em(e)); this.disabled = false; } };
+  $('gDel').onclick = async function(){ var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요'; return; }
+    b.disabled = true; try { var r = await rpc('dg_shot_del', { p_id: x.id }); if (!r.ok) throw r; if (r.path) sb.storage.from('dangol').remove([r.path]).catch(function(){});
+      SH = SH.filter(function(s){ return s.id !== x.id; }); SEL = null; toast('지웠어요.'); paintGal(); } catch (e) { toast(em(e)); b.disabled = false; } };
+  var move = async function(dir){ var i = SH.indexOf(x), j = i + dir; if (j < 0 || j >= SH.length) return; SH.splice(i, 1); SH.splice(j, 0, x);
+    paintGal(); try { await rpc('dg_shot_order', { p_desk: DK.id, p_ids: SH.map(function(s){ return s.id; }) }); } catch (e) { toast(em(e)); } };
+  $('gUp').onclick = function(){ move(-1); }; $('gDn').onclick = function(){ move(1); };
+}
+async function galUpload(fs){
+  var room = SHMAX - SH.length; if (fs.length > room) { toast(room + '장까지 더 올릴 수 있어요. 앞의 ' + room + '장만 올려요.'); fs = fs.slice(0, room); }
+  var b = $('gAdd'); b.disabled = true; var done = 0;
+  for (var i = 0; i < fs.length; i++) {
+    b.textContent = '올리는 중… ' + (i + 1) + ' / ' + fs.length;
+    try {
+      var img = await new Promise(function(res, rej){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = rej; im.src = URL.createObjectURL(fs[i]); });
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+      var path = ME.id + '/g-' + DK.id.slice(0, 8) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+      var up = await sb.storage.from('dangol').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+      var r = await rpc('dg_shot_add', { p_desk: DK.id, p_path: path, p_span: (SH.length + done === 0 ? '2x2' : '1x1'), p_caption: null });
+      if (!r.ok) throw r; done++;
+    } catch (e) { toast(e && e.error === 'gallery_full' ? '갤러리가 가득 찼어요.' : '사진을 올리지 못했어요: ' + ((e && (e.message || e.error)) || '')); break; }
+  }
+  if (done) toast(done + '장을 올렸어요. 손님 화면에 바로 보여요. 사진을 누르면 크기를 바꿀 수 있어요.');
+  gallery();
+}
+
+/* ── 가게 꾸미기 ───────────────────────────────────────── */
+var PHOTO = undefined;
+function settings(){
+  if (poll) clearInterval(poll);
+  var d = DK; if (FAQ === null) FAQ = (d.items || []).slice(); if (PHOTO === undefined) PHOTO = d.photo || '';
+  var rows = FAQ.length ? FAQ : [{ q: '영업시간이 어떻게 되나요?', a: '' }, { q: '주차할 수 있나요?', a: '' }, { q: '예약은 어떻게 하나요?', a: '' }];
+  $('pane').innerHTML = '<div class="card"><b class="h">📷 가게 사진</b>' + (PHOTO ? '<img class="photo" src="' + esc(photoUrl(PHOTO)) + '" alt="가게 사진">' : '<p>가게 앞 · 간판 · 대표 메뉴 사진을 올리면 손님이 믿고 물어봐요.</p>') +
+      '<input type="file" id="ph" accept="image/*"></div>' +
+    '<div class="card"><b class="h">🏪 가게 소개</b><label>가게 이름 *</label><input id="sn" maxlength="30">' +
+      '<label>업종</label><select id="sc">' + CATS.map(function(c){ return '<option' + (c === d.category ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
+      addrBlock('sa', d.address, d.address_detail) +
+      '<label>소개</label><textarea id="si" maxlength="400"></textarea>' +
+      '<div class="row"><div><label>영업시간</label><input id="sh" maxlength="80"></div><div><label>지역</label><input id="sr" maxlength="40"></div></div></div>' +
+    '<div class="card"><b class="h">📢 가게 공지 · ⏰ 자동 답장</b>' +
+      '<label>가게 공지 한 줄 (손님 화면 맨 위 · 비우면 안 보여요)</label><input id="xn" maxlength="100" placeholder="예) 오늘 재료 소진으로 6시 마감합니다">' +
+      '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xb" style="width:auto"> 🔕 <b>지금 바쁨</b> — 손님이 물으면 자동으로 안내해요</label>' +
+      '<textarea id="xbm" maxlength="200" style="min-height:56px" placeholder="(비우면) 지금 손님이 많아 답이 조금 늦을 수 있어요. 문의는 잘 받았어요. 곧 답해 드릴게요!"></textarea>' +
+      '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xh" style="width:auto"> 🌙 <b>영업시간 밖</b>에는 자동으로 안내해요</label>' +
+      '<div class="row"><div><label>여는 시각</label><input id="xo" type="time"></div><div><label>닫는 시각</label><input id="xc" type="time"></div></div>' +
+      '<label>쉬는 요일</label><div class="row" id="xd" style="gap:6px">' + ['일','월','화','수','목','금','토'].map(function(n, i){ return '<label style="flex:none;display:flex;gap:4px;align-items:center;color:var(--ink);font-weight:700"><input type="checkbox" value="' + i + '" style="width:auto">' + n + '</label>'; }).join('') + '</div>' +
+      '<textarea id="xom" maxlength="200" style="min-height:56px" placeholder="(비우면) 지금은 영업시간이 아니에요 (11:00~21:00). 문의는 잘 받았고, 영업시간에 답해 드릴게요."></textarea>' +
+      '<p style="font-size:13px">자동 안내는 같은 손님에게 3시간에 한 번만 나가요. 문의는 그대로 받은편지함에 남으니 나중에 답해 주세요.</p></div>' +
+    '<div class="card"><b class="h">🙋 자주 묻는 질문</b><p>손님이 묻기 전에 먼저 보는 답이에요. 같은 질문에 여러 번 답하지 않으셔도 됩니다. (30개까지)</p>' +
+      '<label>인사말 (선택)</label><textarea id="sg" maxlength="200" style="min-height:60px" placeholder="예) 어서 오세요! 궁금한 점은 아래에서 먼저 찾아보세요."></textarea>' +
+      '<div id="fr" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn g" id="fadd" type="button">＋ 질문 더하기</button></div>' +
+    '<button class="btn c" id="save" type="button">저장하기</button>' +
+    '<button class="btn g" id="closeDesk" type="button" style="font-size:14px">이 단골창구 닫기</button>';
+  $('sn').value = d.name || ''; $('si').value = d.intro || ''; $('sh').value = d.hours || ''; $('sr').value = d.region || ''; $('sg').value = d.greeting || '';
+  addrWire('sa', 'sr');
+  $('xn').value = d.notice || ''; $('xb').checked = !!d.busy; $('xbm').value = d.busy_msg || ''; $('xh').checked = !!d.hours_on;
+  $('xo').value = d.open_time || ''; $('xc').value = d.close_time || ''; $('xom').value = d.off_msg || '';
+  (d.off_days || []).forEach(function(i){ var c = $('xd').querySelector('input[value="' + i + '"]'); if (c) c.checked = true; });
+  var fr = $('fr');
+  rows.forEach(function(r, i){
+    var x = document.createElement('div'); x.className = 'faqrow';
+    x.innerHTML = '<input data-k="q" maxlength="80" placeholder="질문"><textarea data-k="a" maxlength="600" style="min-height:60px" placeholder="답 (예: 매일 11시~21시, 월요일 휴무)"></textarea><button type="button" class="x" data-del="' + i + '">✕ 지우기</button>';
+    x.querySelector('[data-k=q]').value = r.q || ''; x.querySelector('[data-k=a]').value = r.a || ''; fr.appendChild(x);
+  });
+  fr.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){ FAQ = readFaq(); FAQ.splice(Number(b.dataset.del), 1); keep(); settings(); }; });
+  $('fadd').onclick = function(){ FAQ = readFaq(); if (FAQ.length < 30) FAQ.push({ q: '', a: '' }); keep(); settings(); };
+  $('ph').onchange = upload;
+  $('save').onclick = save;
+  $('closeDesk').onclick = function(){
+    var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 닫을까요? 한 번 더 누르면 닫혀요 (남은 기간은 돌려드리지 않아요)'; return; }
+    rpc('dg_owner_close_desk', { p_desk: d.id }).then(function(){ toast('단골창구를 닫았어요.'); location.replace('dangol_owner.html'); });
+  };
+}
+function readFaq(){ return Array.prototype.map.call(document.querySelectorAll('#fr .faqrow'), function(x){ return { q: x.querySelector('[data-k=q]').value.trim(), a: x.querySelector('[data-k=a]').value.trim() }; }); }
+function keep(){ DK.name = $('sn').value; DK.category = $('sc').value; DK.intro = $('si').value; DK.hours = $('sh').value; DK.region = $('sr').value; DK.greeting = $('sg').value; DK.address = $('saa').value; DK.address_detail = $('sad').value;
+  DK.notice = $('xn').value; DK.busy = $('xb').checked; DK.busy_msg = $('xbm').value; DK.hours_on = $('xh').checked; DK.open_time = $('xo').value; DK.close_time = $('xc').value; DK.off_msg = $('xom').value;
+  DK.off_days = [].map.call($('xd').querySelectorAll('input:checked'), function(c){ return +c.value; }); }
+async function upload(){
+  var f = this.files && this.files[0]; if (!f) return;
+  toast('사진을 올리는 중…');
+  try {
+    var img = await new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = URL.createObjectURL(f); });
+    var s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    var blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+    var path = ME.id + '/' + DK.id + '-' + Date.now() + '.jpg';
+    var up = await sb.storage.from('dangol').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (up.error) throw up.error;
+    keep(); FAQ = readFaq(); PHOTO = path; settings(); toast('사진을 올렸어요. [저장하기]를 눌러 주세요.');
+  } catch (e) { toast('사진을 올리지 못했어요: ' + (e.message || e)); }
+}
+async function save(){
+  keep(); FAQ = readFaq();
+  if (String(DK.address || '').trim().length < 5) { toast('가게 주소를 넣어 주세요. 손님이 찾아오는 데 필요해요.'); $('saa').focus(); return; }
+  var b = $('save'); b.disabled = true;
+  try {
+    var ra = await rpc('dg_set_address', { p_desk: DK.id, p_address: String(DK.address).trim(), p_address_detail: String(DK.address_detail || '').trim() });
+    if (!ra.ok) throw ra;
+    var r = await rpc('dg_update', { p_desk: DK.id, p_name: DK.name, p_category: DK.category, p_intro: DK.intro, p_hours: DK.hours, p_region: DK.region,
+      p_photo: PHOTO || null, p_greeting: DK.greeting, p_items: FAQ.filter(function(x){ return x.q && x.a; }) });
+    if (!r.ok) throw r;
+    if (DK.hours_on && (!DK.open_time || !DK.close_time)) throw { error: 'need_hours' };
+    var rx = await rpc('dg_set_extras', { p_desk: DK.id, p_notice: DK.notice || null, p_busy: !!DK.busy, p_busy_msg: DK.busy_msg || null,
+      p_hours_on: !!DK.hours_on, p_open: DK.open_time || null, p_close: DK.close_time || null, p_off: DK.off_days || [], p_off_msg: DK.off_msg || null });
+    if (!rx.ok) throw rx;
+    toast('저장했어요. 자주 묻는 질문 ' + r.count + '개가 손님 화면에 보여요.');
+    DESKS = await rpc('dg_owner_desks'); DK = DESKS.filter(function(x){ return x.id === DK.id; })[0] || DESKS[0]; FAQ = null; PHOTO = undefined; main();
+  } catch (e) { toast(em(e)); b.disabled = false; }
+}
+
+boot().catch(function(e){ A.innerHTML = '<div class="card"><b class="h">' + esc(em(e)) + '</b></div>'; });
+})();
+</script>
+<script>/* 🌗 주야간 바꾸기 단추 (2026-11-16) — 고른 값은 이 휴대폰에만 기억합니다 */
+(function(){ var R = document.documentElement;
+  function dark(){ var t = R.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'dgTheme';
+  b.style.cssText = 'flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line,#DCE3DE);background:var(--card,#fff);color:var(--ink,#12302E);font-size:18px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.12)';
+  function paint(){ var d = dark(); b.textContent = d ? '☀️' : '🌙'; b.title = b.ariaLabel = d ? '주간 모드로' : '야간 모드로'; }
+  b.onclick = function(){ var t = dark() ? 'light' : 'dark'; R.setAttribute('data-theme', t); try { localStorage.setItem('dg_theme', t); } catch (e) {} paint(); };
+  paint(); var top = document.querySelector('.top');
+  /* ✕ 2026-11-17 닫기 — 한 휴대폰으로 손님 · 사장님을 오가므로, 언제든 첫 화면(사장님 / 고객님 고르기)으로 */
+  var cl = document.createElement('a'); cl.id = 'dgClose';
+  cl.textContent = window.__dgEN ? '✕ Close' : '✕ 닫기';
+  cl.style.cssText = b.style.cssText + ';width:auto;padding:0 14px;font-size:14px;font-weight:800;text-decoration:none;margin-right:auto';
+  cl.href = /(^|\.)dangol\.org$/.test(location.hostname) ? 'index.html' : 'javascript:void 0';
+  if (!/(^|\.)dangol\.org$/.test(location.hostname)) cl.onclick = function(e){ e.preventDefault(); if (history.length > 1) history.back(); else location.replace('index.html'); };
+  if (top) { b.style.marginLeft = 'auto'; top.appendChild(b); }
+  else { var bar = document.createElement('div');   /* 위쪽 띠가 없는 화면: 맨 위 오른쪽에 한 줄 */
+    bar.style.cssText = 'max-width:640px;margin:0 auto -6px;padding:max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));display:flex;justify-content:flex-end;align-items:center';
+    b.style.width = b.style.height = '34px'; b.style.fontSize = '16px'; cl.style.height = '34px'; bar.appendChild(cl); bar.appendChild(b); document.body.insertBefore(bar, document.body.firstChild); }
+})();
+</script>
+</body>
+</html>

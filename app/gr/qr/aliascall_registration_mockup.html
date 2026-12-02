@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261202a"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aliascall — 등록하기 / Register</title>
+<!-- 2026-08-19: 웹푸시(iOS 홈화면 추가 포함)를 위한 PWA 매니페스트 + 아이콘 링크 -->
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/aliascall_icon_192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aliascall">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1F6F6B">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="aliascall_payments.js"></script>
+<!-- 2026-09-28: 반려동물 AI 구독은 판매하지 않습니다(기능이 없음). aliascall_pet_ai_payments.js 를 부르지 않습니다. -->
+<script src="aliascall_push.js?v=20261122a"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12302E; --ink-soft:#3E5654; --paper:#B8D3BE; --card:#FFFFFF;
+  --teal:#1F6F6B; --teal-deep:#123F3D; --teal-tint:#E4EFEE;
+  --coral:#E8734A; --coral-tint:#FDEAE1;
+  --amber:#D9A441; --amber-tint:#FBF1DE;
+  --line:#DCE3DE; --danger:#C1483A;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'Inter',sans-serif; min-height:100vh; word-break:keep-all;
+}
+h1,h2,h3{ font-family:'Space Grotesk',sans-serif; margin:0; font-weight:600; }
+.mono{ font-family:'IBM Plex Mono',monospace; }
+
+/* ── PC(넓은 화면) 대응: 콘텐츠는 폰 폭 그대로 유지하되, 가운데 정렬 + 카드 느낌으로 ── */
+@media (min-width:760px){
+  body{
+    background:
+      radial-gradient(circle at 15% 20%, rgba(31,111,107,.06), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(232,115,74,.06), transparent 40%),
+      var(--paper);
+    display:flex; justify-content:center;
+  }
+  .app-shell{
+    max-width:520px; width:100%; min-height:100vh;
+    background:var(--paper); box-shadow:0 0 60px rgba(18,48,46,.08);
+    border-left:1px solid var(--line); border-right:1px solid var(--line);
+  }
+}
+
+/* ── 상단 헤더 ── */
+header{
+  padding:20px 24px 16px; border-bottom:1px solid var(--line); background:var(--card);
+  position:sticky; top:0; z-index:10;
+}
+.sub-reminder-banner{ background:var(--amber-tint); color:#8a6416; font-size:12px; line-height:1.6; padding:11px 20px; text-align:center; }
+.sub-reminder-banner a{ color:var(--teal-deep); font-weight:700; text-decoration:underline; }
+.brand-row{ display:flex; align-items:center; gap:9px; margin-bottom:16px; }
+.guide-nav-link{ font-size:12px; font-weight:700; color:var(--teal-deep); background:var(--teal-tint); border-radius:20px; padding:7px 13px; text-decoration:none; }
+.lang-toggle{ display:flex; gap:3px; background:var(--paper); border-radius:16px; padding:3px; }
+.lang-toggle button{ border:none; background:none; color:var(--ink-soft); font-size:11px; font-weight:700; padding:5px 9px; border-radius:14px; cursor:pointer; }
+.lang-toggle button.active{ background:var(--teal); color:#fff; }
+.guide-nav-link:hover{ background:var(--teal); color:#fff; }
+.brand-mark{
+  width:28px; height:28px; border-radius:8px; background:var(--teal);
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px;
+  font-family:'Space Grotesk',sans-serif;
+}
+.brand-name{ font-size:16px; font-weight:600; }
+.brand-name em{ font-style:normal; color:var(--coral); }
+
+/* 스텝 인디케이터 — 실제 순차 프로세스이므로 번호 사용 */
+.steps{ display:flex; gap:6px; }
+.step-dot{ flex:1; height:4px; border-radius:3px; background:var(--line); transition:background .2s; }
+.step-dot.done{ background:var(--teal); }
+.step-dot.current{ background:var(--coral); }
+.step-label{ font-size:11.5px; color:var(--ink-soft); margin-top:8px; }
+.step-label b{ color:var(--ink); font-weight:600; }
+
+main{ max-width:520px; margin:0 auto; padding:28px 20px 120px; }
+.panel{ display:none; }
+.panel.active{ display:block; animation:fadeIn .25s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+.panel-title{ font-size:22px; margin-bottom:6px; }
+.panel-desc{ font-size:13.5px; color:var(--ink-soft); margin-bottom:24px; line-height:1.55; }
+
+/* ── 시그니처 요소: 실물 수하물 태그 모양 카드 ── */
+.tag-card{
+  position:relative; background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+  padding:20px 20px 20px 44px; cursor:pointer; transition:border-color .15s, transform .15s, box-shadow .15s;
+  margin-bottom:12px; display:flex; align-items:center; gap:14px;
+}
+.tag-card::before{
+  content:''; position:absolute; left:18px; top:50%; transform:translateY(-50%);
+  width:14px; height:14px; border-radius:50%; background:var(--paper); border:2px solid var(--line);
+}
+.tag-card::after{
+  content:''; position:absolute; left:-8px; top:50%; width:10px; height:10px; border-radius:50%;
+  background:var(--paper); border:1.5px solid var(--line); transform:translateY(-50%);
+}
+.tag-card:hover{ border-color:var(--teal); transform:translateX(2px); }
+.tag-card.selected{ border-color:var(--teal); background:var(--teal-tint); box-shadow:0 0 0 3px rgba(31,111,107,.12); }
+.tag-card.selected::before{ background:var(--teal); border-color:var(--teal); }
+.tag-emoji{ font-size:26px; flex-shrink:0; }
+.tag-titles{ flex:1; }
+.tag-ko{ font-size:15px; font-weight:600; }
+.tag-en{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+.tag-check{ width:20px; height:20px; border-radius:50%; border:1.5px solid var(--line); flex-shrink:0; }
+.tag-card.selected .tag-check{ background:var(--teal); border-color:var(--teal); position:relative; }
+.tag-card.selected .tag-check::after{
+  content:''; position:absolute; left:6px; top:2px; width:5px; height:9px;
+  border-right:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(45deg);
+}
+
+/* ── 폼 요소 ── */
+.field{ margin-bottom:18px; }
+.logged-in-notice{ background:var(--teal-tint); color:var(--teal-deep); border-radius:10px; padding:12px 14px; font-size:13px; margin-bottom:18px; }
+.field label{ display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
+.field .hint{ font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5; }
+.field input[type=text], .field input[type=number], .field select, .field textarea{
+  width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px 13px;
+  font-family:'Inter',sans-serif; font-size:14px; color:var(--ink); background:var(--card);
+}
+.field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--teal); }
+.field textarea{ resize:vertical; min-height:76px; }
+.optional-badge{ font-size:10px; font-weight:600; color:var(--ink-soft); background:var(--line); border-radius:5px; padding:2px 7px; margin-left:6px; }
+.recommend-badge{ font-size:10px; font-weight:600; color:var(--coral); background:var(--coral-tint); border-radius:5px; padding:2px 7px; margin-left:6px; }
+.guide-link{ display:inline-flex; align-items:center; gap:5px; margin-top:9px; font-size:12px; font-weight:700; color:var(--teal-deep); background:var(--teal-tint); border-radius:8px; padding:8px 12px; text-decoration:none; }
+
+/* 2026-08-23 신설: 비문 등록 시 웹/앱 차이 안내 */
+.noseprint-web-note{ font-size:11px; color:var(--ink-soft); background:rgba(201,162,75,.12); border-left:3px solid #C9A24B; border-radius:0 6px 6px 0; padding:8px 10px; margin-top:8px; line-height:1.5; }
+
+/* 2026-09-28: AI 비문인식 판매를 멈춥니다. 비문 사진 등록은 그대로. */
+#petAiUpsell{ display:none !important; }
+/* 2026-08-23 신설: AI 비문인식 옵션 업셀 */
+.pet-ai-upsell{ background:var(--card); border:1.5px solid #C9A24B; border-radius:14px; padding:16px; margin-top:22px; }
+.pet-ai-upsell-title{ font-size:14px; font-weight:700; margin-bottom:6px; }
+.pet-ai-upsell-desc{ font-size:11.5px; color:var(--ink-soft); line-height:1.6; margin-bottom:14px; }
+.pet-ai-duration-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.pet-ai-duration-card{ border:1.5px solid var(--line); border-radius:10px; padding:10px 4px; text-align:center; cursor:pointer; }
+.pet-ai-duration-card.selected{ border-color:#C9A24B; background:rgba(201,162,75,.1); }
+.pet-ai-duration-card .m{ font-size:12px; font-weight:700; }
+.pet-ai-duration-card .p{ font-size:10.5px; color:var(--ink-soft); margin-top:2px; }
+.pet-ai-pay-tabs{ display:flex; gap:8px; margin-bottom:12px; }
+.pet-ai-pay-tab{ flex:1; text-align:center; padding:9px; border:1.5px solid var(--line); border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; }
+.pet-ai-pay-tab.active{ border-color:#C9A24B; background:rgba(201,162,75,.1); }
+.pet-ai-pay-btn{ width:100%; background:#C9A24B; color:#fff; border:none; border-radius:10px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; }
+.pet-ai-skip-note{ text-align:center; font-size:10.5px; color:var(--ink-soft); margin-top:10px; }
+.guide-link:hover{ background:var(--teal); color:#fff; }
+
+/* ── 공통 설명칸 + 마이크 버튼 ── */
+.desc-input-wrap{ position:relative; }
+.desc-input-wrap textarea{ padding-right:56px; min-height:96px; }
+.mic-btn{
+  position:absolute; right:9px; bottom:9px; width:40px; height:40px; border-radius:50%;
+  border:none; background:var(--teal); color:#fff; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 8px rgba(31,111,107,.35); transition:background .15s, transform .15s;
+}
+.mic-btn svg{ width:19px; height:19px; }
+.mic-btn:hover{ background:var(--teal-deep); transform:scale(1.05); }
+.mic-btn.listening{ background:var(--coral); animation:micPulse 1.3s ease-in-out infinite; }
+@keyframes micPulse{
+  0%{ box-shadow:0 0 0 0 rgba(232,115,74,.45); }
+  70%{ box-shadow:0 0 0 12px rgba(232,115,74,0); }
+  100%{ box-shadow:0 0 0 0 rgba(232,115,74,0); }
+}
+.mic-status{ font-size:12px; color:var(--coral); margin-top:6px; min-height:16px; font-weight:600; }
+
+/* ── 인라인 입력칸용 소형 마이크 버튼 (닉네임/차량번호 등 한줄 입력 전부 공용) ── */
+.mic-input-wrap{ position:relative; }
+.mic-input-wrap input{ padding-right:44px; }
+.mic-btn-sm{
+  position:absolute; right:6px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%;
+  border:none; background:var(--teal); color:#fff; cursor:pointer; font-size:13px;
+  display:flex; align-items:center; justify-content:center; transition:background .15s;
+}
+.mic-btn-sm:hover{ background:var(--teal-deep); }
+.mic-btn-sm.listening{ background:var(--coral); animation:micPulse 1.3s ease-in-out infinite; }
+
+.pill-group{ display:flex; gap:8px; flex-wrap:wrap; }
+.pill{ border:1.5px solid var(--line); border-radius:20px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; background:var(--card); }
+.pill.active{ background:var(--teal); border-color:var(--teal); color:#fff; }
+
+/* ── 미디어 업로드 탭 ── */
+.media-tabs{ display:flex; gap:6px; margin-bottom:16px; }
+.media-tab{ flex:1; text-align:center; padding:11px 6px; border-radius:10px; border:1.5px solid var(--line); font-size:12.5px; font-weight:600; cursor:pointer; background:var(--card); }
+.media-tab.active{ border-color:var(--coral); color:var(--coral); background:var(--coral-tint); }
+.dropzone{
+  border:1.5px dashed var(--line); border-radius:14px; padding:34px 20px; text-align:center;
+  color:var(--ink-soft); font-size:13px; background:var(--card); cursor:pointer;
+}
+.dropzone b{ display:block; color:var(--ink); font-size:14px; margin-bottom:4px; }
+.staged-files{ display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+.staged-file-row{ display:flex; align-items:center; gap:10px; background:var(--teal-tint); border-radius:8px; padding:9px 12px; font-size:12.5px; }
+.staged-file-row .fthumb{ flex:0 0 auto; width:38px; height:38px; border-radius:7px; object-fit:cover; background:var(--card); cursor:pointer; }
+.staged-file-row .ficon{ flex:0 0 auto; width:38px; height:38px; border-radius:7px; background:var(--card); display:flex; align-items:center; justify-content:center; font-size:17px; cursor:pointer; }
+.staged-file-row .fname{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+.staged-file-row .fremove{ border:none; background:none; color:var(--coral); font-weight:700; cursor:pointer; font-size:14px; flex-shrink:0; }
+
+/* ── 첨부파일 확대보기 라이트박스 ── */
+.lightbox-overlay{ display:none; position:fixed; inset:0; background:rgba(18,48,46,.85); z-index:70; align-items:center; justify-content:center; padding:20px; }
+.lightbox-overlay.show{ display:flex; }
+.lightbox-box{ background:var(--card); border-radius:16px; padding:16px; max-width:420px; width:100%; max-height:80vh; overflow:auto; text-align:center; }
+.lightbox-box img{ max-width:100%; max-height:60vh; border-radius:10px; display:block; margin:0 auto; }
+.lightbox-box video{ max-width:100%; max-height:60vh; border-radius:10px; }
+.lightbox-fname{ font-size:12px; color:var(--ink-soft); margin-top:10px; word-break:break-all; }
+.lightbox-close{ display:block; margin:14px auto 0; background:var(--teal); color:#fff; border:none; border-radius:20px; padding:9px 20px; font-size:13px; font-weight:700; cursor:pointer; }
+
+/* ── 동의 항목 ── */
+.consent-row{ display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-bottom:1px solid var(--line); }
+.consent-row:last-child{ border-bottom:none; }
+.consent-row input[type=checkbox]{ width:19px; height:19px; margin-top:1px; accent-color:var(--teal); flex-shrink:0; }
+.consent-title{ font-size:13.5px; font-weight:600; }
+.consent-sub{ font-size:12px; color:var(--ink-soft); margin-top:3px; line-height:1.5; }
+.consent-special{ background:var(--amber-tint); border-radius:12px; padding:14px 16px; margin-top:6px; }
+.consent-special .consent-title{ color:#8a6416; }
+
+/* ── 완료 화면: QR 태그 미리보기 ── */
+.qr-tag-preview{
+  position:relative; background:var(--teal-deep); color:#fff; border-radius:18px;
+  padding:26px 26px 26px 52px; margin:20px 0 8px; text-align:left;
+}
+.qr-tag-preview::before{
+  content:''; position:absolute; left:22px; top:50%; transform:translateY(-50%);
+  width:16px; height:16px; border-radius:50%; background:var(--teal-deep); border:2px solid rgba(255,255,255,.5);
+}
+.qr-tag-preview::after{
+  content:''; position:absolute; left:-9px; top:50%; width:11px; height:11px; border-radius:50%;
+  background:var(--teal-deep); border:1.5px solid rgba(255,255,255,.5); transform:translateY(-50%);
+}
+.qr-box{ width:96px; height:96px; background:#fff; border-radius:10px; margin-bottom:14px; display:flex; align-items:center; justify-content:center; }
+.qr-box svg{ width:78px; height:78px; }
+.qr-tag-preview .qr-title{ font-size:16px; font-weight:600; font-family:'Space Grotesk',sans-serif; }
+.qr-tag-preview .qr-sub{ font-size:12px; color:rgba(255,255,255,.75); margin-top:3px; }
+.qr-tag-preview .qr-token{ font-size:11px; color:rgba(255,255,255,.6); margin-top:12px; letter-spacing:.5px; }
+
+/* ── 하단 고정 네비게이션 ── */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line);
+  padding:14px 20px; display:flex; gap:10px; justify-content:center;
+}
+.bottom-nav .inner{ max-width:520px; width:100%; display:flex; gap:10px; }
+.btn{
+  flex:1; border:none; border-radius:11px; padding:14px; font-size:14.5px; font-weight:600;
+  cursor:pointer; font-family:'Inter',sans-serif;
+}
+.btn-primary{ background:var(--teal); color:#fff; }
+.btn-primary:hover{ background:var(--teal-deep); }
+.btn-ghost{ background:var(--card); color:var(--ink-soft); border:1.5px solid var(--line); flex:0 0 96px; }
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+.error-text{ font-size:12px; color:var(--danger); margin-top:6px; display:none; }
+
+/* ── 구독 결제 모달 ── */
+.sub-modal-overlay{ display:none; position:fixed; inset:0; background:rgba(18,48,46,.75); z-index:60; align-items:center; justify-content:center; padding:20px; }
+.sub-modal-overlay.show{ display:flex; }
+.sub-modal-box{ background:var(--card); border-radius:22px; padding:28px 24px; max-width:380px; width:100%; text-align:center; }
+.sub-modal-icon{ font-size:38px; margin-bottom:8px; }
+.sub-modal-box h3{ font-size:18px; margin-bottom:8px; }
+.sub-modal-box p{ font-size:12.5px; color:var(--ink-soft); line-height:1.6; margin:0 0 20px; }
+.sub-period-tabs{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+.sub-period-tab{ display:flex; align-items:center; justify-content:space-between; border:1.5px solid var(--line); border-radius:12px; padding:12px 16px; cursor:pointer; text-align:left; }
+.sub-period-tab.selected{ border-color:var(--teal); background:var(--teal-tint); }
+.sub-period-tab > span:first-child{ font-weight:700; font-size:14px; flex:0 0 40px; }
+.sub-price{ font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; flex:1; text-align:center; }
+.sub-bonus{ font-size:11px; font-weight:700; color:var(--coral); flex:0 0 auto; }
+.sub-currency-tabs{ display:flex; gap:8px; margin-bottom:18px; }
+.sub-currency-tab{ flex:1; text-align:center; padding:9px; border-radius:9px; border:1.5px solid var(--line); font-size:12px; font-weight:600; cursor:pointer; color:var(--ink-soft); }
+.sub-currency-tab.selected{ border-color:var(--coral); background:var(--coral-tint); color:var(--coral); }
+.sub-summary{ font-size:12px; color:var(--ink-soft); margin-bottom:2px; }
+.sub-summary-price{ font-size:24px; font-weight:700; font-family:'Space Grotesk',sans-serif; margin-bottom:18px; }
+.sub-pay-btn{ width:100%; border:none; border-radius:12px; padding:15px; background:var(--teal); color:#fff; font-weight:700; font-size:14.5px; cursor:pointer; }
+.sub-pay-btn:disabled{ opacity:.5; cursor:not-allowed; }
+.error-text.show{ display:block; }
+
+/* ── 완료화면: 사이즈선택 + 포인트차감 다운로드 ── */
+.section-label{ font-size:13px; font-weight:600; margin-bottom:10px; }
+.size-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
+.print-mode-tabs{ display:flex; gap:8px; margin:10px 0; }
+.print-mode-tab{ flex:1; text-align:center; padding:10px 6px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); cursor:pointer; font-size:12px; font-weight:600; color:var(--ink-soft); }
+.print-mode-tab.selected{ border-color:var(--teal); background:var(--teal-tint); color:var(--teal-deep); }
+.size-card{ text-align:center; padding:12px 4px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); cursor:pointer; font-size:12px; font-weight:600; }
+.size-card.selected{ border-color:var(--teal); background:var(--teal-tint); color:var(--teal-deep); }
+.size-grid.disabled .size-card{ opacity:.4; cursor:not-allowed; }
+.download-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:6px; }
+
+.back-btn{ background:none; border:none; font-size:18px; color:var(--ink); cursor:pointer; padding:2px 4px 2px 0; line-height:1; }
+.brand-home-link{ display:flex; align-items:center; gap:9px; text-decoration:none; color:inherit; }
+
+/* 2026-08-19: 웹푸시 "긴급 알림 켜기" UI 공용 스타일 (아이콘 배지 카드 형태) */
+.push-optin-card{ background:var(--teal-tint); border:1px solid rgba(31,111,107,.25); border-radius:14px; padding:16px 18px; }
+.push-optin-title{ font-weight:700; font-size:14.5px; color:var(--teal-deep); margin-bottom:6px; }
+.push-optin-desc{ font-size:13px; color:var(--ink-soft); line-height:1.55; margin-bottom:12px; }
+.push-optin-btn{ background:var(--teal); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600; cursor:pointer; }
+.push-optin-btn:disabled{ opacity:.6; cursor:default; }
+.push-optin-btn-off{ background:transparent; color:var(--teal-deep); border:1px solid rgba(31,111,107,.35); }
+.push-optin-active{ background:#E4F3EA; border-color:rgba(31,111,107,.3); }
+.push-optin-ios-guide b{ color:var(--teal-deep); }
+.push-optin-note{ font-size:12.5px; color:var(--ink-soft); padding:8px 4px; }
+</style>
+<!-- 🔴 2026-10-07 화면 설정(주간/야간·색깔·글자) -->
+<script src="aliascall_theme.js?v=20261103b"></script>
+<script src="aliascall_parking_plate.js?v=20261113a"></script>
+<script src="aliascall_qr_sticker.js?v=20261113a"></script>
+</head>
+<body>
+
+<div class="app-shell">
+<header>
+  <div class="brand-row">
+    <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'" aria-label="뒤로가기" data-i18n-aria="backBtn">←</button>
+    <a href="index.html" class="brand-home-link">
+      <div class="brand-mark">A</div>
+      <div class="brand-name"><span class="ac-brand">가림<em>콜</em></span></div>
+    </a>
+    <div class="lang-toggle" style="margin-left:auto; margin-right:8px;">
+      <button data-lang="ko" class="active">KR</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <a href="aliascall_guide.html" class="guide-nav-link" target="_blank" data-i18n="guideLink">📖 사용설명서</a>
+  </div>
+  <div class="steps">
+    <div class="step-dot" data-step="0"></div>
+    <div class="step-dot" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+    <div class="step-dot" data-step="3"></div>
+    <div class="step-dot" data-step="4"></div>
+    <div class="step-dot" data-step="5"></div>
+  </div>
+  <div class="step-label"><b id="stepNum">1</b> / 6 — <span id="stepName">무엇을 등록할까요</span></div>
+</header>
+
+<div class="sub-reminder-banner" id="subReminderBanner" data-i18n="subReminderBanner">
+  💡 아직 구독 안 하신 분들은 <a href="aliascall_my_account.html" target="_blank">마이페이지</a>에서 구독을 먼저 하시고 이용하시기를 요청드립니다.
+</div>
+
+<main>
+
+  <!-- STEP 0: 카테고리 선택 -->
+  <div class="panel active" data-panel="0">
+    <div class="panel-title" data-i18n="step0Title">무엇을 등록할까요?</div>
+    <div class="panel-desc" data-i18n="step0Desc">등록 대상에 따라 다음 화면에서 필요한 정보만 물어봅니다.</div>
+
+    <div class="tag-card" data-category="vehicle">
+      <span class="tag-emoji">🚗</span>
+      <span class="tag-titles"><div class="tag-ko" data-i18n="catVehicleTitle">차량</div><div class="tag-en" data-i18n="catVehicleSub">주차 연락 · 파손 안내</div></span>
+      <span class="tag-check"></span>
+    </div>
+    <div class="tag-card" data-category="lost_item">
+      <span class="tag-emoji">🎒</span>
+      <span class="tag-titles"><div class="tag-ko" data-i18n="catLostTitle">분실 · 도난 우려 물품</div><div class="tag-en" data-i18n="catLostSub">가방 · 노트북 · 전자기기</div></span>
+      <span class="tag-check"></span>
+    </div>
+    <div class="tag-card" data-category="vulnerable_person">
+      <span class="tag-emoji">🧑‍🦳</span>
+      <span class="tag-titles"><div class="tag-ko" data-i18n="catVulnTitle">아동 · 치매 어르신 · 장애우</div><div class="tag-en" data-i18n="catVulnSub">실종 대비</div></span>
+      <span class="tag-check"></span>
+    </div>
+    <div class="tag-card" data-category="pet">
+      <span class="tag-emoji">🐾</span>
+      <span class="tag-titles"><div class="tag-ko" data-i18n="catPetTitle">반려동물</div><div class="tag-en" data-i18n="catPetSub">실종 대비 · 비문 사진</div></span>
+      <span class="tag-check"></span>
+    </div>
+    <div class="tag-card" data-category="callback_contact">
+      <span class="tag-emoji">📮</span>
+      <span class="tag-titles"><div class="tag-ko" data-i18n="catCallbackTitle">부재중 연락 <span class="optional-badge" style="margin-left:2px;" data-i18n="optionalBadgeCallback">연락처 남김</span></div><div class="tag-en" data-i18n="catCallbackSub">번호 노출 없이 연락받기</div></span>
+      <span class="tag-check"></span>
+    </div>
+    <div class="tag-card" data-category="misc_incident">
+      <span class="tag-emoji">❓</span>
+      <span class="tag-titles"><div class="tag-ko" data-i18n="catMiscTitle">기타 물품 · 사건</div><div class="tag-en" data-i18n="catMiscSub">위 분류에 해당하지 않는 경우</div></span>
+      <span class="tag-check"></span>
+    </div>
+    <div class="error-text" id="err0" data-i18n="err0">등록할 대상을 하나 선택해주세요.</div>
+    <!-- 2026-09-28: 두 기능이 서로를 가리킵니다. 오래 붙여둘 QR = 긴급등록 · 잠깐 쓸 연락처 = 임시연락처 -->
+    <div style="margin-top:14px;background:rgba(255,255,255,.6);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.7;">
+      <span data-i18n="toTemp">🎫 중고거래 · 소개팅 · 매물 안내처럼 잠깐만 쓸 연락처라면 1회용 임시연락처가 알맞습니다. 정한 날에 저절로 끊깁니다.</span>
+      <a href="aliascall_temp.html?new=1" style="font-weight:700;color:var(--teal-deep);" data-i18n="toTempGo">임시연락처 만들기 ›</a>
+    </div>
+  </div>
+
+  <!-- STEP 1: 공통 정보 -->
+  <div class="panel" data-panel="1">
+    <div class="panel-title" data-i18n="step1Title">기본 정보</div>
+    <div class="panel-desc" data-i18n="step1Desc">실명은 필요 없지만, 나중에 수정·삭제하러 오실 때 필요하니 닉네임과 비밀번호는 꼭 기억해두세요.</div>
+
+    <div class="logged-in-notice" id="loggedInNotice" style="display:none;">
+      <span data-i18n="loggedInAs">현재 로그인됨: </span><b id="loggedInNickname"></b>
+    </div>
+
+    <div id="loggedOutFields">
+      <div class="field">
+        <label><span data-i18n="nicknameLabel">닉네임</span> <span class="optional-badge" data-i18n="nicknameBadge">수정·삭제용 ID</span></label>
+        <div class="mic-input-wrap"><input type="text" id="nickname" data-i18n-placeholder="nicknamePlaceholder" placeholder="예: 산책러버" autocomplete="off"><button type="button" class="mic-btn-sm" data-target="nickname" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div>
+        <div class="mic-status" id="nicknameStatus"></div>
+      </div>
+      <div class="field">
+        <label data-i18n="passwordLabel">비밀번호</label>
+        <input type="password" id="guestPassword" data-i18n-placeholder="passwordPlaceholder" placeholder="6자 이상" autocomplete="new-password">
+        <div class="hint" data-i18n="passwordHint">이 닉네임+비밀번호로 나중에 언제든 다시 로그인해서 수정·삭제할 수 있어요.</div>
+      </div>
+    </div>
+    <div class="field">
+      <label data-i18n="countryLabel">국가</label>
+      <select id="country">
+        <option value="KR" data-i18n="countryKR">🇰🇷 대한민국</option>
+        <option value="JP" data-i18n="countryJP">🇯🇵 일본</option>
+        <option value="US" data-i18n="countryUS">🇺🇸 미국</option>
+        <option value="GB" data-i18n="countryGB">🇬🇧 영국</option>
+        <option value="FR" data-i18n="countryFR">🇫🇷 프랑스</option>
+        <option value="IT" data-i18n="countryIT">🇮🇹 이탈리아</option>
+        <option value="DE" data-i18n="countryDE">🇩🇪 독일</option>
+      </select>
+    </div>
+    <div class="error-text" id="err1" data-i18n="err1">닉네임과 비밀번호(6자 이상)를 입력해주세요.</div>
+  </div>
+
+  <!-- 첨부파일(사진·동영상·음성·문서) 확대보기 라이트박스 -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-box">
+      <div id="lightboxContent"></div>
+      <div class="lightbox-fname" id="lightboxFname"></div>
+      <button type="button" class="lightbox-close" id="lightboxCloseBtn" data-i18n="lightboxClose">닫기</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: 카테고리별 상세 -->
+  <div class="panel" data-panel="2">
+    <div class="panel-title" id="detailTitle">상세 정보</div>
+    <div class="panel-desc" id="detailDesc"></div>
+
+    <div id="detail-vehicle" class="cat-detail" style="display:none;">
+      <div class="field"><label data-i18n="plateLabel">차량번호</label><div class="mic-input-wrap"><input type="text" id="plateNumber" data-i18n-placeholder="phPlate" placeholder="12가 3456"><button type="button" class="mic-btn-sm" data-target="plateNumber" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+      <div class="field"><label><span data-i18n="makeLabel">제조사 · 모델</span> <span class="optional-badge" data-i18n="optionalBadge">선택</span></label><div class="mic-input-wrap"><input type="text" id="vehicleMake" data-i18n-placeholder="phMake" placeholder="현대 아반떼"><button type="button" class="mic-btn-sm" data-target="vehicleMake" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+      <div class="field"><label><span data-i18n="colorLabel">색상</span> <span class="optional-badge" data-i18n="optionalBadge">선택</span></label><div class="mic-input-wrap"><input type="text" id="vehicleColor" data-i18n-placeholder="phColor" placeholder="흰색"><button type="button" class="mic-btn-sm" data-target="vehicleColor" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+    </div>
+
+    <div id="detail-lost_item" class="cat-detail" style="display:none;">
+      <div class="field"><label data-i18n="itemTypeLabel">물품 종류</label><div class="mic-input-wrap"><input type="text" id="itemType" data-i18n-placeholder="phItemType" placeholder="가방 / 노트북 / 지갑 등"><button type="button" class="mic-btn-sm" data-target="itemType" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+    </div>
+
+    <div id="detail-vulnerable_person" class="cat-detail" style="display:none;">
+      <div class="field">
+        <label data-i18n="targetLabel">대상</label>
+        <div class="pill-group" id="personTypePills">
+          <div class="pill active" data-pill="child" data-i18n="pillChild">아동</div>
+          <div class="pill" data-pill="dementia_elderly" data-i18n="pillDementia">치매 어르신</div>
+        </div>
+      </div>
+      <div class="field"><label data-i18n="birthYearLabel">출생연도</label><input type="number" id="birthYear" data-i18n-placeholder="phBirthYear" placeholder="2019" style="max-width:140px;"></div>
+    </div>
+
+    <div id="detail-pet" class="cat-detail" style="display:none;">
+      <div class="field"><label data-i18n="speciesLabel">종류</label><div class="mic-input-wrap"><input type="text" id="petSpecies" data-i18n-placeholder="phSpecies" placeholder="강아지 / 고양이 등"><button type="button" class="mic-btn-sm" data-target="petSpecies" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+      <div class="field"><label data-i18n="petNameLabel">이름</label><div class="mic-input-wrap"><input type="text" id="petName" data-i18n-placeholder="phPetName" placeholder="초코"><button type="button" class="mic-btn-sm" data-target="petName" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+      <div class="field">
+        <label><span data-i18n="noseprintLabel">비문(코 무늬) 사진</span> <span class="recommend-badge" data-i18n="recommendBadge">권장</span></label>
+        <div class="dropzone" id="noseprintDropzone"><b data-i18n="noseprintUpload">코 정면 사진 업로드</b><span data-i18n="noseprintDesc">사람 지문처럼 개체마다 고유해, 발견 시 신원 확인에 쓰입니다</span><input type="file" id="noseprintFile" accept="image/*" style="display:none;"></div>
+        <div class="noseprint-web-note" data-i18n="noseprintWebNote">🔒 비공개로 안전하게 보관되어, 발견 연락이 왔을 때 보호자가 직접 대조하는 용도로만 쓰여요.</div>
+        <a href="aliascall_guide.html#sec-noseprint" target="_blank" class="guide-link" data-i18n="noseprintGuideLink">📖 촬영 가이드 보기 — 실패 없이 찍는 법</a>
+      </div>
+    </div>
+
+    <div id="detail-callback_contact" class="cat-detail" style="display:none;">
+      <div class="field"><label data-i18n="reasonLabel">사유</label><div class="mic-input-wrap"><input type="text" id="callbackReason" data-i18n-placeholder="phReason" placeholder="예: 대형폐기물 수거 안내 / 이전 거주지 연락처"><button type="button" class="mic-btn-sm" data-target="callbackReason" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+      <div class="field"><label><span data-i18n="locationLabel">부착·게시 장소</span> <span class="optional-badge" data-i18n="optionalBadge">선택</span></label><div class="mic-input-wrap"><input type="text" id="callbackLocation" data-i18n-placeholder="phLocation" placeholder="예: 아파트 분리수거장 입구"><button type="button" class="mic-btn-sm" data-target="callbackLocation" aria-label="음성 입력" data-i18n-aria="ariaVoiceInput">🎤</button></div></div>
+      <div class="hint" style="margin-top:-6px; margin-bottom:18px;" data-i18n="callbackHint">이 카테고리는 실시간 응답보다 나중에 연락이 닿는 게 중요해서, 다음 화면의 백업 알림용 전화번호를 등록해두시길 특히 권해드려요.</div>
+    </div>
+
+    <div id="detail-misc_incident" class="cat-detail" style="display:none;"></div>
+
+    <!-- 공통 설명칸 — 모든 카테고리에서 사용, 글 입력 + 음성입력(마이크) 둘 다 지원 -->
+    <div class="field">
+      <label><span id="descLabelText">설명</span> <span class="optional-badge" id="descOptionalBadge" data-i18n="optionalBadge">선택</span></label>
+      <div class="desc-input-wrap">
+        <textarea id="descriptionText" placeholder=""></textarea>
+        <button type="button" class="mic-btn" id="micBtn" aria-label="음성으로 입력하기" data-i18n-aria="ariaVoiceInputLong">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="mic-status" id="micStatus"></div>
+      <!-- 🔴 2026-10-09 — 이름표 · 물품 글자를 찍어서 찾을 때 이 칸의 앞부분과 맞춰 봅니다 -->
+      <div class="hint" id="descTagHint" style="display:none;color:#B4502C;font-weight:600;"></div>
+      <div class="hint" id="descSensitiveHint" style="display:none;" data-i18n="descSensitiveHint">의료정보처럼 민감한 내용을 적으시면, 다음 단계에서 별도 동의를 한 번 더 받습니다.</div>
+    </div>
+
+    <div class="error-text" id="err2" data-i18n="err2">필수 항목을 입력해주세요.</div>
+  </div>
+
+  <!-- STEP 3: 미디어 첨부 -->
+  <div class="panel" data-panel="3">
+    <div class="panel-title" data-i18n="step3Title">사진과 자료</div>
+    <div class="panel-desc" data-i18n="step3Desc">정지화면 외에 짧은 동영상 · 음성 · 문서도 첨부할 수 있어요. 이 4가지를 합쳐서 최대 5개까지 등록됩니다.</div>
+
+    <div class="media-tabs">
+      <div class="media-tab active" data-media="photo" data-i18n="mediaPhoto">사진</div>
+      <div class="media-tab" data-media="video" data-i18n="mediaVideo">동영상</div>
+      <div class="media-tab" data-media="audio" data-i18n="mediaAudio">음성</div>
+      <div class="media-tab" data-media="document" data-i18n="mediaDocument">문서</div>
+    </div>
+    <div class="media-quota" id="mediaQuotaCounter" style="font-size:11.5px; color:var(--ink-soft); margin-bottom:8px;"></div>
+    <div class="dropzone" id="mediaDropzone"><b data-i18n="mediaDropTitlePhoto">사진을 끌어다 놓거나 탭하세요</b><span data-i18n="mediaDropSubPhoto">사진·동영상·음성·문서 합쳐 최대 5개까지 (장당 10MB)</span><input type="file" id="mediaFileInput" accept="image/*" style="display:none;" multiple></div>
+    <div class="staged-files" id="stagedMediaList"></div>
+
+    <div id="reassurance-block" style="display:none; margin-top:26px;">
+      <div class="panel-title" style="font-size:16px;"><span data-i18n="reassuranceTitle">안심 콘텐츠</span> <span class="optional-badge" data-i18n="optionalBadge">선택</span></div>
+      <div class="panel-desc" style="margin-bottom:14px;" data-i18n="reassuranceDesc">발견 직후 대상을 진정시키는 용도예요. 소유자 목소리나 익숙한 사진을 들려주고 보여줄 수 있습니다.</div>
+      <div class="field"><label data-i18n="reassuranceVoiceLabel">보호자 목소리 녹음</label><div class="dropzone" id="reassuranceDropzone"><b data-i18n="reassuranceUpload">탭해서 파일 선택하기</b><span data-i18n="reassuranceDesc2">10초 이내 짧은 인사말이면 충분해요</span><input type="file" id="reassuranceFileInput" accept="audio/*" style="display:none;"></div></div>
+      <div class="staged-files" id="stagedReassuranceList"></div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 동의 -->
+  <div class="panel" data-panel="4">
+    <div class="panel-title" data-i18n="step4Title">마지막으로 확인할게요</div>
+    <div class="panel-desc" data-i18n="step4Desc">필요한 항목에만 동의를 받습니다.</div>
+
+    <div class="consent-row">
+      <input type="checkbox" id="consent-privacy">
+      <div><div class="consent-title" data-i18n="consentPrivacyTitle">개인정보처리방침 동의</div><div class="consent-sub" data-i18n="consentPrivacySub">필수 · 대한민국 기준 약관이 표시됩니다</div></div>
+    </div>
+    <div class="consent-row">
+      <input type="checkbox" id="consent-terms">
+      <div><div class="consent-title" data-i18n="consentTermsTitle">이용약관 동의</div><div class="consent-sub" data-i18n="requiredOnly">필수</div></div>
+    </div>
+    <div id="consent-biometric" class="consent-special" style="display:none;">
+      <div class="consent-row" style="border:none; padding:0;">
+        <input type="checkbox" id="consent-bio">
+        <div><div class="consent-title" data-i18n="consentBioTitle">생체정보(비문) 수집 별도 동의</div><div class="consent-sub" data-i18n="consentBioSub">코 무늬 사진은 일반 정보보다 엄격하게 보호되는 생체정보입니다. 이 동의 없이는 저장되지 않습니다.</div></div>
+      </div>
+    </div>
+    <div id="consent-sensitive" class="consent-special" style="display:none; margin-top:12px;">
+      <div class="consent-row" style="border:none; padding:0;">
+        <input type="checkbox" id="consent-sens">
+        <div><div class="consent-title" data-i18n="consentSensTitle">민감정보(특이사항) 수집 별도 동의</div><div class="consent-sub" data-i18n="consentSensSub">입력하신 특이사항에 의료정보 등이 포함될 수 있어 별도 동의를 받습니다.</div></div>
+      </div>
+    </div>
+    <div class="error-text" id="err4" data-i18n="err4">필수 항목에 동의해주세요.</div>
+  </div>
+
+  <!-- STEP 5: 완료 -->
+  <div class="panel" data-panel="5">
+    <div class="panel-title" data-i18n="step5Title">태그가 만들어졌어요</div>
+    <div class="panel-desc" data-i18n="step5Desc">아래 QR을 인쇄해서 대상에 부착하세요. 발견자가 스캔하면 바로 연결됩니다.</div>
+
+    <div class="qr-tag-preview">
+      <div class="qr-box" id="qrBox"><div style="width:78px;height:78px;background:#f0f0f0;border-radius:4px;"></div></div>
+      <div class="qr-title" id="doneTitle">등록 완료</div>
+      <div class="qr-sub" id="doneSub" data-i18n="doneSub">스캔하면 바로 연결됩니다 · 앱 설치 불필요</div>
+      <div class="qr-token mono" id="doneToken">TOKEN · a91f2c8e4b17</div>
+    </div>
+    <div class="hint" style="margin-top:10px; text-align:center;" data-i18n="qrCameraHint">💡 폰 기본 카메라로 이 QR을 비추면 자동으로 열립니다</div>
+
+    <!-- 2026-08-23 신설: 반려동물 + 비문사진 등록한 경우에만, AI 자동 비문인식 옵션 안내 -->
+    <div class="pet-ai-upsell" id="petAiUpsell" style="display:none;">
+      <div class="pet-ai-upsell-title" data-i18n="petAiTitle">🤖 AI 자동 비문인식 켜기 (선택)</div>
+      <div class="pet-ai-upsell-desc" data-i18n="petAiDesc">지금은 사진이 비공개로 안전하게 보관되어 대조용으로만 쓰입니다. 이 옵션을 켜면 (Aliascall 앱에서) AI가 자동으로 비문을 인식·대조해줍니다.</div>
+      <div class="pet-ai-duration-grid" id="petAiDurationGrid"></div>
+      <div class="pet-ai-pay-tabs">
+        <div class="pet-ai-pay-tab active" data-method="inicis" data-i18n="payInicis">💳 국내카드</div>
+        <div class="pet-ai-pay-tab" data-method="paypal">🌐 PayPal</div>
+      </div>
+      <button class="pet-ai-pay-btn" id="petAiInicisBtn" data-i18n="petAiPayBtn">결제하고 AI 인식 켜기</button>
+      <div id="petAiPaypalContainer" style="display:none;"></div>
+      <div class="pet-ai-skip-note" data-i18n="petAiSkipNote">지금 안 켜셔도 나중에 마이페이지에서 언제든 추가하실 수 있어요.</div>
+    </div>
+
+    <!-- 2026-08-19 신설: 예전엔 여기서 전화번호를 받아 SMS로 긴급알림을 보내려 했으나,
+         Aliascall은 전화번호를 아예 수집하지 않는 정책이라 웹푸시로 대체함.
+         계정이 이미 만들어진 이 완료 단계에서 켜야 로그인 세션으로 구독을 저장할 수 있음. -->
+    <div id="pushOptInContainer" style="margin-top:22px;"></div>
+
+    <div class="section-label" style="margin-top:26px;" data-i18n="sizeLabel">인쇄 사이즈 선택</div>
+    <div class="size-grid" id="sizeGrid">
+      <div class="size-card selected" data-size="3x3">3×3cm</div>
+      <div class="size-card" data-size="4.5x4.5">4.5×4.5cm</div>
+      <div class="size-card" data-size="5.5x5.5">5.5×5.5cm</div>
+      <div class="size-card" data-size="6x6">6×6cm</div>
+    </div>
+
+    <div class="print-mode-tabs">
+      <div class="print-mode-tab selected" data-mode="fill" id="printModeFill" data-i18n="printModeFill">📄 이 사이즈로 가득채우기</div>
+      <div class="print-mode-tab" data-mode="sample" id="printModeSample" data-i18n="printModeSample">🔀 4개 사이즈 견본으로 섞어찍기</div>
+    </div>
+    <div class="hint" style="margin-bottom:16px;" id="printHint" data-i18n="printHintFill">A4용지 한 장에 선택하신 사이즈로 여러 장 인쇄됩니다. PC에서는 아래 "지금 인쇄하기"로 바로 프린터 미리보기를 여실 수 있어요.</div>
+    <!-- 🔴 2026-10-04 — 폰에서 바로 인쇄 · 안 되면 PDF 로 저장해 PC 에서 -->
+    <div class="hint" id="printPdfTip" data-i18n="printPdfTip" style="margin:-8px 0 16px;padding:9px 11px;border-radius:9px;background:var(--teal-tint, #E4EFEE);font-size:11.5px;line-height:1.6;color:var(--ink-soft, #3E5654)">📱 Wi-Fi 프린터는 폰에서 바로 인쇄됩니다(인쇄 창에서 프린터 선택). 폰과 프린터가 연결되지 않으면, 인쇄 창에서 &quot;PDF로 저장&quot;을 고른 뒤 PC에서 인쇄하세요.</div>
+
+    <div class="download-row">
+      <div>
+        <div style="font-weight:600; font-size:14px;" data-i18n="downloadTitle">A4 인쇄용 다운로드</div>
+        <!-- 2026-09-28: QR 인쇄는 무료입니다(포인트 없앰). 보유 포인트 줄을 감춥니다. -->
+        <div style="display:none;"><span data-i18n="balanceLabel">보유</span> <span id="balanceInline" class="mono">0</span>P</div>
+      </div>
+      <button class="btn btn-primary" id="downloadBtn" style="flex:0 0 auto; padding:12px 20px;" data-i18n="downloadBtn">무료 다운로드</button>
+    </div>
+    <button class="btn btn-primary" id="printNowBtn" style="margin-top:10px; background:var(--teal-deep);" data-i18n="printNowBtn">🖨️ 지금 인쇄하기</button>
+    <!-- 🔴 2026-10-29 차량이면: 전화번호 대신 QR 주차 알림판 -->
+    <button class="btn" id="platePrintBtn" style="display:none;margin-top:10px;background:var(--coral,#E8734A);color:#fff;border:none">🔺 대시보드 알림판 인쇄 (위 「인쇄」는 6×6cm QR 스티커 4장)</button>
+    <!-- 🔴 2026-11-12 차량 이용권(2,500원 · 한 번) — 마이페이지에서 이 차에 바로 적용 -->
+    <a id="carPassLink" href="#" style="display:none;text-align:center;margin-top:10px;padding:12px;border-radius:12px;background:#C98A1B;color:#fff;font-weight:800;text-decoration:none">🎫 이 차에 차량 이용권 적용 (2,500원 · 한 번 · 월 요금 없음)</a>
+    <div id="carPassHint" style="display:none;text-align:center;font-size:12px;color:#7a8580;margin-top:4px">이용권이 없으면 메시지로만 연결돼요 · 다른 이용권이 있으면 그 기간에는 안 사셔도 돼요</div>
+    <a id="filmLink" href="https://smartstore.naver.com/lottopaper/products/13870970969" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:8px;font-size:13px;font-weight:700;color:#6a3d9a">🛡 투명 보호필름(6.5 × 6.5cm) 구매 — 붙이면 방수 · 붙이기 쉬움 ›</a>
+    <div style="margin-top:12px;background:#E8F6F3;border:1.5px solid #9ED9CF;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:#0E3532">🎁 <b>알고 계셨나요?</b> 회선 이용권이나 긴급 이용권을 사시면 그 기간 동안 이 등록물도 <b>전화 + 문자로 연결</b>됩니다. <a href="aliascall_plans.html" style="color:inherit;font-weight:800">이용권 보기 ›</a></div>
+    <div class="error-text" id="err5" data-i18n="err5">포인트가 부족합니다. 충전 후 다시 시도해주세요.</div>
+    <a href="#" class="guide-link" id="goRechargeLink" style="display:none;" data-i18n="goRecharge">💰 충전하러 가기</a>
+  </div>
+
+</main>
+
+<div class="bottom-nav">
+  <div class="inner">
+    <button class="btn btn-ghost" id="btnBack" data-i18n="btnBack">이전</button>
+    <button class="btn btn-primary" id="btnNext" data-i18n="btnNext">다음</button>
+  </div>
+</div>
+
+<script>
+// ── 언어 전환 (KR/EN) ──
+const I18N = {
+  ko: {
+    btnDone: '완료',
+    tokenFailed: '(생성 실패, 새로고침 후 다시 시도해주세요)',
+    qrFailed: 'QR 생성 실패',
+    titleSuffix: ' 님의 등록',
+    reassuranceLabel: '보호자 목소리',
+    listening: '🎙️ 듣고 있어요…',
+    monthsSuffix: '개월',
+    wonSuffix: '원',
+    preparingPayment: '결제 준비 중…',
+    memberFallback: '회원',
+    petAiEnabled: '✅ AI 비문인식 옵션이 켜졌어요! (Aliascall 앱 출시 후 자동 인식이 시작됩니다)',
+    backBtn: '뒤로가기',
+    ariaVoiceInput: '음성 입력',
+    ariaVoiceInputLong: '음성으로 입력하기',
+    countryKR: '🇰🇷 대한민국',
+    countryJP: '🇯🇵 일본',
+    countryUS: '🇺🇸 미국',
+    countryGB: '🇬🇧 영국',
+    countryFR: '🇫🇷 프랑스',
+    countryIT: '🇮🇹 이탈리아',
+    countryDE: '🇩🇪 독일',
+    phPlate: '12가 3456',
+    phMake: '현대 아반떼',
+    phColor: '흰색',
+    phItemType: '가방 / 노트북 / 지갑 등',
+    phSpecies: '강아지 / 고양이 등',
+    phPetName: '초코',
+    phReason: '예: 대형폐기물 수거 안내 / 이전 거주지 연락처',
+    phLocation: '예: 아파트 분리수거장 입구',
+    phBirthYear: '2019',
+    petAiTitle: '🤖 AI 자동 비문인식 켜기 (선택)',
+    petAiDesc: '지금은 사진이 비공개로 안전하게 보관되어 대조용으로만 쓰입니다. 이 옵션을 켜면 (Aliascall 앱에서) AI가 자동으로 비문을 인식·대조해줍니다.',
+    payInicis: '💳 국내카드',
+    petAiPayBtn: '결제하고 AI 인식 켜기',
+    petAiSkipNote: '지금 안 켜셔도 나중에 마이페이지에서 언제든 추가하실 수 있어요.',
+    urgentBanner: '🚨 긴급 등록 모드입니다. <b>결제 없이 바로 등록</b>하실 수 있어요. 등록을 마치면 <a href="aliascall_public_board_mockup.html">찾습니다 게시판</a>에 올리실 수 있습니다.',
+    guideLink: '📖 사용설명서',
+    step0Title: '무엇을 등록할까요?', step0Desc: '등록 대상에 따라 다음 화면에서 필요한 정보만 물어봅니다.',
+    toTemp: '🎫 중고거래 · 소개팅 · 매물 안내처럼 잠깐만 쓸 연락처라면 1회용 임시연락처가 알맞습니다. 정한 날에 저절로 끊깁니다.',
+    toTempGo: '임시연락처 만들기 ›',
+    catVehicleTitle: '차량', catVehicleSub: '주차 연락 · 파손 안내',
+    catLostTitle: '분실 · 도난 우려 물품', catLostSub: '가방 · 노트북 · 전자기기',
+    catVulnTitle: '아동 · 치매 어르신 · 장애우', catVulnSub: '실종 대비',
+    catPetTitle: '반려동물', catPetSub: '실종 대비 · 비문 사진',
+    catCallbackTitle: '부재중 연락', optionalBadgeCallback: '연락처 남김', catCallbackSub: '번호 노출 없이 연락받기',
+    catMiscTitle: '기타 물품 · 사건', catMiscSub: '위 분류에 해당하지 않는 경우',
+    err0: '등록할 대상을 하나 선택해주세요.',
+    step1Title: '기본 정보', step1Desc: '실명은 필요 없지만, 나중에 수정·삭제하러 오실 때 필요하니 닉네임과 비밀번호는 꼭 기억해두세요.',
+    nicknameLabel: '닉네임', nicknameBadge: '수정·삭제용 ID', nicknamePlaceholder: '예: 산책러버',
+    loggedInAs: '현재 로그인됨: ',
+    passwordLabel: '비밀번호', passwordPlaceholder: '6자 이상', passwordHint: '이 닉네임+비밀번호로 나중에 언제든 다시 로그인해서 수정·삭제할 수 있어요.',
+    countryLabel: '국가',
+    wakeupLabel: '백업 알림용 전화번호', optionalBadge: '선택',
+    wakeupHint: '통화·문자를 직접 연결하는 용도가 아닙니다. 누군가 연결을 시도했는데 60초간 앱 알림에 응답이 없을 때만 "앱을 열어주세요" 문자 1통이 발송됩니다.',
+    err1: '닉네임과 비밀번호(6자 이상)를 입력해주세요.',
+    lightboxClose: '닫기', lightboxOpenDoc: '새 탭에서 문서 열기',
+    plateLabel: '차량번호', makeLabel: '제조사 · 모델', colorLabel: '색상',
+    itemTypeLabel: '물품 종류',
+    targetLabel: '대상', pillChild: '아동', pillDementia: '치매 어르신', birthYearLabel: '출생연도',
+    speciesLabel: '종류', petNameLabel: '이름',
+    noseprintLabel: '비문(코 무늬) 사진', recommendBadge: '권장',
+    noseprintUpload: '코 정면 사진 업로드', noseprintDesc: '사람 지문처럼 개체마다 고유해, 발견 시 신원 확인에 쓰입니다',
+    noseprintWebNote: '🔒 비공개로 안전하게 보관되어, 발견 연락이 왔을 때 보호자가 직접 대조하는 용도로만 쓰여요.',
+    noseprintGuideLink: '📖 촬영 가이드 보기 — 실패 없이 찍는 법',
+    reasonLabel: '사유', locationLabel: '부착·게시 장소',
+    callbackHint: '이 카테고리는 실시간 응답보다 나중에 연락이 닿는 게 중요해서, 다음 화면의 백업 알림용 전화번호를 등록해두시길 특히 권해드려요.',
+    descSensitiveHint: '의료정보처럼 민감한 내용을 적으시면, 다음 단계에서 별도 동의를 한 번 더 받습니다.',
+    err2: '필수 항목을 입력해주세요.',
+    step3Title: '사진과 자료', step3Desc: '정지화면 외에 짧은 동영상 · 음성 · 문서도 첨부할 수 있어요. 이 4가지를 합쳐서 최대 5개까지 등록됩니다.',
+    mediaPhoto: '사진', mediaVideo: '동영상', mediaAudio: '음성', mediaDocument: '문서',
+    mediaDropTitlePhoto: '사진을 끌어다 놓거나 탭하세요', mediaDropSubPhoto: '사진·동영상·음성·문서 합쳐 최대 5개까지 (장당 10MB)',
+    mediaDropTitleVideo: '동영상을 업로드하세요', mediaDropSubVideo: '사진·동영상·음성·문서 합쳐 최대 5개까지 (최대 15초, 30MB)',
+    mediaDropTitleAudio: '음성을 업로드하거나 녹음하세요', mediaDropSubAudio: '사진·동영상·음성·문서 합쳐 최대 5개까지 (최대 10초)',
+    mediaDropTitleDocument: '문서를 업로드하세요', mediaDropSubDocument: '사진·동영상·음성·문서 합쳐 최대 5개까지 (PDF, 최대 5MB)',
+    mediaQuotaCounter: (n) => n + ' / 5개 사용 중 · 사진+동영상+음성+문서 합산',
+    mediaQuotaFullAlert: '최대 5개까지만 첨부할 수 있어요. 사진·동영상·음성·문서를 모두 합친 개수예요. 기존 파일을 지우면 새로 추가할 수 있습니다.',
+    reassuranceTitle: '안심 콘텐츠', reassuranceDesc: '발견 직후 대상을 진정시키는 용도예요. 소유자 목소리나 익숙한 사진을 들려주고 보여줄 수 있습니다.',
+    reassuranceVoiceLabel: '보호자 목소리 녹음', reassuranceUpload: '탭해서 파일 선택하기', reassuranceDesc2: '10초 이내 짧은 인사말이면 충분해요',
+    step4Title: '마지막으로 확인할게요', step4Desc: '필요한 항목에만 동의를 받습니다.',
+    consentPrivacyTitle: '개인정보처리방침 동의', consentPrivacySub: '필수 · 대한민국 기준 약관이 표시됩니다',
+    consentTermsTitle: '이용약관 동의', requiredOnly: '필수',
+    consentBioTitle: '생체정보(비문) 수집 별도 동의', consentBioSub: '코 무늬 사진은 일반 정보보다 엄격하게 보호되는 생체정보입니다. 이 동의 없이는 저장되지 않습니다.',
+    consentSensTitle: '민감정보(특이사항) 수집 별도 동의', consentSensSub: '입력하신 특이사항에 의료정보 등이 포함될 수 있어 별도 동의를 받습니다.',
+    err4: '필수 항목에 동의해주세요.',
+    step5Title: '태그가 만들어졌어요', step5Desc: '아래 QR을 인쇄해서 대상에 부착하세요. 발견자가 스캔하면 바로 연결됩니다.',
+    doneSub: '스캔하면 바로 연결됩니다 · 앱 설치 불필요', qrCameraHint: '💡 폰 기본 카메라로 이 QR을 비추면 자동으로 열립니다',
+    sizeLabel: '인쇄 사이즈 선택',
+    printModeFill: '📄 이 사이즈로 가득채우기', printModeSample: '🔀 4개 사이즈 견본으로 섞어찍기',
+    printHintFill: 'A4용지 한 장에 선택하신 사이즈로 여러 장 인쇄됩니다. PC에서는 아래 "지금 인쇄하기"로 바로 프린터 미리보기를 여실 수 있어요.',
+    printHintSample: '4개 사이즈를 한 장에 소량씩 섞어 찍어서, 잘라보고 어느 사이즈가 맞는지 먼저 확인하실 수 있어요.',
+    printPdfTip: '📱 Wi-Fi 프린터는 폰에서 바로 인쇄됩니다(인쇄 창에서 프린터 선택). 폰과 프린터가 연결되지 않으면, 인쇄 창에서 "PDF로 저장"을 고른 뒤 PC에서 인쇄하세요.',
+    downloadTitle: 'A4 인쇄용 다운로드', balanceLabel: '보유', downloadBtn: '무료 다운로드',
+    printNowBtn: '🖨️ 지금 인쇄하기', err5: '포인트가 부족합니다. 충전 후 다시 시도해주세요.', goRecharge: '💰 충전하러 가기',
+    guestSimAlert: '지금은 로그인 없이 체험 중이라 포인트 차감이 시뮬레이션으로만 동작합니다.\n실제 서비스에서는 로그인 후 진행하시면 여기서 바로 실제 포인트가 차감됩니다.',
+    downloadSuccess: (size, balance) => 'QR 태그(' + size + 'cm)가 다운로드됩니다. 100P가 차감되었습니다. (남은 포인트: ' + balance + 'P)',
+    downloadFailed: '다운로드에 실패했어요. 잠시 후 다시 시도해주세요.',
+    insufficientPoints: '포인트 부족',
+    registerFailed: (msg) => '등록에 실패했어요. 잠시 후 다시 시도해주세요.\n(' + (msg || '알 수 없는 오류') + ')',
+    completeFirst: '먼저 등록을 완료해주세요.',
+    subReminderBanner: '💡 아직 구독 안 하신 분들은 <a href="aliascall_my_account.html" target="_blank">마이페이지</a>에서 구독을 먼저 하시고 이용하시기를 요청드립니다.',
+    needSubscriptionAtSubmit: '구독이 필요해요. 마이페이지에서 구독하시고 다시 완료 눌러주세요. 지금까지 입력하신 내용은 그대로 남아있습니다.',
+    noseprintSelected: (name) => '✓ ' + name + ' 선택됨',
+    nicknameTaken: '이미 사용 중인 닉네임이에요. 비밀번호가 다르면 다른 닉네임을 써주세요.',
+    signupFailed: '계정 생성에 실패했어요. 잠시 후 다시 시도해주세요.',
+    registering: '등록 중…', checking: '확인 중…', next: '다음',
+    voiceRetry: '음성을 인식하지 못했어요. 다시 시도해주세요.',
+    subModalTitle: '수신서비스 구독',
+    subModalDesc: '발견자가 연결을 시도할 수 있으려면 구독이 필요해요. 아동·치매어르신·장애우·반려동물 등록은 구독과 무관하게 항상 무료로 연결됩니다.',
+    period1yr: '1년', period2yr: '2년', period3yr: '3년',
+    bonus100: '+100P 보너스', bonus200: '+200P 보너스', bonus300: '+300P 보너스',
+    subSummaryLabel: '결제 금액', subPayBtn: '결제하고 계속하기',
+    subModalNote: '구독은 계정 하나에 적용되며, 등록하시는 모든 물건에 함께 적용됩니다.',
+    subPayFailed: (msg) => '결제에 실패했어요: ' + msg,
+    processing: '처리 중…',
+    btnBack: '이전', btnNext: '다음',
+    stepNames: ['무엇을 등록할까요', '기본 정보', '상세 정보', '사진과 자료', '동의', '완료'],
+    categoryLabels: {
+      vehicle: { detailTitle:'차량 정보', detailDesc:'차량번호만 있으면 됩니다.', done:'차량 등록 완료' },
+      lost_item: { detailTitle:'분실·도난 우려 물품 정보', detailDesc:'구별되는 특징을 적어주시면 찾기 쉬워요.', done:'등록 완료' },
+      vulnerable_person: { detailTitle:'대상자 정보', detailDesc:'출생연도만으로 충분합니다.', done:'등록 완료' },
+      pet: { detailTitle:'반려동물 정보', detailDesc:'비문 사진은 발견 시 신원 확인에 큰 도움이 됩니다.', done:'반려동물 등록 완료' },
+      callback_contact: { detailTitle:'부재중 연락 정보', detailDesc:'실제 번호 노출 없이 연락받을 수 있는 창구를 만듭니다.', done:'연락처 등록 완료' },
+      misc_incident: { detailTitle:'기타 물품·사건 정보', detailDesc:'상황을 자유롭게 설명해주세요.', done:'등록 완료' },
+    },
+    descriptionConfig: {
+      vehicle: { label:'추가 설명', optional:true, placeholder:'예: 앞범퍼에 살짝 눌린 자국이 있어요', sensitive:false },
+      lost_item: { label:'특징 설명', optional:false, placeholder:'색상, 브랜드, 스티커 등 구별되는 특징', sensitive:false },
+      vulnerable_person: { label:'특이사항', optional:true, placeholder:'복용 중인 약, 알레르기 등', sensitive:true },
+      pet: { label:'특징 설명', optional:true, placeholder:'예: 오른쪽 귀 끝이 살짝 접혀있어요', sensitive:false },
+      callback_contact: { label:'추가 메모', optional:true, placeholder:'그 밖에 전달하고 싶은 내용', sensitive:false },
+      misc_incident: { label:'내용 설명', optional:false, placeholder:'어떤 상황인지 자유롭게 적어주세요', sensitive:false },
+    },
+  },
+  en: {
+    btnDone: "Done",
+    tokenFailed: "(Creation failed — please refresh and try again)",
+    qrFailed: "QR generation failed",
+    titleSuffix: "'s registration",
+    reassuranceLabel: "Owner's voice",
+    listening: "🎙️ Listening…",
+    monthsSuffix: " months",
+    wonSuffix: " KRW",
+    preparingPayment: "Preparing payment…",
+    memberFallback: "Member",
+    petAiEnabled: "✅ AI nose-print recognition is on! Automatic matching starts once the Aliascall app launches.",
+    backBtn: 'Back',
+    ariaVoiceInput: 'Voice input',
+    ariaVoiceInputLong: 'Enter by voice',
+    countryKR: '🇰🇷 South Korea',
+    countryJP: '🇯🇵 Japan',
+    countryUS: '🇺🇸 United States',
+    countryGB: '🇬🇧 United Kingdom',
+    countryFR: '🇫🇷 France',
+    countryIT: '🇮🇹 Italy',
+    countryDE: '🇩🇪 Germany',
+    phPlate: 'e.g. 12A 3456',
+    phMake: 'e.g. Hyundai Avante',
+    phColor: 'e.g. White',
+    phItemType: 'Bag / laptop / wallet, etc.',
+    phSpecies: 'Dog / cat, etc.',
+    phPetName: 'e.g. Choco',
+    phReason: 'e.g. Bulk waste pickup notice / previous resident contact',
+    phLocation: 'e.g. Entrance of the apartment recycling area',
+    phBirthYear: '2019',
+    petAiTitle: '🤖 Turn on AI nose-print recognition (optional)',
+    petAiDesc: 'Right now the photo is stored privately for manual comparison only. Turn this on and AI will recognize and match nose prints automatically (in the Aliascall app).',
+    payInicis: '💳 Korean card',
+    petAiPayBtn: 'Pay and turn on AI recognition',
+    petAiSkipNote: 'You can add this anytime later from My Page.',
+    urgentBanner: '🚨 Urgent registration mode. You can <b>register now without any payment</b>. Once done, you can post it to the <a href="aliascall_public_board_mockup.html">Lost &amp; Found Board</a>.',
+    guideLink: '📖 User Guide',
+    step0Title: 'What would you like to register?', step0Desc: "The next screen will only ask what's needed for your choice.",
+    toTemp: '🎫 Need a contact for just a deal, a first meeting or a listing? A one-time contact card fits better — it cuts off on the date you choose.',
+    toTempGo: 'Make a one-time card ›',
+    catVehicleTitle: 'Vehicle', catVehicleSub: 'Parking contact · damage notice',
+    catLostTitle: 'Lost / at risk of theft', catLostSub: 'Bags · laptops · electronics',
+    catVulnTitle: 'Child · Dementia · Disability', catVulnSub: 'In case of going missing',
+    catPetTitle: 'Pet', catPetSub: 'Missing pet · nose-print ID',
+    catCallbackTitle: 'Callback contact', optionalBadgeCallback: 'Leave a number', catCallbackSub: 'Get contacted without exposing your number',
+    catMiscTitle: 'Other item / incident', catMiscSub: "Doesn't fit the categories above",
+    err0: 'Please select one item to register.',
+    step1Title: 'Basic info', step1Desc: "You don't need your real name, but remember your nickname and password — you'll need them to edit or delete later.",
+    nicknameLabel: 'Nickname', nicknameBadge: 'ID for edit/delete', nicknamePlaceholder: 'e.g. dogwalker',
+    loggedInAs: 'Logged in as: ',
+    passwordLabel: 'Password', passwordPlaceholder: 'At least 6 characters', passwordHint: 'Use this nickname + password to log back in anytime to edit or delete.',
+    countryLabel: 'Country',
+    wakeupLabel: 'Backup alert phone number', optionalBadge: 'Optional',
+    wakeupHint: "This isn't used to connect calls or texts directly. A single \"open the app\" text is only sent if you don't respond to an in-app notification within 60 seconds.",
+    err1: 'Please enter a nickname and a password (6+ characters).',
+    lightboxClose: 'Close', lightboxOpenDoc: 'Open document in new tab',
+    plateLabel: 'License plate', makeLabel: 'Make · model', colorLabel: 'Color',
+    itemTypeLabel: 'Item type',
+    targetLabel: 'Who is this for', pillChild: 'Child', pillDementia: 'Dementia / elderly', birthYearLabel: 'Birth year',
+    speciesLabel: 'Species', petNameLabel: 'Name',
+    noseprintLabel: 'Nose print photo', recommendBadge: 'Recommended',
+    noseprintUpload: 'Upload a straight-on nose photo', noseprintDesc: 'Unique to each pet like a human fingerprint — helps confirm identity when found',
+    noseprintWebNote: '🔒 Stored privately and used only for you to compare it yourself when someone reports a find.',
+    noseprintGuideLink: '📖 See the photo guide — get it right the first time',
+    reasonLabel: 'Reason', locationLabel: 'Posted location',
+    callbackHint: "For this category, being reachable later matters more than an instant answer — we especially recommend adding a backup alert phone number on the next screen.",
+    descSensitiveHint: 'If you write sensitive details like medical info, we will ask for a separate consent on the next step.',
+    err2: 'Please fill in the required field.',
+    step3Title: 'Photos & files', step3Desc: 'You can also attach a short video, audio, or document, not just photos. All four types share one combined limit of 5 items total.',
+    mediaPhoto: 'Photo', mediaVideo: 'Video', mediaAudio: 'Audio', mediaDocument: 'Document',
+    mediaDropTitlePhoto: 'Drag a photo here or tap to upload', mediaDropSubPhoto: 'Shares a combined limit of 5 with video/audio/documents (10MB each)',
+    mediaDropTitleVideo: 'Upload a video', mediaDropSubVideo: 'Shares a combined limit of 5 with photos/audio/documents (max 15s, 30MB)',
+    mediaDropTitleAudio: 'Upload or record audio', mediaDropSubAudio: 'Shares a combined limit of 5 with photos/video/documents (max 10s)',
+    mediaDropTitleDocument: 'Upload a document', mediaDropSubDocument: 'Shares a combined limit of 5 with photos/video/audio (PDF, max 5MB)',
+    mediaQuotaCounter: (n) => n + ' / 5 used · photos + video + audio + documents combined',
+    mediaQuotaFullAlert: "You can attach up to 5 items total — photos, video, audio, and documents all count together. Remove an existing file to add a new one.",
+    reassuranceTitle: 'Reassurance content', reassuranceDesc: "Helps calm them down right after they're found — play the owner's voice or show a familiar photo.",
+    reassuranceVoiceLabel: "Owner's voice recording", reassuranceUpload: 'Tap to choose a file', reassuranceDesc2: 'A short greeting under 10 seconds is enough',
+    step4Title: 'One last check', step4Desc: 'We only ask for consent where it applies.',
+    consentPrivacyTitle: 'Agree to Privacy Policy', consentPrivacySub: 'Required · terms shown are based on South Korea',
+    consentTermsTitle: 'Agree to Terms of Service', requiredOnly: 'Required',
+    consentBioTitle: 'Separate consent for biometric (nose print) data', consentBioSub: 'Nose print photos are biometric data, protected more strictly than general info. Without this consent, it will not be stored.',
+    consentSensTitle: 'Separate consent for sensitive info', consentSensSub: 'The details you entered may include medical info, so a separate consent is required.',
+    err4: 'Please agree to the required items.',
+    step5Title: 'Your tag is ready', step5Desc: 'Print the QR below and attach it. Scanning it connects instantly.',
+    doneSub: 'Scanning connects instantly · no app install needed', qrCameraHint: "💡 Point a phone's default camera at this QR and it opens automatically",
+    sizeLabel: 'Choose a print size',
+    printModeFill: '📄 Fill the page with this size', printModeSample: '🔀 Mix all 4 sizes as samples',
+    printHintFill: 'One A4 sheet will be filled with your chosen size. On PC, "Print now" below opens the print preview directly.',
+    printHintSample: 'Print a few of each of the 4 sizes on one sheet so you can cut and test which one fits.',
+    printPdfTip: '📱 Wi-Fi printers can print straight from your phone (pick the printer in the print window). If your printer doesn\'t connect to your phone, choose "Save as PDF" in the print window and print it from your PC.',
+    downloadTitle: 'Download for A4 printing', balanceLabel: 'Balance', downloadBtn: 'Free download',
+    printNowBtn: '🖨️ Print now', err5: 'Not enough points. Please top up and try again.', goRecharge: '💰 Go top up',
+    guestSimAlert: "You're trying this without logging in, so the point deduction is only a simulation.\nIn the real service, log in first and points will be deducted for real here.",
+    downloadSuccess: (size, balance) => 'Your QR tag (' + size + 'cm) will download. 100P was deducted. (Balance: ' + balance + 'P)',
+    downloadFailed: 'Download failed. Please try again shortly.',
+    insufficientPoints: 'Insufficient points',
+    registerFailed: (msg) => 'Registration failed. Please try again shortly.\n(' + (msg || 'Unknown error') + ')',
+    completeFirst: 'Please finish registering first.',
+    subReminderBanner: '💡 If you haven\u2019t subscribed yet, please subscribe first on your <a href="aliascall_my_account.html" target="_blank">My Page</a> before continuing.',
+    needSubscriptionAtSubmit: 'A subscription is required. Open My Page in a new tab to subscribe, then come back here and tap "Done" again. Everything you\u2019ve entered so far will still be here.',
+    noseprintSelected: (name) => '✓ ' + name + ' selected',
+    nicknameTaken: 'That nickname is already taken. If the password is different, please choose another nickname.',
+    signupFailed: 'Account creation failed. Please try again shortly.',
+    registering: 'Registering…', checking: 'Checking…', next: 'Next',
+    voiceRetry: "Couldn't recognize that. Please try again.",
+    subModalTitle: 'Subscribe to receive calls',
+    subModalDesc: "A subscription is required so finders can reach you. Registrations for children, dementia/elderly, disabled persons, and pets always connect for free, regardless of subscription.",
+    period1yr: '1 year', period2yr: '2 years', period3yr: '3 years',
+    bonus100: '+100P bonus', bonus200: '+200P bonus', bonus300: '+300P bonus',
+    subSummaryLabel: 'Amount', subPayBtn: 'Pay and continue',
+    subModalNote: 'This subscription applies to your whole account — it covers everything you register.',
+    subPayFailed: (msg) => 'Payment failed: ' + msg,
+    processing: 'Processing…',
+    btnBack: 'Back', btnNext: 'Next',
+    stepNames: ['What to register', 'Basic info', 'Details', 'Photos & files', 'Consent', 'Done'],
+    categoryLabels: {
+      vehicle: { detailTitle:'Vehicle info', detailDesc:'Just a license plate number is enough.', done:'Vehicle registered' },
+      lost_item: { detailTitle:'Lost item info', detailDesc:'Distinctive features make it easier to find.', done:'Registration complete' },
+      vulnerable_person: { detailTitle:'Subject info', detailDesc:'A birth year is enough.', done:'Registration complete' },
+      pet: { detailTitle:'Pet info', detailDesc:'A nose-print photo helps a lot when they are found.', done:'Pet registered' },
+      callback_contact: { detailTitle:'Callback contact info', detailDesc:'Creates a way to be reached without exposing your real number.', done:'Contact registered' },
+      misc_incident: { detailTitle:'Other item/incident info', detailDesc:'Describe the situation freely.', done:'Registration complete' },
+    },
+    descriptionConfig: {
+      vehicle: { label:'Additional notes', optional:true, placeholder:'e.g. A slight dent on the front bumper', sensitive:false },
+      lost_item: { label:'Distinguishing features', optional:false, placeholder:'Color, brand, stickers, etc.', sensitive:false },
+      vulnerable_person: { label:'Special notes', optional:true, placeholder:'Medication, allergies, etc.', sensitive:true },
+      pet: { label:'Distinguishing features', optional:true, placeholder:'e.g. Right ear tip is slightly folded', sensitive:false },
+      callback_contact: { label:'Additional notes', optional:true, placeholder:'Anything else you want to convey', sensitive:false },
+      misc_incident: { label:'Description', optional:false, placeholder:'Describe the situation freely', sensitive:false },
+    },
+  },
+};
+let currentLang = localStorage.getItem('aliascall_lang') || 'ko';
+
+function applyLang(lang){
+  currentLang = lang;
+  localStorage.setItem('aliascall_lang', lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (I18N[lang][key] !== undefined) el.innerHTML = I18N[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (I18N[lang][key] !== undefined) el.placeholder = I18N[lang][key];
+  });
+  // 2026-08-25 신설: 스크린리더용 라벨
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const key = el.dataset.i18nAria;
+    if (I18N[lang][key] !== undefined) el.setAttribute('aria-label', I18N[lang][key]);
+  });
+  document.querySelectorAll('.lang-toggle button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+  stepNames = I18N[lang].stepNames;
+  categoryLabels = I18N[lang].categoryLabels;
+  descriptionConfig = I18N[lang].descriptionConfig;
+  if (typeof updateDropzoneText === 'function') updateDropzoneText();
+  if (typeof updateMediaQuotaCounter === 'function') updateMediaQuotaCounter();
+  if (typeof renderStep === 'function' && panels && panels.length) renderStep();  // 카테고리별 동적 라벨(detailTitle 등)도 다시 그림
+}
+document.querySelectorAll('.lang-toggle button').forEach((btn) => {
+  btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+});
+
+let stepNames = I18N.ko.stepNames;
+let categoryLabels = I18N.ko.categoryLabels;
+
+// 공통 설명칸(모든 카테고리 공용) — 카테고리에 따라 라벨/필수여부/placeholder만 바뀜
+let descriptionConfig = I18N.ko.descriptionConfig;
+
+let currentStep = 0;
+let selectedCategory = null;
+
+const panels = document.querySelectorAll('.panel');
+const dots = document.querySelectorAll('.step-dot');
+const stepNum = document.getElementById('stepNum');
+const stepName = document.getElementById('stepName');
+const btnNext = document.getElementById('btnNext');
+const btnBack = document.getElementById('btnBack');
+
+function renderStep(){
+  panels.forEach(p => p.classList.toggle('active', Number(p.dataset.panel) === currentStep));
+  dots.forEach(d => {
+    const i = Number(d.dataset.step);
+    d.classList.toggle('done', i < currentStep);
+    d.classList.toggle('current', i === currentStep);
+  });
+  stepNum.textContent = currentStep + 1;
+  stepName.textContent = stepNames[currentStep];
+  btnBack.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+  btnNext.textContent = currentStep === panels.length - 1 ? I18N[currentLang].btnDone : I18N[currentLang].btnNext;
+
+  if (currentStep === 2 && selectedCategory) {
+    const cfg = categoryLabels[selectedCategory];
+    document.getElementById('detailTitle').textContent = cfg.detailTitle;
+    document.getElementById('detailDesc').textContent = cfg.detailDesc;
+    document.querySelectorAll('.cat-detail').forEach(el => el.style.display = 'none');
+    document.getElementById('detail-' + selectedCategory).style.display = 'block';
+
+    const dcfg = descriptionConfig[selectedCategory];
+    document.getElementById('descLabelText').textContent = dcfg.label;
+    document.getElementById('descOptionalBadge').style.display = dcfg.optional ? 'inline-block' : 'none';
+    document.getElementById('descriptionText').placeholder = dcfg.placeholder;
+    document.getElementById('descSensitiveHint').style.display = dcfg.sensitive ? 'block' : 'none';
+    /* 🔴 2026-10-09 — 찾는 사람이 이름표 · 스티커 글자를 찍어서 찾을 수 있게 (차량은 번호판으로 찾으므로 빼고) */
+    const tagHint = document.getElementById('descTagHint');
+    if (tagHint) {
+      const enL = currentLang === 'en';
+      tagHint.textContent = selectedCategory === 'pet'
+        ? (enL ? '📷 Tip: type the name exactly as written on the collar tag — finders can photograph the tag to find your pet.'
+               : '📷 팁: 이름은 목걸이 · 이름표에 적힌 그대로 적어 주세요. 찾는 분이 이름표를 찍어서 찾을 수 있습니다.')
+        : (enL ? '📷 Tip: start with the name or text written on the item (e.g. "Kim Minjun bag", a sticker label). Finders can photograph it to find your registration.'
+               : '📷 팁: 물건에 적힌 이름 · 글자를 맨 앞에 그대로 적어 주세요(예: "김민준 가방", 스티커 글자). 찾는 분이 그 글자를 찍어서 찾을 수 있습니다.');
+      tagHint.style.display = (selectedCategory === 'vehicle' || selectedCategory === 'callback_contact') ? 'none' : 'block';
+    }
+  }
+  if (currentStep === 3) {
+    document.getElementById('reassurance-block').style.display =
+      (selectedCategory === 'pet' || selectedCategory === 'vulnerable_person') ? 'block' : 'none';
+  }
+  if (currentStep === 4) {
+    document.getElementById('consent-biometric').style.display = selectedCategory === 'pet' ? 'block' : 'none';
+    const hasSensitive = selectedCategory === 'vulnerable_person' && document.getElementById('descriptionText').value.trim().length > 0;
+    document.getElementById('consent-sensitive').style.display = hasSensitive ? 'block' : 'none';
+  }
+  if (currentStep === 5 && selectedCategory) {
+    document.getElementById('doneTitle').textContent = categoryLabels[selectedCategory].done;
+    document.getElementById('doneToken').textContent = createdRegistration
+      ? 'TOKEN · ' + createdRegistration.qr_code_token
+      : 'TOKEN · ' + I18N[currentLang].tokenFailed;
+    // 2026-08-19: 등록·계정 생성이 다 끝난 시점이라 로그인 세션이 확실히 있어서, 여기서 웹푸시
+    // "긴급 알림" 켜기 UI를 렌더링함 (아이폰이면 자동으로 "홈화면에 추가" 안내로 대체됨)
+    renderPushOptIn(sb, 'pushOptInContainer');
+  }
+}
+
+function showError(id, show){
+  document.getElementById(id).classList.toggle('show', show);
+}
+
+function validateStep(){
+  if (currentStep === 0) {
+    const ok = !!selectedCategory;
+    showError('err0', !ok);
+    return ok;
+  }
+  if (currentStep === 1) {
+    if (isAlreadyLoggedIn) return true;
+    const nickOk = document.getElementById('nickname').value.trim().length > 0;
+    const pwOk = document.getElementById('guestPassword').value.length >= 6;
+    showError('err1', !(nickOk && pwOk));
+    return nickOk && pwOk;
+  }
+  if (currentStep === 2) {
+    let ok = true;
+    if (selectedCategory === 'vehicle') ok = document.getElementById('plateNumber').value.trim().length > 0;
+    if (ok && selectedCategory === 'callback_contact') ok = document.querySelector('#detail-callback_contact input').value.trim().length > 0;
+    const dcfg = descriptionConfig[selectedCategory];
+    if (ok && dcfg && !dcfg.optional) {
+      ok = document.getElementById('descriptionText').value.trim().length > 0;
+    }
+    showError('err2', !ok);
+    return ok;
+  }
+  if (currentStep === 4) {
+    const need = [document.getElementById('consent-privacy').checked, document.getElementById('consent-terms').checked];
+    if (document.getElementById('consent-biometric').style.display !== 'none') need.push(document.getElementById('consent-bio').checked);
+    if (document.getElementById('consent-sensitive').style.display !== 'none') need.push(document.getElementById('consent-sens').checked);
+    const ok = need.every(Boolean);
+    showError('err4', !ok);
+    return ok;
+  }
+  return true;
+}
+
+document.querySelectorAll('.tag-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.tag-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedCategory = card.dataset.category;
+    showError('err0', false);
+  });
+});
+
+document.querySelectorAll('.pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    pill.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+});
+
+// ── 완료화면: 사이즈 선택 + 100P 차감 다운로드 ──
+// ⚠ 포인트(profiles.points_balance)는 로그인 사용자 전용 구조. 이 등록화면은 비회원(게스트) 흐름이라
+// 로그인 세션이 없으면 실제 차감 호출 대상이 없음 -> 세션 유무로 분기 (회원가입/로그인 화면은 별도 구현 필요)
+let mockBalance = 3200;
+let selectedSize = '3x3';
+const PENDING_DOWNLOAD_KEY = 'aliascall_pending_download';  // 충전화면 다녀온 뒤 복귀용 저장키
+
+document.querySelectorAll('.size-card').forEach(card => {
+  card.addEventListener('click', () => {
+    if (printMode !== 'fill') return; // 2026-08-23 신설: 4종혼합 모드에선 사이즈 선택이 의미 없음
+    document.querySelectorAll('.size-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedSize = card.dataset.size;
+  });
+});
+
+// 충전하러 가기: 지금 상태(등록id/카테고리/선택사이즈)를 저장해두고, 충전화면에 "돌아올 주소"를 실어 보냄
+document.getElementById('goRechargeLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  localStorage.setItem(PENDING_DOWNLOAD_KEY, JSON.stringify({
+    registrationId: createdRegistration ? createdRegistration.id : null,
+    qrToken: createdRegistration ? createdRegistration.qr_code_token : null,
+    category: selectedCategory,
+    size: selectedSize,
+  }));
+  const returnUrl = window.location.origin + window.location.pathname + '?resume_download=1';
+  window.location.href = 'aliascall_recharge_mockup.html?return=' + encodeURIComponent(returnUrl);
+});
+
+/* 🔴 2026-09-28 — QR 인쇄는 무료입니다(포인트를 없앴습니다).
+   포인트를 빼지 않고 바로 내려받습니다. 누가 언제 받았는지만 적어둡니다. */
+async function attemptDownload({ silent } = {}){
+  showError('err5', false);
+  document.getElementById('goRechargeLink').style.display = 'none';
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if (session) {
+    try {
+      await sb.from('qr_download_logs').insert({
+        registration_id: createdRegistration ? createdRegistration.id : null,
+        user_id: session.user.id,
+        label_size: selectedSize,
+        point_transaction_id: null,
+      });
+    } catch (e) { console.warn('[download] 기록 실패(내려받기는 계속합니다)', e); }
+  }
+  triggerQrFileDownload(selectedSize);
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => attemptDownload());
+
+// 충전화면에서 돌아온 경우 -> 등록완료 화면(STEP5)으로 자동 점프 + 다운로드 자동 재시도
+(function resumeFromRecharge(){
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('resume_download') !== '1') return;
+
+  const saved = localStorage.getItem(PENDING_DOWNLOAD_KEY);
+  if (!saved) return;
+  localStorage.removeItem(PENDING_DOWNLOAD_KEY);
+
+  const pending = JSON.parse(saved);
+  selectedCategory = pending.category;
+  createdRegistration = { id: pending.registrationId, qr_code_token: pending.qrToken };
+  const sizeCard = document.querySelector('.size-card[data-size="' + pending.size + '"]');
+  if (sizeCard) { document.querySelectorAll('.size-card').forEach(c => c.classList.remove('selected')); sizeCard.classList.add('selected'); selectedSize = pending.size; }
+
+  currentStep = 5;
+  renderStep();
+  window.scrollTo(0, 0);
+  attemptDownload({ silent: true });  // 충전 직후이므로 성공하면 조용히, 그래도 부족하면 다시 안내
+})();
+
+let currentMediaType = 'photo';
+const MEDIA_ACCEPT = { photo:'image/*', video:'video/*', audio:'audio/*', document:'application/pdf' };
+const MEDIA_KEY_SUFFIX = { photo:'Photo', video:'Video', audio:'Audio', document:'Document' };
+const MEDIA_QUOTA_MAX = 5; // 사진+동영상+음성+문서 통합 최대 개수
+
+function updateDropzoneText(){
+  const t = I18N[currentLang];
+  const suffix = MEDIA_KEY_SUFFIX[currentMediaType];
+  document.querySelector('#mediaDropzone b').textContent = t['mediaDropTitle' + suffix];
+  document.querySelector('#mediaDropzone').childNodes[1].textContent = t['mediaDropSub' + suffix];
+  document.getElementById('mediaFileInput').accept = MEDIA_ACCEPT[currentMediaType];
+}
+
+function updateMediaQuotaCounter(){
+  document.getElementById('mediaQuotaCounter').textContent = I18N[currentLang].mediaQuotaCounter(stagedMedia.length);
+}
+
+document.querySelectorAll('.media-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.media-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentMediaType = tab.dataset.media;
+    updateDropzoneText();
+  });
+});
+
+// ── 파일 선택 -> 등록 전이라 실제 업로드는 안 하고, 메모리에 잠시 담아둠(stagedMedia) ──
+// 등록(STEP4->5 전환) 성공 직후 registration_id가 생기면 그때 실제로 Supabase Storage에 업로드
+const stagedMedia = [];   // { file, mediaType }
+let stagedNoseprint = null;
+let stagedReassurance = null;
+
+// 파일 종류별 아이콘 (사진 외에는 실제 축소판을 만들기 어려워 아이콘으로 대체)
+function fileKind(file, mediaType){
+  const type = mediaType || (file.type.startsWith('image/') ? 'photo' : file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'audio' : 'document');
+  return type;
+}
+const FILE_KIND_ICON = { video:'🎬', audio:'🎵', document:'📄' };
+
+function renderStagedList(containerId, items, onRemove){
+  const el = document.getElementById(containerId);
+  if (items.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = items.map((it, i) => {
+    const kind = fileKind(it.file, it.mediaType);
+    const thumb = kind === 'photo'
+      ? '<img class="fthumb" data-idx="' + i + '" src="' + URL.createObjectURL(it.file) + '" alt="">'
+      : '<div class="ficon" data-idx="' + i + '">' + (FILE_KIND_ICON[kind] || '📎') + '</div>';
+    return `
+    <div class="staged-file-row">
+      ${thumb}
+      <span class="fname" data-idx="${i}">${it.file.name}</span>
+      <button type="button" class="fremove" data-idx="${i}">✕</button>
+    </div>
+  `;
+  }).join('');
+  el.querySelectorAll('.fthumb, .ficon, .fname').forEach(node => {
+    node.addEventListener('click', () => openLightbox(items[Number(node.dataset.idx)]));
+  });
+  el.querySelectorAll('.fremove').forEach(btn => {
+    btn.addEventListener('click', () => onRemove(Number(btn.dataset.idx)));
+  });
+}
+
+// ── 첨부파일 확대보기 라이트박스 ──
+function openLightbox(item){
+  const kind = fileKind(item.file, item.mediaType);
+  const url = URL.createObjectURL(item.file);
+  const content = document.getElementById('lightboxContent');
+  if (kind === 'photo') {
+    content.innerHTML = '<img src="' + url + '" alt="">';
+  } else if (kind === 'video') {
+    content.innerHTML = '<video src="' + url + '" controls autoplay></video>';
+  } else if (kind === 'audio') {
+    content.innerHTML = '<audio src="' + url + '" controls autoplay style="width:100%;"></audio>';
+  } else {
+    content.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener noreferrer" style="font-size:13px; color:var(--teal-deep); font-weight:700;">📄 ' + I18N[currentLang].lightboxOpenDoc + '</a>';
+  }
+  document.getElementById('lightboxFname').textContent = item.file.name;
+  document.getElementById('lightboxOverlay').classList.add('show');
+}
+document.getElementById('lightboxCloseBtn').addEventListener('click', () => {
+  document.getElementById('lightboxOverlay').classList.remove('show');
+  document.getElementById('lightboxContent').innerHTML = '';
+});
+document.getElementById('lightboxOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'lightboxOverlay') {
+    document.getElementById('lightboxOverlay').classList.remove('show');
+    document.getElementById('lightboxContent').innerHTML = '';
+  }
+});
+
+function renderStagedMediaList(){
+  renderStagedList('stagedMediaList', stagedMedia, (idx) => { stagedMedia.splice(idx, 1); renderStagedMediaList(); });
+  updateMediaQuotaCounter();
+}
+document.getElementById('mediaDropzone').addEventListener('click', () => {
+  document.getElementById('mediaFileInput').click();
+});
+document.getElementById('mediaFileInput').addEventListener('change', (e) => {
+  let blocked = false;
+  Array.from(e.target.files).forEach(file => {
+    if (stagedMedia.length >= MEDIA_QUOTA_MAX) { blocked = true; return; }
+    stagedMedia.push({ file, mediaType: currentMediaType });
+  });
+  if (blocked) alert(I18N[currentLang].mediaQuotaFullAlert);
+  renderStagedMediaList();
+  e.target.value = '';
+});
+
+document.getElementById('noseprintDropzone').addEventListener('click', () => {
+  document.getElementById('noseprintFile').click();
+});
+document.getElementById('noseprintFile').addEventListener('change', (e) => {
+  if (e.target.files[0]) {
+    stagedNoseprint = e.target.files[0];
+    document.getElementById('noseprintDropzone').querySelector('b').textContent = I18N[currentLang].noseprintSelected(stagedNoseprint.name);
+  }
+});
+
+document.getElementById('reassuranceDropzone').addEventListener('click', () => {
+  document.getElementById('reassuranceFileInput').click();
+});
+document.getElementById('reassuranceFileInput').addEventListener('change', (e) => {
+  if (e.target.files[0]) {
+    stagedReassurance = e.target.files[0];
+    renderStagedList('stagedReassuranceList', [{ file: stagedReassurance }], () => {
+      stagedReassurance = null;
+      renderStagedList('stagedReassuranceList', [], null);
+    });
+  }
+});
+
+const SUPABASE_URL = "https://qmwaraittiurkynszjts.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let selectedPersonType = 'child';
+document.getElementById('personTypePills') && document.getElementById('personTypePills').querySelectorAll('.pill').forEach(pill => {
+  pill.addEventListener('click', () => { selectedPersonType = pill.dataset.pill; });
+});
+
+// 카테고리별 상세필드를 create_registration_full()의 p_detail(jsonb)로 조립
+function buildDetailPayload(){
+  switch (selectedCategory) {
+    case 'vehicle':
+      return {
+        plate_number: document.getElementById('plateNumber').value.trim(),
+        make: document.getElementById('vehicleMake').value.trim() || null,
+        color: document.getElementById('vehicleColor').value.trim() || null,
+      };
+    case 'lost_item':
+      return { item_type: document.getElementById('itemType').value.trim() };
+    case 'vulnerable_person':
+      return {
+        person_type: selectedPersonType,
+        birth_year: document.getElementById('birthYear').value ? Number(document.getElementById('birthYear').value) : null,
+      };
+    case 'pet':
+      return {
+        species: document.getElementById('petSpecies').value.trim(),
+        pet_name: document.getElementById('petName').value.trim() || null,
+      };
+    case 'callback_contact':
+      return {
+        reason: document.getElementById('callbackReason').value.trim(),
+        location_note: document.getElementById('callbackLocation').value.trim() || null,
+      };
+    default:
+      return {};
+  }
+}
+
+// search_key 정규화 규칙: 차량=차량번호, 반려동물=이름, 그 외=설명 앞부분
+function buildSearchKey(){
+  if (selectedCategory === 'vehicle') return document.getElementById('plateNumber').value.trim();
+  if (selectedCategory === 'pet') return document.getElementById('petName').value.trim();
+  return document.getElementById('descriptionText').value.trim().slice(0, 40);
+}
+
+let createdRegistration = null;  // create_registration_full() 반환값 캐시 (QR 화면에서 사용)
+
+// 닉네임 -> 합성 이메일(내부용, 실제 수신함 없음). 소문자+영숫자만 남겨 이메일 로컬파트로 안전하게 만듦
+function nicknameToEmail(nickname){
+  const normalized = nickname.trim().toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+  return encodeURIComponent(normalized) + '@guest.aliascall.internal';
+}
+
+// STEP1(기본정보) -> STEP2 전환 시 1회 호출.
+// 신규 닉네임이면 Supabase Auth signUp으로 실제 계정 생성(포인트가 처음부터 정상 작동),
+// 이미 존재하는 닉네임이면 같은 비밀번호로 로그인 시도 -> 비밀번호 다르면 "이미 쓰는 닉네임" 안내
+async function signUpOrLoginGuestAccount(){
+  const nickname = document.getElementById('nickname').value.trim();
+  const password = document.getElementById('guestPassword').value;
+  const email = nicknameToEmail(nickname);
+
+  const { data: signUpData, error: signUpError } = await sb.auth.signUp({ email, password });
+
+  if (!signUpError) {
+    // 신규 가입 성공 -> profiles 행 생성
+    const { error: profileError } = await sb.from('profiles').insert({
+      id: signUpData.user.id,
+      nickname,
+      country_code: document.getElementById('country').value,
+      preferred_lang: 'ko',
+      is_guest: true,
+    });
+    if (profileError) console.error('[signup] profiles insert 오류', profileError);
+    /* 🔴 2026-10-18 — 여기서 가입한 분도 7일 무료 체험이 저절로 시작됩니다(마이페이지 환영 화면과 같은 규칙) */
+    try {
+      let dev = localStorage.getItem('aliascall_device_id');
+      if (!dev || dev.length < 16) {
+        dev = 'dev-' + Array.from(crypto.getRandomValues(new Uint8Array(16))).map((b) => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('aliascall_device_id', dev);
+      }
+      let dev2 = null;
+      try { dev2 = (window.AliasNative && typeof AliasNative.deviceId === 'function') ? (AliasNative.deviceId() || null) : null; } catch (e) {}
+      await sb.rpc('claim_trial', { p_device_token: dev, p_device_token2: dev2 });
+    } catch (e) { console.warn('[signup] 체험 시작 실패(등록은 계속)', e); }
+    return true;
+  }
+
+  // 이미 존재하는 닉네임(=이메일 중복) -> 같은 비밀번호로 로그인 재시도
+  if (String(signUpError.message || '').toLowerCase().includes('already registered') ||
+      String(signUpError.message || '').toLowerCase().includes('already exists')) {
+    const { error: loginError } = await sb.auth.signInWithPassword({ email, password });
+    if (!loginError) return true;  // 기존 계정으로 로그인 성공 -> 이어서 등록 진행
+    document.getElementById('nicknameStatus').textContent = I18N[currentLang].nicknameTaken;
+    return false;
+  }
+
+  console.error('[signup] signUp 오류', signUpError);
+  document.getElementById('nicknameStatus').textContent = I18N[currentLang].signupFailed;
+  return false;
+}
+
+// aliascall.com 커스텀 도메인 연결 후 이 주소로 QR을 인코딩함 (CNAME 설정 필요, 인계문서 참고)
+const CONNECT_BASE_URL = 'https://aliascall.com/aliascall_connect.html?t=';
+
+function generateRealQrCode(token){
+  const box = document.getElementById('qrBox');
+  box.innerHTML = '';
+  try {
+    new QRCode(box, {
+      text: CONNECT_BASE_URL + token,
+      width: 78, height: 78,
+      colorDark: '#12302E', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+  } catch (e) {
+    console.error('[qr] QR 생성 실패', e);
+    box.innerHTML = '<div style="font-size:11px;color:#c1483a;padding:8px;text-align:center;">' + I18N[currentLang].qrFailed + '</div>';
+  }
+}
+
+// 2026-08-23 신설: "100P 다운로드" 버튼이 그동안 포인트만 차감하고 실제 파일은 저장 안 해주던
+// 버그를 고침 — 화면의 작은 QR(78px)을 그대로 쓰면 화질이 너무 낮아서, 다운로드 전용으로
+// 고화질 QR을 별도로 새로 만들어 저장함
+function triggerQrFileDownload(size){
+  if (!createdRegistration) return;
+  /* 🔴 2026-11-11 — 차량 등록만: 「통화를 원하시면 QR코드를 스캔하세요」 스티커로 저장 */
+  if (selectedCategory === 'vehicle' && window.QRSticker && !(window.AliasNative && typeof AliasNative.printPage === 'function')) {
+    const u = QRSticker.make(CONNECT_BASE_URL + createdRegistration.qr_code_token);
+    if (u) QRSticker.save(u, 'garimcall-qr-sticker.png');
+    return;
+  }
+  /* 🔴 2026-09-29 — 앱 안에서는 <a download> 가 아무 일도 하지 않습니다.
+     그래서 앱에서는 인쇄 창을 열어 "PDF로 저장" 하거나 바로 인쇄하게 합니다. */
+  if (window.AliasNative && typeof AliasNative.printPage === 'function') {
+    const pb = document.getElementById('printNowBtn');
+    if (pb) { pb.click(); return; }
+  }
+  const tempBox = document.createElement('div');
+  tempBox.style.cssText = 'position:fixed; left:-9999px; top:-9999px;';
+  document.body.appendChild(tempBox);
+  try {
+    new QRCode(tempBox, {
+      text: CONNECT_BASE_URL + createdRegistration.qr_code_token,
+      width: 600, height: 600,
+      colorDark: '#12302E', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+    const canvas = tempBox.querySelector('canvas');
+    const img = tempBox.querySelector('img');
+    const dataUrl = canvas ? canvas.toDataURL('image/png') : img?.src;
+    if (!dataUrl) { console.error('[download] QR 이미지를 만들지 못해 파일을 저장하지 못했습니다.'); return; }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'aliascall-qr-' + size + '.png';
+    a.click();
+  } finally {
+    document.body.removeChild(tempBox);
+  }
+}
+
+async function submitRegistration(){
+  btnNext.disabled = true;
+  btnNext.textContent = I18N[currentLang].registering;
+  try {
+    const { data, error } = await sb.rpc('create_registration_full', {
+      p_category: selectedCategory,
+      p_country_code: document.getElementById('country').value,
+      p_title: (isAlreadyLoggedIn ? (document.getElementById('loggedInNickname').textContent || '') : document.getElementById('nickname').value.trim()) + I18N[currentLang].titleSuffix,
+      p_description: document.getElementById('descriptionText').value.trim() || null,
+      p_search_key: buildSearchKey(),
+      p_guest_password: null,          // 계정 비밀번호는 이제 Supabase Auth가 직접 관리 (signUpOrLoginGuestAccount 참고)
+      p_detail: buildDetailPayload(),
+    });
+    if (error) throw error;
+    createdRegistration = data;
+    generateRealQrCode(createdRegistration.qr_code_token);
+
+    // 등록 성공 -> 이제 registration_id가 생겼으니 그동안 메모리에 담아뒀던 파일들을 실제 업로드
+    const hadNoseprint = !!stagedNoseprint; // 2026-08-23 신설: 업로드 과정에서 null로 초기화되기 전에 미리 기억해둠
+    await uploadStagedFiles(createdRegistration.id);
+    if (selectedCategory === 'pet' && hadNoseprint) initPetAiUpsell(createdRegistration.id); // 2026-08-23 신설
+
+    return true;
+  } catch (e) {
+    console.error('[registration] create_registration_full 호출 오류', e);
+    alert(I18N[currentLang].registerFailed(e.message));
+    return false;
+  } finally {
+    btnNext.disabled = false;
+  }
+}
+
+// registration_id가 생긴 뒤에만 호출 가능. 실패한 파일은 등록 자체를 막지 않고 콘솔에만 남김
+// (사진 업로드가 하나 실패했다고 QR 태그 자체가 안 만들어지면 더 곤란하므로)
+async function uploadStagedFiles(registrationId){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;  // 이론상 여기 도달할 때는 항상 로그인 상태 (STEP1에서 계정 생성/로그인 완료)
+  const userId = session.user.id;
+
+  // 1) 일반 미디어 (사진/동영상/음성/문서) -> aliascall-media (공개조회 버킷)
+  for (const item of stagedMedia) {
+    try {
+      const path = registrationId + '/' + Date.now() + '-' + item.file.name;
+      const { error: upErr } = await sb.storage.from('aliascall-media').upload(path, item.file);
+      if (upErr) throw upErr;
+      await sb.from('media_files').insert({
+        registration_id: registrationId,
+        media_type: item.mediaType,
+        storage_path: path,
+        is_public: true,
+      });
+    } catch (e) {
+      console.error('[upload] 미디어 업로드 실패:', item.file.name, e);
+    }
+  }
+
+  // 2) 비문(코무늬) 사진 -> aliascall-biometric (비공개 버킷). 반드시 {user_id}/... 경로로 시작해야
+  //    스토리지 RLS 정책("본인만 조회")이 통과됨 (aliascall_functions_v1.sql 참고)
+  if (stagedNoseprint) {
+    try {
+      const path = userId + '/' + registrationId + '/nose-' + Date.now() + '.jpg';
+      const { error: upErr } = await sb.storage.from('aliascall-biometric').upload(path, stagedNoseprint);
+      if (upErr) throw upErr;
+      await sb.from('biometric_profiles').insert({
+        registration_id: registrationId,
+        nose_print_image_path: path,
+        verified: false,
+      });
+    } catch (e) {
+      console.error('[upload] 비문 사진 업로드 실패:', e);
+    }
+  }
+
+  // 3) 안심 콘텐츠(보호자 목소리) -> aliascall-media
+  if (stagedReassurance) {
+    try {
+      const path = registrationId + '/reassurance-' + Date.now() + '-' + stagedReassurance.name;
+      const { error: upErr } = await sb.storage.from('aliascall-media').upload(path, stagedReassurance);
+      if (upErr) throw upErr;
+      await sb.from('reassurance_content').insert({
+        registration_id: registrationId,
+        content_type: 'voice',
+        storage_path: path,
+        label: I18N[currentLang].reassuranceLabel,
+      });
+    } catch (e) {
+      console.error('[upload] 안심콘텐츠 업로드 실패:', e);
+    }
+  }
+}
+
+btnNext.addEventListener('click', async () => {
+  if (!validateStep()) return;
+
+  // STEP1(기본정보) -> STEP2 전환 시점에 닉네임 계정 생성/로그인 (이미 로그인된 상태면 생략)
+  if (currentStep === 1) {
+    if (!isAlreadyLoggedIn) {
+      document.getElementById('nicknameStatus').textContent = '';
+      btnNext.disabled = true;
+      btnNext.textContent = I18N[currentLang].checking;
+      const ok = await signUpOrLoginGuestAccount();
+      btnNext.disabled = false;
+      btnNext.textContent = I18N[currentLang].next;
+      if (!ok) return;
+    }
+    // ⚠ 예전엔 여기서 구독 여부를 확인해서 없으면 결제모달을 띄우고 막았는데, 결제(특히
+    // 이니시스 카드결제)가 페이지 이동을 동반하다 보니 그 사이 입력해둔 등록 정보가
+    // 전부 날아가는 문제가 있었음. 이제는 구독 체크를 맨 마지막(4→5단계, 실제 제출
+    // 직전)으로 옮겨서, 사용자가 원하는 타이밍에(다른 탭에서) 미리 구독해두거나
+    // 제출 시점에 안내를 받도록 바꿈. 입력한 내용은 어떤 경우에도 유지됨.
+  }
+
+  // STEP 4(동의, index 4) -> STEP 5(완료) 전환 시점에 구독 확인 후 실제 등록 생성
+  if (currentStep === 4) {
+    // 2026-08-25 수정: 구독 관문을 서버 정책(check_registration_connectable)에 맞춤.
+    //  - 아동·치매어르신·장애우, 반려동물은 서버가 항상 연결을 허용하므로 등록도 막지 않음
+    //  - 구독한 적이 아예 없는 계정(subscription_expires_at is null)도 서버가 허용하므로 막지 않음
+    //  - 긴급 진입(?urgent=1)으로 들어온 경우도 통과
+    //    (분실·실종 게시판에 급히 올려야 하는 상황에서 결제 화면에 막히면 안 되므로)
+    //  예전에는 모든 카테고리를 일괄로 막아서, 화면 안내문("아동·반려동물은 항상 무료")과
+    //  실제 동작이 서로 어긋나 있었음.
+    // 🔴 2026-10-18 — 차량은 기간이 끝나도 메시지로 계속 연결되므로 등록도 막지 않습니다
+    const FREE_CATEGORIES = ['vulnerable_person', 'pet', 'vehicle'];
+    const isUrgentEntry = new URLSearchParams(location.search).get('urgent') === '1';
+
+    if (!FREE_CATEGORIES.includes(selectedCategory) && !isUrgentEntry) {
+      const { data: { session } } = await sb.auth.getSession();
+      const { data: profile } = await sb.from('profiles').select('subscription_expires_at').eq('id', session.user.id).maybeSingle();
+      // 🔴 2026-10-18 — "기록이 비어 있으면 통과" 를 없앴습니다(DB 도 더는 그 경우를 연결해 주지 않음)
+      const hasActiveSub = profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date();
+      if (!hasActiveSub) {
+        alert(I18N[currentLang].needSubscriptionAtSubmit);
+        return; // 여기서 멈춤 — 입력한 내용은 그대로 남아있음. 다른 탭에서 구독 후 다시 "완료" 눌러주면 됨
+      }
+    }
+
+    const ok = await submitRegistration();
+    if (!ok) { renderStep(); return; }
+  }
+
+  if (currentStep < panels.length - 1) {
+    currentStep++; renderStep(); window.scrollTo(0,0);
+    return;
+  }
+
+  // ⚠ 2026-09-07 신설: 마지막 단계(6/6)에서 이 버튼은 글자가 "완료"로 바뀝니다.
+  //   그런데 마지막 단계에서 할 일이 하나도 적혀 있지 않아서, 눌러도 오류 없이
+  //   아무 반응이 없었습니다. (구글플레이 2차 거절 사유 — "반응하지 않는 UI 요소")
+  //   이제 마이페이지의 "내 등록물"로 보내고, 방금 등록한 것을 표시해 줍니다.
+  location.href = createdRegistration
+    ? 'aliascall_my_account.html?highlight=' + encodeURIComponent(createdRegistration.id)
+    : 'aliascall_my_account.html';
+});
+btnBack.addEventListener('click', () => {
+  if (currentStep > 0) { currentStep--; renderStep(); window.scrollTo(0,0); }
+});
+
+renderStep();
+applyLang(currentLang);
+
+// 2026-08-25 신설: 긴급 진입(?urgent=1) 처리.
+// 아이나 반려동물을 잃어버린 사람에게 결제 안내부터 보여주면 그 자리에서 이탈합니다.
+// 구독 권유 배너를 감추고, 대신 "지금은 결제 없이 등록하실 수 있다"고 안심시킵니다.
+(function handleUrgentEntry(){
+  if (new URLSearchParams(location.search).get('urgent') !== '1') return;
+  const banner = document.getElementById('subReminderBanner');
+  if (!banner) return;
+  banner.style.background = 'var(--coral-tint)';
+  banner.style.color = 'var(--danger)';
+  banner.innerHTML = I18N[currentLang].urgentBanner;
+  banner.removeAttribute('data-i18n');
+  banner.setAttribute('data-i18n', 'urgentBanner');
+})();
+
+// ── 이미 로그인된 상태로 등록화면에 온 경우: 닉네임/비번 입력칸을 감추고 안내만 표시 ──
+let isAlreadyLoggedIn = false;
+(async function checkExistingSession(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data: profile } = await sb.from('profiles').select('nickname').eq('id', session.user.id).maybeSingle();
+  isAlreadyLoggedIn = true;
+  document.getElementById('loggedOutFields').style.display = 'none';
+  document.getElementById('loggedInNotice').style.display = 'block';
+  document.getElementById('loggedInNickname').textContent = profile?.nickname || '-';
+})();
+
+// ── 음성입력 (Web Speech API) ──
+// 크롬/삼성인터넷/엣지 등에서 지원. 사파리는 제한적, 파이어폭스는 미지원 —
+// 미지원 브라우저에서는 마이크 버튼을 숨기고 텍스트 입력만 안내.
+// 말로 입력 가능한 필드는 전부 이 함수 하나로 처리 (닉네임/전화번호/차량번호/설명칸 등 공용)
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function attachVoiceInput(inputEl, btnEl, statusEl, mode){
+  // mode: 'replace'(닉네임·차량번호처럼 짧은 한줄값 — 인식결과로 덮어씀) | 'append'(설명칸처럼 길게 이어씀)
+  if (!SpeechRecognitionCtor) { btnEl.style.display = 'none'; return; }
+
+  const recognition = new SpeechRecognitionCtor();
+  recognition.lang = 'ko-KR';           // TODO: 국가 선택(country select)에 연동해 다국어 전환
+  recognition.continuous = mode === 'append';
+  recognition.interimResults = false;
+  let listening = false;
+
+  recognition.onresult = (e) => {
+    let finalText = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+    }
+    if (!finalText.trim()) return;
+    if (mode === 'append') {
+      inputEl.value = (inputEl.value.trim() ? inputEl.value.trim() + ' ' : '') + finalText.trim();
+    } else {
+      inputEl.value = finalText.trim();
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));  // 닉네임 중복확인 등 input 리스너 트리거
+    }
+  };
+  recognition.onend = () => {
+    listening = false;
+    btnEl.classList.remove('listening');
+    if (statusEl) statusEl.textContent = '';
+  };
+  recognition.onerror = () => {
+    listening = false;
+    btnEl.classList.remove('listening');
+    if (statusEl) statusEl.textContent = I18N[currentLang].voiceRetry;
+  };
+
+  btnEl.addEventListener('click', () => {
+    if (listening) { recognition.stop(); return; }
+    recognition.start();
+    listening = true;
+    btnEl.classList.add('listening');
+    if (statusEl) statusEl.textContent = I18N[currentLang].listening;
+  });
+}
+
+// 설명칸 (길게 이어쓰기 모드)
+attachVoiceInput(
+  document.getElementById('descriptionText'),
+  document.getElementById('micBtn'),
+  document.getElementById('micStatus'),
+  'append'
+);
+
+// 인라인 한줄 입력칸 전부 (닉네임, 전화번호, 차량번호, 제조사·모델, 색상, 물품종류, 반려동물종류/이름, 부재중연락 사유/장소)
+document.querySelectorAll('.mic-btn-sm').forEach(btn => {
+  const input = document.getElementById(btn.dataset.target);
+  if (input) attachVoiceInput(input, btn, null, 'replace');
+});
+
+// ── PC 인쇄 대응: A4 한 장에 QR을 배치해서 window.print() ──
+// 두 가지 모드: 'fill'(선택한 사이즈 하나로 가득) / 'sample'(4개 사이즈 견본으로 섞어서 소량씩)
+// 화면에는 안 보이다가(display:none), 인쇄할 때만(@media print) 나타나고 나머지 UI는 숨겨짐
+const PRINT_COUNTS = { '3x3': 54, '4.5x4.5': 24, '5.5x5.5': 16, '6x6': 12 };  // A4 한 장 기준 대략치 (가득채우기용)
+const PRINT_MM = { '3x3': 30, '4.5x4.5': 45, '5.5x5.5': 55, '6x6': 60 };
+
+/* 🔴 2026-10-04 — A4 한 장(여백 5mm → 200 × 287mm, 간격 2mm)에 몇 줄 · 몇 칸 들어가는지 계산합니다.
+     3×3 → 6×9=54 · 4.5×4.5 → 4×6=24 · 5.5×5.5 → 3×5=15 · 6×6 → 3×4=12 */
+function a4Grid(mm){
+  const cols = Math.max(1, Math.floor((200 + 2) / (mm + 2)));
+  const rows = Math.max(1, Math.floor((287 + 2) / (mm + 2)));
+  return { cols: cols, rows: rows, count: cols * rows };
+}
+const SAMPLE_SIZES = ['3x3', '4.5x4.5', '5.5x5.5', '6x6'];
+const SAMPLE_COUNT_PER_SIZE = 3;  // 견본모드에서 사이즈별로 몇 개씩 찍을지
+
+let printMode = 'fill';
+document.getElementById('printModeFill').addEventListener('click', () => {
+  printMode = 'fill';
+  document.getElementById('printModeFill').classList.add('selected');
+  document.getElementById('printModeSample').classList.remove('selected');
+  document.getElementById('sizeGrid').classList.remove('disabled'); // 2026-08-23 신설
+  document.querySelectorAll('.size-card').forEach((c) => c.classList.toggle('selected', c.dataset.size === selectedSize));
+  document.getElementById('printHint').textContent = I18N[currentLang].printHintFill;
+});
+document.getElementById('printModeSample').addEventListener('click', () => {
+  printMode = 'sample';
+  document.getElementById('printModeSample').classList.add('selected');
+  document.getElementById('printModeFill').classList.remove('selected');
+  document.getElementById('sizeGrid').classList.add('disabled'); // 2026-08-23 신설: 4종혼합에선 사이즈 선택이 무의미하므로 흐리게 처리
+  document.querySelectorAll('.size-card').forEach((c) => c.classList.remove('selected')); // 2026-08-23 신설: 선택 표시 해제
+  document.getElementById('printHint').textContent = I18N[currentLang].printHintSample;
+});
+
+function buildPrintCell(mm){
+  const cell = document.createElement('div');
+  cell.className = 'print-tag';
+  cell.style.setProperty('--this-tag-mm', mm + 'mm');
+  const qrEl = document.createElement('div');
+  qrEl.className = 'print-qr';
+  cell.appendChild(qrEl);
+  const label = document.createElement('div');
+  label.className = 'print-label';
+  label.textContent = 'ALIASCALL.COM';
+  cell.appendChild(label);
+  return { cell, qrEl };
+}
+
+document.getElementById('printNowBtn').addEventListener('click', () => {
+  if (!createdRegistration) { alert(I18N[currentLang].completeFirst); return; }
+  /* 🔴 2026-11-11 — 차량 등록만: A4 칸 인쇄 대신 「통화를 원하시면 QR코드를 스캔하세요」 스티커(가로 10cm) */
+  if (selectedCategory === 'vehicle' && window.QRSticker) {
+    const u = QRSticker.make(CONNECT_BASE_URL + createdRegistration.qr_code_token);
+    if (u) QRSticker.print(u);
+    return;
+  }
+
+  const sheet = document.getElementById('printSheet');
+  sheet.innerHTML = '';
+  const qrCells = [];
+
+  if (printMode === 'fill') {
+    const sizeKey = selectedSize;
+    const mm = PRINT_MM[sizeKey] || 45;
+    const g = a4Grid(mm);                       // 🔴 2026-10-04 — A4 한 장 기준 줄 · 칸
+    const count = g.count;
+    sheet.style.setProperty('--tag-mm', mm + 'mm');
+    sheet.style.gridTemplateColumns = 'repeat(' + g.cols + ', ' + mm + 'mm)';
+    sheet.style.width = (g.cols * mm + (g.cols - 1) * 2) + 'mm';
+    sheet.classList.remove('sample-mode');
+    for (let i = 0; i < count; i++) {
+      const { cell, qrEl } = buildPrintCell(mm);
+      sheet.appendChild(cell);
+      qrCells.push(qrEl);
+    }
+  } else {
+    // 견본섞기 모드: 사이즈별로 소제목 + 소량씩
+    sheet.classList.add('sample-mode');
+    sheet.style.gridTemplateColumns = ''; sheet.style.width = '';
+    SAMPLE_SIZES.forEach((sizeKey) => {
+      const mm = PRINT_MM[sizeKey];
+      const sectionTitle = document.createElement('div');
+      sectionTitle.className = 'print-section-title';
+      sectionTitle.textContent = sizeKey.replace('x', '×') + 'cm';
+      sheet.appendChild(sectionTitle);
+
+      const row = document.createElement('div');
+      row.className = 'print-sample-row';
+      for (let i = 0; i < SAMPLE_COUNT_PER_SIZE; i++) {
+        const { cell, qrEl } = buildPrintCell(mm);
+        row.appendChild(cell);
+        qrCells.push(qrEl);
+      }
+      sheet.appendChild(row);
+    });
+  }
+
+  // 각 셀에 실제 QR 생성 (완료화면과 동일 토큰)
+  qrCells.forEach((el) => {
+    new QRCode(el, {
+      text: CONNECT_BASE_URL + createdRegistration.qr_code_token,
+      width: 300, height: 300,
+      colorDark: '#000000', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+  });
+
+  /* 🔴 2026-09-29 — 앱 안에서는 window.print 가 아무 일도 하지 않습니다(부름 함정 98).
+     버전 5 의 자바 창구로 인쇄합니다. 인쇄 창에서 "PDF로 저장" 도 됩니다. */
+  try { window.ACTheme && ACTheme.printLight && ACTheme.printLight(); } catch (e) {}
+  if (window.AliasNative && typeof AliasNative.printPage === 'function') AliasNative.printPage('Aliascall QR');
+  else window.print();
+});
+
+// =====================================================
+// 2026-08-23 신설: AI 비문인식 옵션 업셀(반려동물 + 비문사진 등록한 경우에만 표시)
+// =====================================================
+const PET_AI_DURATION_PLANS = [
+  { months: 3, priceKrw: 5460 },
+  { months: 6, priceKrw: 10920 },
+  { months: 12, priceKrw: 21840 },
+];
+let petAiSelectedDuration = 3;
+let petAiSelectedMethod = 'inicis';
+let petAiPaypalRendered = false;
+
+function initPetAiUpsell(registrationId){
+  const box = document.getElementById('petAiUpsell');
+  box.style.display = 'block';
+
+  const grid = document.getElementById('petAiDurationGrid');
+  grid.innerHTML = PET_AI_DURATION_PLANS.map((p) => `
+    <div class="pet-ai-duration-card ${p.months === petAiSelectedDuration ? 'selected' : ''}" data-months="${p.months}">
+      <div class="m">${p.months}${I18N[currentLang].monthsSuffix}</div>
+      <div class="p">${p.priceKrw.toLocaleString()}${I18N[currentLang].wonSuffix}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.pet-ai-duration-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      petAiSelectedDuration = Number(card.dataset.months);
+      grid.querySelectorAll('.pet-ai-duration-card').forEach((c) => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+
+  document.querySelectorAll('.pet-ai-pay-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.pet-ai-pay-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      petAiSelectedMethod = tab.dataset.method;
+      document.getElementById('petAiInicisBtn').style.display = petAiSelectedMethod === 'inicis' ? 'block' : 'none';
+      document.getElementById('petAiPaypalContainer').style.display = petAiSelectedMethod === 'paypal' ? 'block' : 'none';
+      if (petAiSelectedMethod === 'paypal' && !petAiPaypalRendered) {
+        petAiPaypalRendered = true;
+        renderPetAiPayPalButtons(sb, 'petAiPaypalContainer', { registrationId, durationMonths: petAiSelectedDuration }, (data) => {
+          document.getElementById('petAiUpsell').innerHTML = '<div style="text-align:center; padding:16px; font-size:13px; font-weight:700; color:#8a6416;">' + I18N[currentLang].petAiEnabled + '</div>';
+        });
+      }
+    });
+  });
+
+  document.getElementById('petAiInicisBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('petAiInicisBtn');
+    btn.disabled = true;
+    btn.textContent = I18N[currentLang].preparingPayment;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      await startPetAiInicisPayment(sb, {
+        registrationId,
+        durationMonths: petAiSelectedDuration,
+        buyername: session?.user?.user_metadata?.nickname || I18N[currentLang].memberFallback,
+        buyertel: '',
+        buyeremail: session?.user?.email || '',
+      });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = I18N[currentLang].petAiPayBtn;
+    }
+  });
+}
+</script>
+
+</div><!-- /app-shell -->
+
+<!-- 인쇄될 때만 보이는 A4 시트 (화면에서는 항상 숨김) -->
+<div id="printSheet" class="print-sheet"></div>
+
+<style>
+.print-sheet{ display:none; }
+@media print{
+  html, body{ margin:0 !important; padding:0 !important; height:auto !important; }
+  /* 🔴 2026-10-04 — 인쇄할 때는 바탕을 무조건 흰색으로. 화면의 녹색 바탕이 따라 나오면
+       QR 의 검정과 대비가 줄어 인식이 어려워집니다(안드로이드 인쇄는 배경색을 찍기도 합니다). */
+  html, body, #printSheet, .print-tag, .print-qr{ background:#fff !important; background-image:none !important; }
+  .print-label{ color:#000 !important; }
+  body > *:not(#printSheet){ display:none !important; }
+  #printSheet{ display:block !important; padding:0; margin:0; }
+  /* 🔴 2026-10-04 — 줄 수를 A4 기준(mm)으로 못박습니다(아래 JS 가 grid-template-columns 를 정함).
+       "종이 폭에 들어가는 만큼" 으로 두었더니, 앱(웹뷰) 인쇄는 폰 화면 폭으로 재서 한 줄 → 일곱 장이 나왔습니다. */
+  #printSheet:not(.sample-mode){
+    display:grid !important;
+    gap:2mm;
+    margin:0 auto !important;
+    justify-content:center;
+  }
+  .print-tag{
+    width:var(--this-tag-mm, var(--tag-mm, 45mm)); height:var(--this-tag-mm, var(--tag-mm, 45mm));
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border:0.4mm dashed #999; break-inside:avoid; padding:2mm; box-sizing:border-box;
+  }
+  .print-qr{ width:100%; }
+  .print-qr img, .print-qr canvas{ width:100% !important; height:auto !important; }
+  .print-label{ font-size:7pt; font-family:monospace; margin-top:1mm; color:#333; }
+  .print-section-title{ font-size:11pt; font-weight:700; margin:3mm 0 2mm; font-family:sans-serif; }
+  .print-section-title:first-child{ margin-top:0; }
+  .print-sample-row{ display:flex; gap:5mm; flex-wrap:wrap; }
+  @page{ size:A4; margin:5mm; }   /* 🔴 2026-10-04 — 8mm → 5mm (3×3cm 54개가 한 장에) */
+}
+</style>
+<script>
+/* 🔴 2026-10-29 차량 등록 완료 화면: 주차 알림판 인쇄 */
+(function(){
+  var b = document.getElementById('platePrintBtn'); if (!b) return;
+  if ((localStorage.getItem('aliascall_lang') || '').indexOf('en') === 0) b.textContent = '🚗 Print a parking sign (QR instead of your number)';
+  setInterval(function(){
+    try { b.style.display = (selectedCategory === 'vehicle' && createdRegistration && createdRegistration.qr_code_token) ? 'block' : 'none'; } catch (e) {}
+    try { var fl = document.getElementById('filmLink'); if (fl) fl.style.display = b.style.display; } catch (e) {}
+    try { var cl = document.getElementById('carPassLink'), ch = document.getElementById('carPassHint');
+          if (cl) { cl.style.display = b.style.display; if (createdRegistration) cl.href = 'aliascall_my_account.html?carpass=' + encodeURIComponent(createdRegistration.id); }
+          if (ch) ch.style.display = b.style.display; } catch (e) {}
+  }, 800);
+  b.addEventListener('click', function(){ if (window.ParkingPlate && createdRegistration) ParkingPlate.print({ token: createdRegistration.qr_code_token }); });
+})();
+</script>
+<script src="aliascall_brandhome.js?v=20261101"></script>
+<script src="aliascall_brand.js?v=20261113a"></script>
+</body>
+</html>

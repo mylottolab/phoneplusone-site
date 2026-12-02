@@ -52,6 +52,7 @@
     tInterp: ['마주 보고 통역', 'Face-to-face'], tInterpD: ['13개 언어', '13 languages'],
     tHotline: ['핫라인', 'Hotline'], tHotlineD: ['누르면 바로 그 사람', 'One tap to one person'],
     tRoom: ['모임방', 'Rooms'], tShop: ['가게 창구', 'Shop desk'], tCar: ['내 차', 'My car'], tQr: ['긴급등록 QR', 'Emergency QR'],
+    tRoomD: ['모임 · 동창 단톡방', 'Group chat rooms'], tShopD: ['가게 손님 창구', 'Desk for your shop'], tCarD: ['번호 없이 주차 연락', 'Parking contact, no number'], tQrD: ['차 · 물건 · 아이 비상연락', 'Emergency contact QR'],
     tUsage: ['나 · 요금', 'Me · Plan'], tGift: ['선물', 'Gifts'],
     weaveNo: ['내 위브번호', 'My Weave numbers'], noNumber: ['아직 번호가 없어요', 'No number yet'], getNumber: ['번호 받기', 'Get a number'],
     numNote: ['위브번호는 위브 사용자끼리만 연결되는 앱 전용 번호입니다. 112 · 119 등 긴급전화는 휴대폰의 기본 전화를 이용해 주세요.',
