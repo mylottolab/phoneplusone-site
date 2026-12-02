@@ -9,7 +9,7 @@
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261201a"></script>
-<script src="ppo.js?v=20261201e"></script>
+<script src="ppo.js?v=20261203a"></script>
 <title>나 · 요금 — 폰플러스원</title>
 </head>
 <body>
@@ -39,7 +39,7 @@
       PPO.tileB('ppo_plans.html', 'plan', st.plan ? t('changePlan') : t('pickPlan'), EN2 ? '6 plans' : '6가지 요금제'),
       PPO.tileB('ppo_topup.html', 'topup', t('topup'), t('tTopupD')),
       PPO.tileB('ppo_redeem.html', 'gift', t('giftBox'), EN2 ? 'Received · enter code' : '받은 선물 · 번호 등록'),
-      PPO.tileB('burum_numbers.html', 'number', t('tNumber'), t('tNumberD')),
+      PPO.tileB('wafa_number.html', 'number', t('tNumber'), t('tNumberD')),
       (st.plan && st.auto_renew ? PPO.tileB('#manage', 'settings', EN2 ? 'Manage subscription' : '구독 관리', EN2 ? 'Cancel anytime' : '해지도 여기서') : ''),
       PPO.tileB('#lang', 'lang', EN2 ? 'Language' : '언어', EN2 ? 'English → 한국어' : '한국어 → English'),
       PPO.tileB('#out', 'out', t('logout'), '')
@@ -75,7 +75,7 @@
     '<a class="btn ghost" href="ppo_topup.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">' + t('topup') + '</a></div>' +
     '<div class="list">' +
       '<a class="it" href="ppo_redeem.html" style="text-decoration:none;color:inherit"><div class="t"><b>🎁 ' + t('giftBox') + '</b><span>' + (PPO.en ? 'Received gifts · enter a gift code' : '받은 선물 · 상품권 번호 등록') + '</span></div><span>›</span></a>' +
-      '<a class="it" href="burum_numbers.html" style="text-decoration:none;color:inherit"><div class="t"><b>🔢 ' + t('tNumber') + '</b><span>' + t('tNumberD') + '</span></div><span>›</span></a>' +
+      '<a class="it" href="wafa_number.html" style="text-decoration:none;color:inherit"><div class="t"><b>🔢 ' + t('tNumber') + '</b><span>' + t('tNumberD') + '</span></div><span>›</span></a>' +
       (st.plan && st.auto_renew ? '<button class="it" id="manage" style="border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="t"><b>' + (PPO.en ? 'Manage subscription' : '구독 관리 · 해지') + '</b><span>' + t('autoRenew') + '</span></div><span>›</span></button>' : '') +
       '<button class="it" id="lang" style="border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="t"><b>' + (EN2 ? 'Language' : '언어') + '</b><span>' + (EN2 ? 'English → 한국어' : '한국어 → English') + '</span></div><span>›</span></button>' +
       '<button class="it" id="out" style="border:0;background:none;font:inherit;color:var(--bad);text-align:left;cursor:pointer"><div class="t"><b>' + t('logout') + '</b></div></button>' +

@@ -9,7 +9,7 @@
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261201a"></script>
-<script src="ppo.js?v=20261202a"></script>
+<script src="ppo.js?v=20261203a"></script>
 <title>폰플러스원</title>
 </head>
 <body>
@@ -49,16 +49,16 @@
       '<a class="btn" href="ppo_plans.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">' + t('pickPlan') + '</a></div>';
   }
   var d0 = wme && wme.numbers && wme.numbers[0], a0 = nums && nums.numbers && nums.numbers[0];
-  var numRow = function (label, shown, href) {
+  var numRow = function (label, shown, href, get) {
     return '<a href="' + href + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:inherit">' +
       '<span style="display:flex;flex-direction:column"><span class="muted">' + label + '</span>' +
-      (shown ? '<span class="big" style="font-size:21px">' + esc(shown) + '</span>' : '<b style="color:var(--blue)">' + t('getNumber') + ' ›</b>') + '</span>' +
+      (shown ? '<span class="big" style="font-size:21px">' + esc(shown) + '</span>' : '<b style="color:var(--blue)">' + (get || t('getNumber')) + ' ›</b>') + '</span>' +
       (shown ? '<span class="muted">›</span>' : '') + '</a>';
   };
   var numCard = '<div class="card"><span class="label">' + t('weaveNo') + '</span>' +
     numRow(t('tDirect') + ' · ' + t('tDirectD'), d0 && d0.shown, 'wafa_number.html') +
     '<div style="height:1px;background:var(--soft)"></div>' +
-    numRow(t('tAlias') + ' · ' + t('tAliasD'), a0 && a0.shown, 'burum_numbers.html') + '</div>';
+    numRow(t('tAlias') + ' · ' + t('tAliasD'), a0 && a0.shown, 'alias_number.html', t('getFree')) + '</div>';
 
   var T = [
     ['wafa_dial.html', '📞', 'tCall', 'tCallD'], ['alias_contacts.html', '👤', 'tContacts', 'tContactsD'], ['interp_face.html', '🌐', 'tInterp', 'tInterpD'],
@@ -103,7 +103,7 @@
       '<span class="gb-hero-t"><b>' + (EN ? 'Make a call' : '전화 걸기') + '</b><span>' + (d0 ? esc(d0.shown) : t('tCallD')) + '</span></span>' +
       '<span class="gb-hero-i">' + svg('call', 76) + '</span></a>';
     var tiles = B.map(function (x) { return PPO.tileB(x[0], x[1], t(x[2]), x[0] ? t(x[3]) : t('soon'), !x[0]); }).join('');
-    return hero + chips + '<div class="gb-grid">' + tiles + '</div>';
+    return hero + chips + numCard + '<div class="gb-grid">' + tiles + '</div>';
   }
 
   function render() {
