@@ -49,6 +49,8 @@
   var css = document.createElement('style');
   css.textContent =
     '.store-btns,.storebtn,[data-ios][data-play],#toBurum{display:none!important}' +
+    /* 인쇄할 때는 앱의 「화면 폭에 맞춤」을 풀어야 A4 에 스티커가 잘리지 않습니다 */
+    '@media print{html:root,html:root>body{max-width:none!important;overflow:visible!important}}' +
     (hasPlan ? '#subReminderBanner{display:none!important}' : '') +
     /* 오른쪽 가장자리 작은 손잡이 — 메뉴를 가리지 않게. 위아래로 끌어 옮길 수 있고 자리를 기억합니다 */
     '#ppoHome{position:fixed;right:0;top:var(--ppo-home-top,42%);z-index:2147483000;width:34px;padding:10px 0 9px 3px;' +
