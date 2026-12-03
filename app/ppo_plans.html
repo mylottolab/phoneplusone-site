@@ -26,10 +26,16 @@
     st = await PPO.status(true);
   } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
   var yearly = false, pick = (st.plan && st.plan.code) || 'plus';
+  /* 🔴 2026-12-03 구글 Play 는 원화 60만 원까지만 → 안드로이드에서 프로 · 시그니처 1년은 팔지 않음(월간만) */
+  var NOYEAR = (AL.platform && AL.platform() === 'android') ? ['pro', 'signature'] : [];
+  var list = function () { return yearly ? plans.filter(function (p) { return NOYEAR.indexOf(p.code) < 0; }) : plans; };
+  var fixPick = function () { if (yearly && NOYEAR.indexOf(pick) >= 0) pick = 'plus'; };
+  var noYearNote = function () { return yearly && NOYEAR.length ? '<br>' + (PPO.en ? 'Pro and Signature are monthly only on Google Play.' : '프로 · 시그니처는 구글 Play에서 월간으로만 결제할 수 있어요.') : ''; };
   var mins = function (v) { return v == null ? t('unlimited') : PPO.krw(v) + t('min'); };
   var BADGE = { essential: ['#64748B', '에', 'E'], lite: ['#0891B2', '라', 'L'], basic: ['#2563EB', '베', 'B'], plus: ['#C2410C', '플', 'P'], pro: ['#7C3AED', '프', 'P'], signature: ['#0E1726', '시', 'S'] };
   function drawB() {
-    var cards = plans.map(function (p) {
+    fixPick();
+    var cards = list().map(function (p) {
       var cur = st.plan && st.plan.code === p.code, bd = BADGE[p.code] || ['#334155', '?', '?'];
       var price = yearly ? p.price_krw * 12 : p.price_krw;
       var chip = function (k, v) { return '<span>' + PPO.svg(k, 26) + v + '</span>'; };
@@ -45,7 +51,7 @@
       cards +
       '<button class="btn" id="go" style="height:58px;font-size:17px"' + (isCur && !yearly ? ' disabled' : '') + '>' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
         ' · ' + (st.plan ? t('change') : t('start')) + '</button>' +
-      '<p class="note">' + t('allFeatures') + '<br>' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
+      '<p class="note">' + t('allFeatures') + '<br>' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + noYearNote() + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
     wire();
   }
   function wire() {
@@ -58,7 +64,8 @@
   }
   function draw() {
     if (PPO.isB) return drawB();
-    var cards = plans.map(function (p) {
+    fixPick();
+    var cards = list().map(function (p) {
       var cur = st.plan && st.plan.code === p.code;
       var price = yearly ? p.price_krw * 12 : p.price_krw;
       return '<button class="plan' + (p.code === pick ? ' on' : '') + (cur ? ' cur' : '') + '" data-c="' + p.code + '" style="text-align:left;font:inherit;color:inherit;cursor:pointer">' +
@@ -75,7 +82,7 @@
       cards +
       '<button class="btn" id="go"' + (isCur && !yearly ? ' disabled' : '') + '>' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
         ' · ' + (st.plan ? t('change') : t('start')) + '</button>' +
-      '<p class="note">' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
+      '<p class="note">' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + noYearNote() + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
     V.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { pick = b.dataset.c; draw(); }; });
     V.querySelectorAll('[data-y]').forEach(function (b) { b.onclick = function () { yearly = b.dataset.y === '1'; draw(); }; });
     document.getElementById('go').onclick = async function () {
