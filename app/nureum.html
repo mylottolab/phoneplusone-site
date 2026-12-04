@@ -55,7 +55,7 @@ document.getElementById('meBtn').onclick = function(){ NU.meSheet(); };
 /* ☎ 2026-11-22 다이얼 첫 화면을 쓰는 폰이면 위쪽에 [☎ 다이얼] — 목록에서 다이얼로 돌아가기 */
 (function(){ try { if (window.BURUM_HOME !== 'dial') return;
   var d = document.getElementById('dialBtn');
-  d.href = localStorage.getItem('burum_first_screen') === 'nureum' ? 'nureum_home_dial.html' : 'burum_home_dial.html';
+  d.href = 'nureum_home_dial.html';   /* 🔴 2026-12-04 폰플러스원에는 부름 다이얼(burum_home_dial)이 없어 404 — 핫라인 다이얼로 */
   d.hidden = false; } catch (e) {} })();
 /* 🔴 2026-11-01 — 냉장고 · 지갑 QR 카드 찍기 → 그 사람 화면 (짝 맺기 QR이면 짝 맺기로) */
 document.getElementById('scanCard').onclick = async function(){
