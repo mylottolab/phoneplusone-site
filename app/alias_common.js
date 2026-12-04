@@ -5462,7 +5462,7 @@ AL.openMyPage = function(){ location.href = 'ppo_usage.html'; };
     if (!a) return;
     var h = a.getAttribute('href') || '';
     if (/^alias_buy\.html/.test(h) || /^alias_storage\.html/.test(h)) { e.preventDefault(); location.href = 'ppo_plans.html'; }
-    else if (/^nureum\.html/.test(h)) { e.preventDefault(); location.href = 'ppo_start.html'; }
+    /* 🔴 2026-12-04 누름(핫라인) 목록으로 가는 길은 막지 않음 — 폰플러스원 홈의 「핫라인」이 이 화면입니다 */
   }, true);
 })();
 
