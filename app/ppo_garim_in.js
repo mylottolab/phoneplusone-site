@@ -48,7 +48,7 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.store-btns,.storebtn,[data-ios][data-play],#toBurum{display:none!important}' +
+    '.store-btns,.storebtn,[data-ios][data-play],#toBurum,#appStoreBtns,#backOld{display:none!important}' +   /* 🔴 2026-12-08 스토어 단추 · 예전 첫 화면 (모든 가림 화면) */
     /* 🔴 2026-12-07 모임방(단톡방 복사): 스토어 단추 · 다른 휴대폰 방 가져오기 · 예전 첫 화면 · 계정 삭제는 폰플러스원 안에서는 숨김 */
     (feat === 'room' ? '#dtStore,#bRestore,#backOld,.foot a[href="delete.html"]{display:none!important}' : '') +
     /* 인쇄할 때는 앱의 「화면 폭에 맞춤」을 풀어야 A4 에 스티커가 잘리지 않습니다 */

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../ppo_garim_in.js?v=20261207a"></script>
+<script src="../../ppo_garim_in.js?v=20261208a"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>단골창구 QR 포스터</title>
@@ -60,6 +60,11 @@ body{ margin:0; background:#E9EEEC; font-family:system-ui,-apple-system,'Apple S
   function fit(){ var pg = document.querySelector('.page'); pg.style.zoom = 1; var w = pg.getBoundingClientRect().width, z = Math.min(1, (window.innerWidth - 24) / w); document.documentElement.style.setProperty('--z', z.toFixed(3)); pg.style.zoom = ''; }
   fit(); window.addEventListener('resize', fit);
   document.getElementById('print').onclick = function(){ window.print(); };
+  /* 📤 2026-12-05 보내기 창 */
+  function wsOpen(o){ if (window.WShare) return WShare.open(o); var sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205b'; sc.onload = function(){ WShare.open(o); }; sc.onerror = function(){ try { navigator.clipboard.writeText((o.text ? o.text + '\n' : '') + o.url); } catch (e) {} }; document.head.appendChild(sc); }
+  var cpb = document.getElementById('copy');
+  if (cpb && !document.getElementById('sendLink')) { var sb = cpb.cloneNode(false); sb.id = 'sendLink'; sb.textContent = '📤 링크 보내기'; cpb.parentNode.insertBefore(sb, cpb);
+    sb.onclick = function(){ wsOpen({ title: n + ' 단골창구', text: '「' + n + '」 단골창구예요. 전화번호 없이 문의 · 예약하세요.', url: url }); }; }
   document.getElementById('copy').onclick = function(){
     var t = this; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ t.textContent = '복사됨 ✓'; }, function(){ prompt('주소', url); });
   };

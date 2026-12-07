@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../ppo_garim_in.js?v=20261207a"></script>
+<script src="../../ppo_garim_in.js?v=20261208a"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* 🌗 주야간 */try{var _t=localStorage.getItem("dg_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
@@ -306,7 +306,7 @@ function main(){
     (DESKS.length > 1 ? '<select id="pick">' + DESKS.map(function(x){ return '<option value="' + x.id + '"' + (x.id === d.id ? ' selected' : '') + '>' + esc(x.name) + (x.unread ? ' (' + x.unread + ')' : '') + '</option>'; }).join('') + '</select>' : '') +
     '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' + st + '<span style="font-size:14px;color:var(--sub)">' + day(d.until) + '까지</span></div>' +
       '<div>가게 코드 <span class="code">' + esc(d.code) + '</span></div>' +
-      '<div class="row"><a class="btn" href="dangol_poster.html?c=' + encodeURIComponent(d.code) + '&n=' + encodeURIComponent(d.name) + '">🖨 QR 포스터</a><button class="btn g" id="cp" type="button">주소 복사</button><a class="btn g" target="_blank" rel="noopener" href="' + link + '">손님 화면 보기</a></div>' +
+      '<div class="row"><a class="btn" href="dangol_poster.html?c=' + encodeURIComponent(d.code) + '&n=' + encodeURIComponent(d.name) + '">🖨 QR 포스터</a><button class="btn g" id="snd" type="button">📤 보내기</button><button class="btn g" id="cp" type="button">주소 복사</button><a class="btn g" target="_blank" rel="noopener" href="' + link + '">손님 화면 보기</a></div>' +
       '<div style="font-size:14.5px">요금제 <b>' + planName(live ? d.plan : 'basic') + '</b>' + (live && d.plan !== 'basic' ? ' — ' + esc(PLANS[d.plan].f.replace(/^[^+]*\+ /, '')) : '') + '</div>' +
       '<button class="btn c" id="ext" type="button">💳 요금제 · 연장' + (live && d.plan === 'basic' ? ' (사진 · 통화 추가)' : '') + '</button>' +
       '<div id="planBox" class="card" hidden style="padding:12px;border-style:dashed"></div>' + useBox(d) +
@@ -321,6 +321,8 @@ function main(){
   A.innerHTML = h;
   wireOut();
   if ($('pick')) $('pick').onchange = function(){ DK = DESKS.filter(function(x){ return x.id === $('pick').value; })[0]; CUR = null; FAQ = null; main(); };
+  function wsOpen(o){ if (window.WShare) return WShare.open(o); var sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205b'; sc.onload = function(){ WShare.open(o); }; sc.onerror = function(){ try { navigator.clipboard.writeText((o.text ? o.text + '\n' : '') + o.url); } catch (e) {} }; document.head.appendChild(sc); }
+  $('snd').onclick = function(){ wsOpen({ title: '단골창구', text: '「' + d.name + '」 단골창구예요. 전화번호 없이 문의 · 예약하세요.', url: link }); };
   $('cp').onclick = function(){ (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ toast('주소를 복사했어요: ' + link); }, function(){ toast(link); }); };
   $('ext').onclick = function(){ planSheet(d); };
   if ($('addon')) $('addon').onclick = function(){ addonSheet(d); };
