@@ -49,8 +49,11 @@
     var isCur = st.plan && st.plan.code === pick;
     V.innerHTML = '<div class="seg" role="group"><button data-y="0" class="' + (yearly ? '' : 'on') + '">' + t('monthly') + '</button><button data-y="1" class="' + (yearly ? 'on' : '') + '">' + t('yearly') + '</button></div>' +
       cards +
-      '<button class="btn" id="go" style="height:58px;font-size:17px"' + (isCur && !yearly ? ' disabled' : '') + '>' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
-        ' · ' + (st.plan ? t('change') : t('start')) + '</button>' +
+      /* 🔴 2026-12-07 지금 쓰는 요금제를 고르면 흐린 「이걸로 바꾸기」 대신 「지금 쓰는 요금제예요」 */
+      ((isCur && !yearly)
+        ? '<button class="btn ghost" id="go" style="height:58px;font-size:16px" disabled>✓ ' + esc(PPO.planName(pick)) + ' · ' + (PPO.en ? 'your current plan' : '지금 쓰는 요금제예요') + '</button>'
+        : '<button class="btn" id="go" style="height:58px;font-size:17px">' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
+          ' · ' + (st.plan ? t('change') : t('start')) + '</button>') +
       '<p class="note">' + t('allFeatures') + '<br>' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + noYearNote() + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
     wire();
   }
@@ -80,8 +83,10 @@
     V.innerHTML = '<p class="muted" style="margin:0">' + t('allFeatures') + '</p>' +
       '<div class="seg" role="group"><button data-y="0" class="' + (yearly ? '' : 'on') + '">' + t('monthly') + '</button><button data-y="1" class="' + (yearly ? 'on' : '') + '">' + t('yearly') + '</button></div>' +
       cards +
-      '<button class="btn" id="go"' + (isCur && !yearly ? ' disabled' : '') + '>' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
-        ' · ' + (st.plan ? t('change') : t('start')) + '</button>' +
+      ((isCur && !yearly)
+        ? '<button class="btn ghost" id="go" disabled>✓ ' + esc(PPO.planName(pick)) + ' · ' + (PPO.en ? 'your current plan' : '지금 쓰는 요금제예요') + '</button>'
+        : '<button class="btn" id="go">' + esc(PPO.planName(pick)) + ' · ' + PPO.krw(yearly ? sel.price_krw * 12 : sel.price_krw) + (yearly ? t('perYear') : t('perMonth')) +
+          ' · ' + (st.plan ? t('change') : t('start')) + '</button>') +
       '<p class="note">' + t('autoRenew') + (yearly ? '<br>' + t('yearNote') : '') + noYearNote() + '<br>' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
     V.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { pick = b.dataset.c; draw(); }; });
     V.querySelectorAll('[data-y]').forEach(function (b) { b.onclick = function () { yearly = b.dataset.y === '1'; draw(); }; });

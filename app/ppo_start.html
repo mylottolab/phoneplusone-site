@@ -23,10 +23,20 @@
   PPO.top(null, null);
   var s = await PPO.session();
   if (!s) {
+    /* 🔴 2026-12-07 가입 전에도 무엇을 할 수 있는지 보이게 — 기능 타일 미리보기(누르면 가입 · 로그인으로) */
+    var G = [['📞', 'tCall', 'tCallD', 'voice'], ['👤', 'tContacts', 'tContactsD', 'contacts'], ['🌐', 'tInterp', 'tInterpD', 'interp'], ['📟', 'tHotline', 'tHotlineD', 'hotline'],
+             ['💬', 'tRoom', 'tRoomD', 'room'], ['🏪', 'tShop', 'tShopD', 'shop'], ['🚗', 'tCar', 'tCarD', 'car'], ['🛟', 'tQr', 'tQrD', 'qr']];
+    var prev = PPO.mode === 'b'
+      ? '<div class="gb-grid">' + G.map(function (x) { return PPO.tileB('#login', x[3], t(x[1]), t(x[2]), false).replace(/^<(a|button) /, '<$1 data-login="1" '); }).join('') + '</div>'
+      : '<div class="tiles">' + G.map(function (x) { return '<a class="tile" href="#" data-login="1"><span class="ic">' + PPO.svg(x[3] === 'call' ? 'voice' : x[3], 30) + '</span><b>' + t(x[1]) + '</b><span class="d">' + t(x[2]) + '</span></a>'; }).join('') + '</div>';
     V.innerHTML = '<div class="card navy"><h2 style="margin:0;font-size:22px;line-height:1.35">' + t('hello') + '</h2>' +
       '<p class="muted" style="margin:0">' + t('helloD') + '</p><b style="font-size:16px">' + t('slogan') + '</b></div>' +
-      '<button class="btn" id="go">' + t('login') + '</button><p class="note">' + t('numNote') + '</p>';
-    document.getElementById('go').onclick = function () { PPO.needLogin('ppo_start.html'); };
+      '<button class="btn" id="go">' + t('login') + '</button>' +
+      '<span class="label" style="margin:6px 2px -2px">' + (PPO.en ? 'What you can do' : '이런 걸 할 수 있어요') + '</span>' + prev +
+      '<button class="btn ghost" id="go2">' + (PPO.en ? 'Sign up and start' : '가입하고 시작하기') + '</button><p class="note">' + t('numNote') + '</p>';
+    var goLogin = function (e) { if (e) e.preventDefault(); PPO.needLogin('ppo_start.html'); };
+    document.getElementById('go').onclick = goLogin; document.getElementById('go2').onclick = goLogin;
+    V.querySelectorAll('[data-login]').forEach(function (a) { a.onclick = goLogin; });
     return;
   }
   PPO.nav('home');
@@ -66,9 +76,9 @@
       '<b style="display:block;margin-bottom:4px">💡 ' + t('aliasHelpT') + '</b>' + t('aliasHelpB') + '</div>' + '</div>';
 
   var T = [
-    ['wafa_dial.html', '📞', 'tCall', 'tCallD'], ['alias_contacts.html', '👤', 'tContacts', 'tContactsD'], ['interp_face.html', '🌐', 'tInterp', 'tInterpD'],
-    ['nureum.html?list=1', '📟', 'tHotline', 'tHotlineD'], ['ppo_garim.html?go=room', '💬', 'tRoom', 'tRoomD'], ['ppo_garim.html?go=shop', '🏪', 'tShop', 'tShopD'],
-    ['ppo_garim.html?go=car', '🚗', 'tCar', 'tCarD'], ['ppo_garim.html?go=qr', '🛟', 'tQr', 'tQrD'], ['ppo_topup.html', '➕', 'tTopup', 'tTopupD'],
+    ['wafa_dial.html', 'voice', 'tCall', 'tCallD'], ['alias_contacts.html', 'contacts', 'tContacts', 'tContactsD'], ['interp_face.html', 'interp', 'tInterp', 'tInterpD'],
+    ['nureum.html?list=1', 'hotline', 'tHotline', 'tHotlineD'], ['ppo_garim.html?go=room', 'room', 'tRoom', 'tRoomD'], ['ppo_garim.html?go=shop', 'shop', 'tShop', 'tShopD'],
+    ['ppo_garim.html?go=car', 'car', 'tCar', 'tCarD'], ['ppo_garim.html?go=qr', 'qr', 'tQr', 'tQrD'], ['ppo_topup.html', 'topup', 'tTopup', 'tTopupD'],
   ];
 
   /* ── 화면A(체계형) · 화면B(그림형) — 앱 전체 설정(ppo.js). 홈에서는 위쪽 작은 단추 대신 큰 단추로 ── */
@@ -78,7 +88,7 @@
 
   function drawA() {
     var tiles = T.map(function (x) {
-      var inner = '<span class="ic">' + x[1] + '</span><b>' + t(x[2]) + '</b><span class="d">' + t(x[3]) + '</span>';
+      var inner = '<span class="ic">' + PPO.svg(x[1], 30) + '</span><b>' + t(x[2]) + '</b><span class="d">' + t(x[3]) + '</span>';
       return x[0] ? '<a class="tile" href="' + x[0] + '">' + inner + '</a>' : '<div class="tile soon" aria-disabled="true">' + inner + '</div>';
     }).join('');
     return planCard + numCard + '<div class="tiles">' + tiles + '</div>' +

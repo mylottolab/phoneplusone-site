@@ -1,20 +1,21 @@
-/* 와파 WAFA — 와파 화면 공통 모양 (2026-11-19) */
+/* 와파 WAFA — 와파 화면 공통 모양 (2026-11-19)
+   🔴 2026-12-07 폰플러스원 안에서는 폰플러스원 색(남색 바탕 글씨 · 주황 단추 · 연회색 바탕)으로 */
 :root{
-  --bg:#F3F1EC; --card:#FFFFFF; --ink:#1B2430; --sub:#5E6773; --line:#E2DED5; --chip:#ECE8DF;
-  --brand:#0F6E68; --brand-ink:#FFFFFF; --soft:#E3F1EF;
+  --bg:#F3F5F8; --card:#FFFFFF; --ink:#0E1726; --sub:#556070; --line:#DCE2EA; --chip:#EDF0F4;
+  --brand:#C2410C; --brand-ink:#FFFFFF; --soft:#FFF1E8;
   --s5:#6B3FD9; --s5-bg:#EEE8FD; --s4:#B8862B; --s4-bg:#FBF1DC; --s3:#3C6E91; --s3-bg:#E4EEF5;
-  --sold:#9AA0A8; --ok:#1E8A55; --warn:#B4472E; --bar:#0F6E68; --bar2:#7DB8B2; --bar3:#C9A24A;
+  --sold:#9AA0A8; --ok:#1E8A55; --warn:#B4472E; --bar:#1D4ED8; --bar2:#93B4F5; --bar3:#C9A24A;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#12171C; --card:#1B2229; --ink:#ECEFF2; --sub:#A3ACB6; --line:#2C353F; --chip:#242C35;
-  --brand:#37B3A8; --brand-ink:#0B1A19; --soft:#173331;
+  --bg:#0B111C; --card:#141C2A; --ink:#EEF2F7; --sub:#A3AEBE; --line:#263244; --chip:#1B2536;
+  --brand:#EA580C; --brand-ink:#FFFFFF; --soft:#2A1A10;
   --s5:#B49BFF; --s5-bg:#271F3F; --s4:#E2B35A; --s4-bg:#2E2614; --s3:#8EC2E6; --s3-bg:#16283A;
-  --sold:#6B737C; --ok:#5DD39A; --warn:#F08C70; --bar:#37B3A8; --bar2:#2E6F69; --bar3:#9C7C35; color-scheme:dark }}
+  --sold:#6B737C; --ok:#5DD39A; --warn:#F08C70; --bar:#60A5FA; --bar2:#2B4A7A; --bar3:#9C7C35; color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#12171C; --card:#1B2229; --ink:#ECEFF2; --sub:#A3ACB6; --line:#2C353F; --chip:#242C35;
-  --brand:#37B3A8; --brand-ink:#0B1A19; --soft:#173331;
+  --bg:#0B111C; --card:#141C2A; --ink:#EEF2F7; --sub:#A3AEBE; --line:#263244; --chip:#1B2536;
+  --brand:#EA580C; --brand-ink:#FFFFFF; --soft:#2A1A10;
   --s5:#B49BFF; --s5-bg:#271F3F; --s4:#E2B35A; --s4-bg:#2E2614; --s3:#8EC2E6; --s3-bg:#16283A;
-  --sold:#6B737C; --ok:#5DD39A; --warn:#F08C70; --bar:#37B3A8; --bar2:#2E6F69; --bar3:#9C7C35; color-scheme:dark }
+  --sold:#6B737C; --ok:#5DD39A; --warn:#F08C70; --bar:#60A5FA; --bar2:#2B4A7A; --bar3:#9C7C35; color-scheme:dark }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}

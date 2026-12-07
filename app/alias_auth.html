@@ -59,6 +59,10 @@ html[data-mode="light"] .safe-note p{color:#B4410C;background:rgba(234,88,12,.07
 /* 🔴 2026-11-06 — 사업자 정보(footer)가 로그인 칸 옆으로 붙어 폭이 좁아지던 것: 늘 아래 줄로 */
 body.center{flex-wrap:wrap;align-content:center}
 body.center > footer{flex:0 0 100%;max-width:none !important;box-sizing:border-box;padding-left:max(18px,calc(50% - 280px)) !important;padding-right:max(18px,calc(50% - 280px)) !important}
+/* 🔴 2026-12-07 폰플러스원 — 가입 · 로그인 단추를 폰플러스원 주황으로(흐린 색이라 눌리지 않는 것처럼 보였음) */
+#helloGo, #go, #cont:not([disabled]){background:#C2410C !important;color:#fff !important;border:0 !important;font-weight:900}
+#cont[disabled]{opacity:.5}
+html[data-mode="light"] .hl-p{background:#FFF1E8 !important;border-color:#FDBA74 !important;color:#9A3412 !important;font-weight:800}
 </style>
 </head>
 <body class="center" data-t-title="ttAuth">

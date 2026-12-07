@@ -55,7 +55,7 @@
     getNumBtn: ['📞 내 바로 연결 번호 받기 ›', '📞 Get my Weave number ›'],
     getNumSub: ['번호가 있어야 다른 분이 나에게 걸 수 있어요 · 구독하면 일반 번호 하나 무료', 'Others can call you once you have a number · one standard number is free with a plan'],
     credits: ['고르기권 {n}장이 있어요. 해당 등급 번호에서 [고르기권 쓰기]를 누르세요.', 'You have {n} pick pass(es). Tap [Use pass] on a number of that grade.'],
-    tabN: ['일반', 'Standard'], tab3: ['★★★ 3 Stars', '★★★ 3 Stars'], tab4: ['★★★★ 4 Stars', '★★★★ 4 Stars'], tab5: ['★★★★★ 5 Stars', '★★★★★ 5 Stars'],
+    tabN: ['일반', 'Standard'], tab3: ['★★★ 실버', '★★★ Silver'], tab4: ['★★★★ 골드', '★★★★ Gold'], tab5: ['★★★★★ 프리미엄', '★★★★★ Premium'],   /* 🔴 2026-12-07 한국어 이름 (상품: 실버 · 골드 · 프리미엄) */
     rN: ['일반 번호: 요금제에 하나 무료 · 하나 더 3,300원', 'Standard: one free with your plan · extra ₩3,300'],
     r3: ['끝 3자리 777·888·999·000, 끝 4자리 또는 앞 4자리 연속', 'Ends in 777·888·999·000, or the first/last 4 digits run in order'],
     r4: ['앞 4자리 같은 숫자 · 가운데=끝(051 051) · 가운데·끝 같은 숫자 · 뒤 6자리 연속', 'First 4 repeat · middle = last · both repeat · last 6 run in order'],

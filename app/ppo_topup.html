@@ -24,6 +24,12 @@
     var r = await AL.sb.from('ppo_products').select('sku, meter, amount, price_krw').eq('kind', 'topup').eq('active', true).order('sort');
     if (r.error) throw r.error; items = r.data;
   } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
+  /* 🔴 2026-12-07 무엇에 쓰는 보충권인지 한 줄 */
+  var DESC = PPO.en
+    ? { voice: 'Weave voice calls', video: 'Weave video calls', interp: 'Face-to-face and in-call AI interpreting', storage: 'Photos, videos and files in chats',
+        notify: 'Send one message to many people at once', onetime: 'Contacts that end on the date you set' }
+    : { voice: '위브번호 음성통화', video: '위브번호 영상통화', interp: '마주 보고 통역 · 통화 중 통역', storage: '대화방 사진 · 동영상 · 파일',
+        notify: '여러 사람에게 한 번에 보내는 알림', onetime: '정한 날이 지나면 끊기는 연락처' };
   var label = function (x) {
     var u = { voice: t('min'), video: t('min'), interp: t('min'), storage: 'GB', notify: t('people'), onetime: t('count') }[x.meter] || '';
     return t(x.meter === 'storage' ? 'storage' : x.meter) + ' ' + (x.meter === 'storage' ? '+' : '') + PPO.krw(x.amount) + u;
@@ -34,13 +40,13 @@
       '<div class="gb-grid">' + items.map(function (x) {
         var key = x.meter === 'storage' ? 'storage' : x.meter;
         return '<button class="gb-buy" data-s="' + x.sku + '" style="--tint:var(' + (PPO.TINT[key] || '--g-gray') + ')">' + PPO.svg(key, 50) +
-          '<b style="font-size:16px">' + esc(label(x)) + '</b>' + (x.meter === 'storage' ? '<span class="gb-d">' + t('storageMonth') + '</span>' : '') +
+          '<b style="font-size:16px">' + esc(label(x)) + '</b><span class="gb-d">' + esc(DESC[x.meter] || '') + (x.meter === 'storage' ? ' · ' + t('storageMonth') : '') + '</span>' +
           '<span class="pr">' + PPO.krw(x.price_krw) + t('won') + '</span></button>';
       }).join('') + '</div><p class="note">' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
   } else
   V.innerHTML = '<p class="muted" style="margin:0">' + (PPO.en ? 'Your plan’s amounts are used first; top-ups are used after.' : '요금제 양을 먼저 쓰고, 모자랄 때 보충권에서 씁니다.') + ' ' + t('noExpire') + '.</p>' +
     '<div class="list">' + items.map(function (x) {
-      return '<div class="it"><div class="t"><b>' + esc(label(x)) + '</b><span>' + (x.meter === 'storage' ? t('storageMonth') : '&nbsp;') + '</span></div>' +
+      return '<div class="it"><div class="t"><b>' + esc(label(x)) + '</b><span>' + esc(DESC[x.meter] || '') + (x.meter === 'storage' ? ' · ' + t('storageMonth') : '') + '</span></div>' +
         '<button class="btn small" data-s="' + x.sku + '">' + PPO.krw(x.price_krw) + t('won') + '</button></div>';
     }).join('') + '</div><p class="note">' + (PPO.en ? 'Prices include VAT.' : '부가세 포함 가격입니다.') + '</p>';
   V.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = async function () {

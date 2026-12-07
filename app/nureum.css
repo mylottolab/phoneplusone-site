@@ -1,11 +1,11 @@
 /* 누름 (Nureum) — 2026-10-30. 부름 안에서 따로 쓰는 화면들의 모양입니다.
    부름 화면(alias_*)의 어두운 테마와 섞이지 않게 이 파일만 씁니다. */
 :root{
-  --nu-bg:#FFFFFF; --nu-ink:#1B1B1F; --nu-sub:#55575F; --nu-line:#ECECEF; --nu-soft:#F2F2F5; --nu-note:#F4F6FB;
-  --nu-main:#E4572E; --nu-main-ink:#FFFFFF; --nu-ok:#1F8A5B; --nu-warn:#B8401D;
+  --nu-cardbg:#FFFFFF; --nu-bg:#F3F5F8; --nu-ink:#0E1726; --nu-sub:#556070; --nu-line:#DCE2EA; --nu-soft:#E6EAF0; --nu-note:#EAF0FA;   /* 🔴 2026-12-07 폰플러스원 색 */
+  --nu-main:#C2410C; --nu-main-ink:#FFFFFF; --nu-ok:#1F8A5B; --nu-warn:#B8401D;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --nu-bg:#121317; --nu-ink:#F3F3F5; --nu-sub:#A9ABB3; --nu-line:#2A2C33; --nu-soft:#1F2128; --nu-note:#1A1D26; --nu-warn:#FF8A66; }
+  :root{ --nu-cardbg:#141C2A; --nu-bg:#0B111C; --nu-ink:#EEF2F7; --nu-sub:#A3AEBE; --nu-line:#263244; --nu-soft:#1B2536; --nu-note:#141C2A; --nu-warn:#FF8A66; --nu-main:#EA580C; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--nu-bg);color:var(--nu-ink);
@@ -20,7 +20,7 @@ html,body{margin:0;background:var(--nu-bg);color:var(--nu-ink);
 .nu-btn.ghost{background:var(--nu-soft);color:var(--nu-ink)}
 .nu-btn.line{background:transparent;color:var(--nu-ink);border:2px solid var(--nu-ink)}
 .nu-btn:disabled{opacity:.5;cursor:default}
-.nu-card{border:2px solid var(--nu-line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.nu-card{background:var(--nu-cardbg,transparent);border:2px solid var(--nu-line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .nu-note{background:var(--nu-note);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.6}
 .nu-err{display:none;background:#FDECEA;color:#9B2C12;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.5;white-space:pre-line}
 .nu-err.on{display:block}
@@ -53,3 +53,6 @@ html,body{margin:0;background:var(--nu-bg);color:var(--nu-ink);
 .nu-qr svg,.nu-qr img,.nu-qr canvas{width:208px;height:208px;background:#fff;border-radius:12px}
 .nu-bar{height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
 .nu-bar i{display:block;height:10px;border-radius:5px}
+
+/* 🔴 2026-12-07 hidden 이 붙은 단추가 보이던 것(.nu-btn 의 display:flex 가 이김) */
+[hidden]{display:none !important}

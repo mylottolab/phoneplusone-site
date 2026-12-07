@@ -17,7 +17,7 @@
 <style>
 /* 폰플러스원 전화 — 앱을 열면 [번호판] [연락처] 두 화면이 바로 (2026-11-20)
    번호판 판 안의 순서: 모양 · 소리 → 누른 번호(오른쪽 ⌫) → 번호판 → 음성 · 영상 · 문자. 112 · 119 안내는 판 밖 맨 아래 */
-:root{ --panel:#E4DED0; --panel-line:#D3CBB9; --call:#1E9E5A; --video:#2F6FB8; --text:#8FE3B0; --text-ink:#0E1621 }
+:root{ --panel:#E3E8EF; --panel-line:#CDD5E0;   /* 🔴 2026-12-07 폰플러스원 회색 */  --call:#1E9E5A; --video:#2F6FB8; --text:#8FE3B0; --text-ink:#0E1621 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --panel:#0A0E12; --panel-line:#26303A; --call:#2FBF73; --video:#3D7FD0 } }
 :root[data-theme="dark"]{ --panel:#0A0E12; --panel-line:#26303A; --call:#2FBF73; --video:#3D7FD0 }
 html,body{height:100%}
@@ -510,7 +510,7 @@ html[lang=en] #padBar .ps-bar button{padding:6px 6px;font-size:11.5px}
     rotaryAt: function(){ return { parent: document.getElementById('panel'), before: document.getElementById('emg') }; },
     hide: function(){ return [K]; },
     center: function(){ var t = document.getElementById('myNo').textContent || ''; return ['PhonePlusOne', t === '—' ? '' : t, 'Wi-Fi Phone']; },
-    colors: { plate:'#0F6E68', rim:'#0A4F4A', base:'#F6F1E4', ink:'#1B2430', stop:'#B9BEC4', on: cs.getPropertyValue('--brand').trim() || '#0F6E68', onInk: cs.getPropertyValue('--brand-ink').trim() || '#fff' },
+    colors: { plate:'#1E2B44', rim:'#0E1726', base:'#F3F5F8', ink:'#0E1726', stop:'#B9BEC4', on: cs.getPropertyValue('--brand').trim() || '#C2410C', onInk: cs.getPropertyValue('--brand-ink').trim() || '#fff' },
     defaults: { mode:'square', key:'dtmf', rot:true },
     lang: function(){ return EN ? 'en' : 'ko'; },
     text: { ko: { snd:'🔊', sndOff:'🔇', hold:' · 1~9 꾸욱 = 단축다이얼' }, en: { snd:'🔊', sndOff:'🔇', hold:' · hold 1–9 = speed dial' } }

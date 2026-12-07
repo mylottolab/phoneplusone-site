@@ -1077,30 +1077,31 @@ AL.STR = {
        대신 "모르는 사람은 걸 수 없습니다" 라는 사실만 적습니다. */
   hlTitle:   { kr:'기존 전화망이 못 하던 일을 채웁니다',
                en:'What your phone network can’t do, filled in' },
-  hlLead1:   { kr:'중고거래 한 번에 번호를 주면 평생 남습니다.',
-               en:'Sell one thing online and your number is out there forever.' },
-  hlLead2:   { kr:'연애가 끝나도, 퇴사를 해도, 번호는 그대로입니다.',
-               en:'Break up, quit your job — the number stays.' },
+  hlLead1:   { kr:'새 폰을 장만했다면, 기존 전화가 못 해 주던 일부터 채워 보세요.',
+               en:'Got a new phone? Start by filling in what your phone line can’t do.' },
+  hlLead2:   { kr:'번호를 숨겨야 할 때, 말이 안 통할 때, 가족에게 급한 일이 생겼을 때.',
+               en:'When you need to keep your number private, when you don’t share a language, when family needs you fast.' },
   hlLead3:   { kr:'폰플러스원은 내 번호를 그대로 두고, 필요할 때 꺼내 쓰는 번호와 기능을 줍니다.',
                en:'PhonePlusOne keeps your number private and gives you a second set of tools when you need them.' },
 
-  hlF1T:     { kr:'상대마다 다른 내가 됩니다', en:'A different you for each person' },
-  hlF1B:     { kr:'거래처에는 하나, 동창들에게는 다른 하나. 얼굴 사진도 따로 둡니다. 서로는 같은 사람인 줄 모릅니다.',
-               en:'One for clients, another for old friends — each with its own photo. They never know it is the same person.' },
-  hlF2T:     { kr:'끊으면 정말 끊깁니다', en:'Cut it and it is gone' },
-  hlF2B:     { kr:'관계를 끊으면 그 사람은 나에게 닿을 방법이 없어집니다. 차단이 아니라 소멸입니다.',
-               en:'End a link and they have no way to reach you. Not blocked — gone.' },
-  hlF3T:     { kr:'모르는 사람은 걸 수 없습니다', en:'Strangers cannot call you' },
-  hlF3B:     { kr:'초대로 이어지지 않은 사람은 연락할 길이 아예 없습니다. 스팸도 사칭 전화도 들어올 문이 없습니다.',
-               en:'Without an invite there is no way in. No spam, no impersonation calls.' },
-  hlF4T:     { kr:'대화는 우리 둘만 봅니다', en:'Only the two of you can read it' },
-  hlF4B:     { kr:'종단간 암호화. 회사도 못 읽습니다. 공짜입니다.',
-               en:'End-to-end encrypted. We cannot read it either. Free, always.' },
+  /* 🔴 2026-12-07 폰플러스원 첫 화면과 같은 말투 · 같은 기능 순서로 (부름 시절 글 정리) */
+  hlF1T:     { kr:'내 번호는 숨긴 채 연락합니다', en:'Stay in touch without giving out your number' },
+  hlF1B:     { kr:'위브번호 두 가지 — 걸면 바로 울리는 번호, 내가 수락해야 연결되는 별칭 번호. 진짜 휴대폰 번호는 보이지 않습니다.',
+               en:'Two Weave numbers — one that rings right away, and an alias that connects only when you accept. Your real number stays hidden.' },
+  hlF2T:     { kr:'말이 안 통하면 마주 보고 통역', en:'Face-to-face AI interpreting' },
+  hlF2B:     { kr:'휴대폰을 두 사람 사이에 두고 13개 언어로. 통화 중에도 통역할 수 있습니다.',
+               en:'Put the phone between you and talk in 13 languages — even during a call.' },
+  hlF3T:     { kr:'누르면 바로 그 사람, 핫라인', en:'Hotline — one tap to one person' },
+  hlF3B:     { kr:'부모님 바탕화면에 아이콘 하나. 빨간 안심 긴급 단추를 누르면 보호자에게 바로 알립니다.',
+               en:'One icon on a parent’s home screen. The red safety button alerts the guardian at once.' },
+  hlF4T:     { kr:'모임 · 가게 · 차 · 긴급 QR까지', en:'Rooms, shop desk, car and emergency QR' },
+  hlF4B:     { kr:'번호 없이 모이는 모임방, 손님 문의를 번역해 받는 가게 창구, 번호 없는 주차 연락, 물건 · 반려동물 · 가족 비상 연락 QR.',
+               en:'Group rooms without phone numbers, a translated shop inbox, parking contact without your number, and QR tags for things, pets and family.' },
 
   hlCall:    { kr:'전화도 영상통화도 됩니다. 영상통화는 카메라를 켜지 않고 받을 수도 있습니다.',
                en:'Voice and video calls included — and you can answer a video call without turning your camera on.' },
-  hlPrice:   { kr:'핫라인 · 모임방 · 가게 창구 · 긴급등록 QR · AI 통역까지 · 요금제 월 3,300원부터',
-               en:'Hotlines, rooms, shop desk, emergency QR and AI interpreting · plans from ₩3,300 a month' },
+  hlPrice:   { kr:'모든 기능이 모든 요금제에 들어 있어요 · 요금제 월 3,300원부터',
+               en:'Every feature on every plan · plans from ₩3,300 a month' },
   hlStart:   { kr:'시작하기', en:'Get started' },
   hlAgain:   { kr:'소개 다시 보기', en:'About PhonePlusOne' },
 
@@ -3756,7 +3757,8 @@ AL.watchMessages = function(onInsert){
 AL.THEME_KEY = 'alias_theme_v1';
 /* 🔴 2026-09-19 — fs(글씨 크기) · fw(글씨 굵기) 를 더했습니다.
    ⚠ 여기 없으면 화면이 고르개를 그릴 때 아무것도 안 켜진 채로 나옵니다. */
-AL.THEME_DEFAULT = { mode:'dark', color:'midnight', bubble:'round', scene:'none',
+AL.THEME_DEFAULT = { mode:'auto', color:'midnight',   /* 🔴 2026-12-07 폰플러스원: 처음엔 휴대폰 설정(주간 · 야간)을 따름 */
+                     bubble:'round', scene:'none',
                      fs:'md', fw:'normal', ff:'system' };
 
 AL.readThemeCache = function(){

@@ -53,7 +53,7 @@ try { if (window.BURUM_HOME === 'dial' && localStorage.getItem('burum_first_scre
 <script>
 document.getElementById('meBtn').onclick = function(){ NU.meSheet(); };
 /* ☎ 2026-11-22 다이얼 첫 화면을 쓰는 폰이면 위쪽에 [☎ 다이얼] — 목록에서 다이얼로 돌아가기 */
-(function(){ try { if (window.BURUM_HOME !== 'dial') return;
+(function(){ try { return;   /* 🔴 2026-12-07 폰플러스원: 아래쪽 「전화」 메뉴가 있어 핫라인 다이얼로 가는 단추는 숨김 */ if (window.BURUM_HOME !== "dial") return;
   var d = document.getElementById('dialBtn');
   d.href = 'nureum_home_dial.html';   /* 🔴 2026-12-04 폰플러스원에는 부름 다이얼(burum_home_dial)이 없어 404 — 핫라인 다이얼로 */
   d.hidden = false; } catch (e) {} })();
@@ -95,7 +95,16 @@ document.addEventListener('click', function(){ try { sessionStorage.setItem('bur
     }).join('');
   } catch (e) {
     console.error(e);
-    NU.showErr('err', '라인을 불러오지 못했습니다. ' + (e.message || e));
+    /* 🔴 2026-12-07 프로그램 오류 글을 그대로 보이지 않고 쉬운 말 + 다시 해 보기 */
+    var en = (window.AL && AL.lang === 'en');
+    NU.showErr('err', NU.netErr(e) ? (en ? 'The internet connection dropped. Please try again.' : '인터넷 연결이 잠깐 끊겼어요. 다시 해 주세요.')
+                                   : (en ? "Couldn't load your hotlines. Please try again in a moment." : '핫라인을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'));
+    var eb = document.getElementById('err');
+    if (eb && !document.getElementById('errRe')) {
+      var rb = document.createElement('button'); rb.type = 'button'; rb.id = 'errRe'; rb.textContent = en ? 'Try again' : '다시 해 보기';
+      rb.style.cssText = 'display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 14px;background:#E8590C;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer';
+      rb.onclick = function(){ location.reload(); }; eb.appendChild(rb);
+    }
   }
 })();
 </script>

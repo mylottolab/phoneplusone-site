@@ -39,7 +39,7 @@
 
   function fail(why) {
     $('ic').textContent = '⚠️'; $('msg').textContent = T.fail; $('sub').textContent = why || '';
-    $('act').innerHTML = '<button class="btn" type="button" id="re">' + T.retry + '</button><a class="btn ghost" href="ppo_start.html" style="text-decoration:none">' + T.home + '</a>';
+    $('act').innerHTML = '<button class="btn" type="button" id="re">' + T.retry + '</button><a class="btn ghost" href="ppo_start.html" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:8px">' + T.home + '</a>';
     $('re').onclick = function () { location.reload(); };
   }
   try {

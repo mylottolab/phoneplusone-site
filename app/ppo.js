@@ -197,8 +197,12 @@
 
   P.top = function (title, back) {
     var h = document.createElement('header'); h.className = 'ppo-top';
-    h.innerHTML = (back ? '<a class="ppo-back" href="' + P.esc(back) + '" aria-label="' + P.t('back') + '">‹</a>' : '<span class="ppo-mark">PhonePlus<b>+1</b></span>') +
-      (title ? '<h1>' + P.esc(title) + '</h1>' : '') + P.modeSwitch('mini');
+    /* 🔴 2026-12-07 한국어 화면은 스토어 이름 그대로 「폰플러스원」 · A/B 전환은 홈과 「나 · 요금」에만(작은 폰에서 제목이 잘려서) */
+    var page = (location.pathname.split('/').pop() || '');
+    var sw = !back || /^ppo_usage\.html$/.test(page);
+    h.innerHTML = (back ? '<a class="ppo-back" href="' + P.esc(back) + '" aria-label="' + P.t('back') + '">‹</a>'
+                        : (P.en ? '<span class="ppo-mark">PhonePlus<b>+1</b></span>' : '<span class="ppo-mark ko">폰플러스원<b>+1</b></span>')) +
+      (title ? '<h1>' + P.esc(title) + '</h1>' : '') + (sw ? P.modeSwitch('mini') : '');
     document.body.prepend(h);
   };
 
