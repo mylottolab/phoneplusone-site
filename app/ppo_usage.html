@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="ppo.css?v=20261207w">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="alias_common.js?v=20261207w"></script>
+<script src="alias_common.js?v=20261208g"></script>
 <script src="ppo.js?v=20261207w"></script>
 <title>나 · 요금 — 폰플러스원</title>
 </head>
@@ -41,6 +41,7 @@
       PPO.tileB('ppo_redeem.html', 'gift', t('giftBox'), EN2 ? 'Received · enter code' : '받은 선물 · 번호 등록'),
       PPO.tileB('wafa_number.html', 'number', t('tNumber'), t('tNumberD')),
       (st.plan && st.auto_renew ? PPO.tileB('#manage', 'settings', EN2 ? 'Manage subscription' : '구독 관리', EN2 ? 'Cancel anytime' : '해지도 여기서') : ''),
+      PPO.tileB('ppo_guide.html', 'plan', EN2 ? 'User guide' : '사용설명서', EN2 ? 'Step by step' : '처음부터 차례대로'),   /* 🔴 2026-12-08 */
       PPO.tileB('#lang', 'lang', EN2 ? 'Language' : '언어', EN2 ? 'English → 한국어' : '한국어 → English'),
       PPO.tileB('#out', 'out', t('logout'), '')
     ].join('');
@@ -77,6 +78,7 @@
       '<a class="it" href="ppo_redeem.html" style="text-decoration:none;color:inherit"><div class="t"><b>🎁 ' + t('giftBox') + '</b><span>' + (PPO.en ? 'Received gifts · enter a gift code' : '받은 선물 · 상품권 번호 등록') + '</span></div><span>›</span></a>' +
       '<a class="it" href="wafa_number.html" style="text-decoration:none;color:inherit"><div class="t"><b>🔢 ' + t('tNumber') + '</b><span>' + t('tNumberD') + '</span></div><span>›</span></a>' +
       (st.plan && st.auto_renew ? '<button class="it" id="manage" style="border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="t"><b>' + (PPO.en ? 'Manage subscription' : '구독 관리 · 해지') + '</b><span>' + t('autoRenew') + '</span></div><span>›</span></button>' : '') +
+      '<a class="it" href="ppo_guide.html" style="text-decoration:none;color:inherit"><div class="t"><b>📘 ' + (PPO.en ? 'User guide' : '사용설명서') + '</b><span>' + (PPO.en ? 'Step by step' : '처음부터 차례대로') + '</span></div><span>›</span></a>' +   /* 🔴 2026-12-08 */
       '<button class="it" id="lang" style="border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="t"><b>' + (EN2 ? 'Language' : '언어') + '</b><span>' + (EN2 ? 'English → 한국어' : '한국어 → English') + '</span></div><span>›</span></button>' +
       '<button class="it" id="out" style="border:0;background:none;font:inherit;color:var(--bad);text-align:left;cursor:pointer"><div class="t"><b>' + t('logout') + '</b></div></button>' +
     '</div>';

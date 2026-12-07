@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261208b"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123F3D">
+<title>단골창구 사용설명서</title>
+<style>
+:root{ --bg:#F4F6F9; --card:#fff; --ink:#16202B; --soft:#55606E; --line:#DCE3EA; --accent:#123F3D; --navy:#123F3D; --tint:#E3F2F0; --warn:#FFF4E0; --warnInk:#8A5A12; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B111B; --card:#151E2B; --ink:#E2E8F0; --soft:#9AA8B8; --line:#273445; --accent:#5FD3C4; --navy:#141B2B; --tint:#13302E; --warn:#2E2614; --warnInk:#F2C94C; }
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.75; word-break:keep-all; }
+.bar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background:var(--navy); color:#fff; }
+.bar a{ color:#fff; text-decoration:none; font-weight:800; font-size:15px; background:rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; }
+.bar b{ font-size:16px; }
+.wrap{ max-width:720px; margin:0 auto; padding:16px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px, env(safe-area-inset-left)); }
+h1{ font-size:24px; margin:6px 0 4px; }
+.lede{ color:var(--soft); font-size:14.5px; margin:0 0 16px; }
+.toc{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+.toc b{ display:block; margin-bottom:6px; font-size:14px; }
+.toc a{ display:inline-block; margin:3px 10px 3px 0; color:var(--accent); text-decoration:none; font-size:13.5px; font-weight:700; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 18px 10px; margin-bottom:14px; scroll-margin-top:64px; }
+h2{ font-size:18px; margin:0 0 10px; }
+h3{ font-size:15px; margin:14px 0 4px; }
+p{ margin:0 0 10px; font-size:14.5px; }
+ol,ul{ margin:0 0 10px; padding-left:22px; font-size:14.5px; }
+li{ margin-bottom:5px; }
+.tip{ background:var(--tint); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; }
+.warn{ background:var(--warn); color:var(--warnInk); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; font-weight:600; }
+.k{ display:inline-block; background:var(--tint); border-radius:6px; padding:0 6px; font-weight:700; font-size:13.5px; }
+.foot{ text-align:center; color:var(--soft); font-size:12.5px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="home.html">‹ 단골창구</a><b>📘 단골창구 사용설명서</b></div>
+<div class="wrap">
+<h1>📘 단골창구 사용설명서</h1>
+<p class="lede">단골창구는 <b>가게와 손님이 전화번호 없이</b> 묻고 답하는 창구입니다. 손님은 가게 QR만 찍으면 가입 · 앱 설치 없이 바로 묻고, 사장님은 개인 번호를 알리지 않고 휴대폰으로 답합니다.</p>
+<nav class="toc"><b>차례</b>
+  <a href="#g">🙋 손님 — 가게에 물어보기</a><br>
+  <a href="#o1">1. 가입 · 로그인</a><a href="#o2">2. 창구 열기</a><a href="#o3">3. 가게 꾸미기</a><a href="#o4">4. QR 포스터</a><a href="#o5">5. 문의 답하기</a><a href="#o6">6. 자동 안내</a>
+  <a href="#p">💳 요금</a><a href="#q">⚙️ 설정 · 기타</a>
+</nav>
+
+<section id="g"><h2>🙋 손님 — 가게에 물어보기</h2>
+  <ol>
+    <li>가게 계산대 · 출입문의 <b>QR 포스터를 휴대폰 카메라로 찍습니다.</b> 가입 · 앱 설치가 필요 없어요.</li>
+    <li>또는 단골창구 첫 화면 <span class="k">🙋 가게에 물어보기</span>에서 가게 이름이나 포스터의 <b>6자리 코드</b>로 찾습니다.</li>
+    <li>사장님이 적어 둔 소개 · 자주 묻는 질문(영업시간 · 주차 · 예약)을 먼저 보고, 더 궁금하면 사장님께 묻습니다.</li>
+    <li>답장은 「내가 물어본 가게」에서 봅니다. 답장 온 가게에는 표시가 붙어요.</li>
+  </ol>
+  <div class="warn">⚠ 계좌번호 · 링크가 나오면 주의 안내가 뜨고, 링크는 누를 수 없게 글자로만 보입니다. 돈 이야기는 꼭 직접 확인하세요. 이상한 가게는 신고해 주세요.</div>
+</section>
+
+<section id="o1"><h2>1. 가입 · 로그인 (사장님)</h2>
+  <ul>
+    <li>첫 화면 <span class="k">🧑‍🍳 우리 가게</span> → 닉네임과 비밀번호(6자 이상)로 가입합니다. 가림콜 계정과 같은 계정이에요.</li>
+    <li>알림을 <b>허용</b>해 주세요. 새 문의가 오면 휴대폰 알림이 옵니다.</li>
+  </ul>
+</section>
+
+<section id="o2"><h2>2. 창구 열기</h2>
+  <ol>
+    <li><span class="k">창구 열기</span>(처음 7일 무료) → 가게 이름 · 업종(음식점 · 카페 · 미용 · 학원 · 병원 · 상점 등) · 사진 · 소개를 적습니다.</li>
+    <li>가게 주소는 우편번호 찾기로 넣고 상세 주소를 적어요. 손님이 내비 · 지도로 찾아옵니다.</li>
+    <li>한 계정에 가게 3곳까지 열 수 있어요.</li>
+  </ol>
+  <div class="tip">💡 처음 설정은 3단계로 안내합니다: <b>가게 사진 · 소개 → QR 포스터 붙이기 → 시험 문의 보내 보기</b>.</div>
+</section>
+
+<section id="o3"><h2>3. 가게 꾸미기</h2>
+  <ul>
+    <li><b>자주 묻는 질문</b>: 영업시간 · 주차 · 예약을 적어 두면 손님 화면에 먼저 보여 줍니다.</li>
+    <li><b>공지 한 줄 · 지금 바쁨</b>: 손님 화면 위에 안내를 띄웁니다.</li>
+    <li><b>우리 가게 갤러리</b>: 신상 · 메뉴 사진을 블록처럼 올려 손님 화면에 보여 줍니다.</li>
+  </ul>
+</section>
+
+<section id="o4"><h2>4. QR 포스터</h2>
+  <ul>
+    <li>가게 카드의 <span class="k">QR 포스터</span>에서 A4 포스터를 인쇄합니다. 휴대폰에서는 PDF로 저장해 인쇄소 · PC로 보내세요.</li>
+    <li>계산대 · 출입문 · 메뉴판에 붙여 두면, 손님이 찍기만 해도 우리 가게 창구가 열립니다.</li>
+  </ul>
+</section>
+
+<section id="o5"><h2>5. 문의 답하기</h2>
+  <ul>
+    <li>새 문의가 오면 알림이 오고, 가게 카드에 새 문의 · 기다리는 대화 수가 보입니다. <span class="k">문의함</span>에서 답합니다(2,000자까지).</li>
+    <li>외국어 문의는 번역 도움으로 읽고 답할 수 있어요.</li>
+    <li>사진 · 동영상 주고받기는 실용형부터, 번호 없는 음성 · 영상 통화는 실용형 · 프리미엄형에서 됩니다.</li>
+  </ul>
+</section>
+
+<section id="o6"><h2>6. 영업시간 밖 자동 안내</h2>
+  <p>여는 시각 · 닫는 시각을 넣어 두면, 그 밖에 온 문의에는 자동으로 안내가 나갑니다.</p>
+</section>
+
+<section id="p"><h2>💳 요금</h2>
+  <ul>
+    <li>요금제는 <b>기본형 · 실용형 · 프리미엄형</b>(1년)입니다. 처음 7일 무료, 자동 결제는 없습니다.</li>
+    <li>이번 달 사용량이 모자라면 추가 구입으로 더합니다.</li>
+    <li>손님은 늘 무료입니다.</li>
+  </ul>
+</section>
+
+<section id="q"><h2>⚙️ 설정 · 기타</h2>
+  <ul>
+    <li>☀️ 주간 · 🌙 야간 화면, <span class="k">EN</span> 영어 화면(손님이 쓴 글은 그대로).</li>
+    <li>가림콜 「내 계정 → 🏪 단골창구」에서도 가게를 열고 관리할 수 있어요.</li>
+    <li>계정 삭제는 앱 안에서 할 수 있습니다.</li>
+  </ul>
+  <p>더 궁금한 점은 💬 고객센터로 알려 주세요. 🙏</p>
+</section>
+<p class="foot">2026년 12월 8일 기준 · 화면과 기능은 앱 업데이트에 따라 조금씩 바뀔 수 있습니다.<br>위브앱솔루션 · weapps.kr@gmail.com</p>
+</div>
+</body>
+</html>

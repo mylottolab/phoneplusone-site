@@ -4800,7 +4800,7 @@ AL.topBar = async function(){
 
     /* 🔴 2026-10-05 — [❓ 사용법] 사용설명서(한국어 · 영어) */
     bar.appendChild(mk(en ? '❓ Guide' : '❓ 사용법', function(){
-      location.href = 'burum_guide.html?lang=' + (en ? 'en' : 'ko');
+      location.href = 'ppo_guide.html';   /* 🔴 2026-12-08 폰플러스원 사용설명서 (예전엔 부름 설명서가 열렸음) */
     }));
 
     }   // !acctOnly
