@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1726">
+<title>PhonePlusOne User Guide</title>
+<style>
+:root{ --bg:#F4F6F9; --card:#fff; --ink:#16202B; --soft:#55606E; --line:#DCE3EA; --accent:#E8590C; --navy:#0E1726; --tint:#FFF1E8; --warn:#FFF4E0; --warnInk:#8A5A12; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B111B; --card:#151E2B; --ink:#E2E8F0; --soft:#9AA8B8; --line:#273445; --accent:#FF8A4C; --navy:#0B111B; --tint:#2A1C14; --warn:#2E2614; --warnInk:#F2C94C; }
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.75; word-break:keep-all; }
+.bar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background:var(--navy); color:#fff; }
+.bar a{ color:#fff; text-decoration:none; font-weight:800; font-size:15px; background:rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; }
+.bar b{ font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar a{ white-space:nowrap; flex:none; }
+.wrap{ max-width:720px; margin:0 auto; padding:16px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px, env(safe-area-inset-left)); }
+h1{ font-size:24px; margin:6px 0 4px; }
+.lede{ color:var(--soft); font-size:14.5px; margin:0 0 16px; }
+.toc{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+.toc b{ display:block; margin-bottom:6px; font-size:14px; }
+.toc a{ display:inline-block; margin:3px 10px 3px 0; color:var(--accent); text-decoration:none; font-size:13.5px; font-weight:700; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 18px 10px; margin-bottom:14px; scroll-margin-top:64px; }
+h2{ font-size:18px; margin:0 0 10px; }
+h3{ font-size:15px; margin:14px 0 4px; }
+p{ margin:0 0 10px; font-size:14.5px; }
+ol,ul{ margin:0 0 10px; padding-left:22px; font-size:14.5px; }
+li{ margin-bottom:5px; }
+.tip{ background:var(--tint); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; }
+.warn{ background:var(--warn); color:var(--warnInk); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; font-weight:600; }
+.k{ display:inline-block; background:var(--tint); border-radius:6px; padding:0 6px; font-weight:700; font-size:13.5px; }
+.foot{ text-align:center; color:var(--soft); font-size:12.5px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="ppo_start.html">‹ Home</a><b>📘 PhonePlusOne Guide</b><a href="ppo_guide.html?lang=ko" style="margin-left:auto">한국어</a></div>
+<div class="wrap">
+
+<h1>📘 PhonePlusOne User Guide</h1>
+<p class="lede">PhonePlusOne puts the things your regular phone can’t do into one app: calls and chats without revealing your number, one-tap hotlines, group rooms, a desk for your shop, parking contact for your car, emergency QR tags and AI interpreting. This guide walks you through it in order.</p>
+
+<nav class="toc"><b>Contents</b>
+  <a href="#s0">0. Install</a><a href="#s1">1. Sign up · Log in</a><a href="#s2">2. Permissions</a><a href="#s3">3. Home screen tour</a>
+  <a href="#s4">4. Your Weave numbers</a><a href="#s5">5. Calls</a><a href="#s6">6. Contacts · Chat</a><a href="#s7">7. Face-to-face interpreting</a>
+  <a href="#s8">8. Hotline</a><a href="#s9">9. Rooms</a><a href="#s10">10. Shop desk</a><a href="#s11">11. My car</a><a href="#s12">12. Emergency QR</a>
+  <a href="#s13">13. Plans · Remaining</a><a href="#s14">14. Top-ups</a><a href="#s15">15. Gifts</a><a href="#s16">16. Me · Settings</a>
+  <a href="#s17">17. Troubleshooting</a><a href="#s18">18. Log out · Delete account</a>
+</nav>
+
+<section id="s0"><h2>0. Install</h2>
+  <ul>
+    <li>Search for <b>“PhonePlusOne”</b> on Google Play (Android) or the App Store (iPhone) and install it.</li>
+    <li>PhonePlusOne works <b>alongside</b> your current phone number and carrier. Your regular phone keeps working as before.</li>
+  </ul>
+</section>
+
+<section id="s1"><h2>1. Sign up · Log in</h2>
+  <ol>
+    <li>Open the app and tap <span class="k">Sign up · Log in</span>.</li>
+    <li>Choose an ID (nickname) and password. We never ask for your phone number or email.</li>
+    <li>When you finish, a <b>recovery code</b> appears. Take a photo or write it down — it is the only way to reset a forgotten password.</li>
+  </ol>
+  <div class="warn">⚠ If you lose the recovery code and forget your password, the account cannot be recovered, because we keep no phone number or email.</div>
+  <div class="tip">💡 Even before signing up you can browse the features on the home screen. Tapping a feature takes you to sign-up.</div>
+</section>
+
+<section id="s2"><h2>2. Permissions (important)</h2>
+  <p>On first use your phone asks for a few permissions. Please tap <b>“Allow”</b> for all of them.</p>
+  <ul>
+    <li><b>Notifications</b> — so calls and messages reach you. Without them you can’t receive calls while the screen is off.</li>
+    <li><b>Microphone</b> — voice calls, interpreting, voice messages.</li>
+    <li><b>Camera</b> — video calls, photos, QR scanning.</li>
+    <li><b>Full-screen notifications</b> (Android) — incoming calls appear full screen on a locked phone, like a regular call.</li>
+  </ul>
+  <div class="tip">💡 Tapped “Deny” by mistake? Go to phone Settings → Apps → PhonePlusOne → Permissions / Notifications.</div>
+</section>
+
+<section id="s3"><h2>3. Home screen tour</h2>
+  <h3>At the top</h3>
+  <ul>
+    <li><b>My plan</b> card — your plan and remaining voice · video · interpreting. Tap for details. Without a plan you’ll see <span class="k">Choose a plan</span>.</li>
+    <li><b>My Weave numbers</b> card — your direct number and alias number (<a href="#s4">section 4</a>).</li>
+  </ul>
+  <h3>Feature tiles</h3>
+  <p>Phone · Contacts · Face-to-face interpreting · Hotline · Rooms · Shop desk · My car · Emergency QR · Top-ups. Tap a tile to open it.</p>
+  <h3>Screen A · Screen B</h3>
+  <p>Use the switch at the top of Home to pick a look. <b>Screen A</b> is a tidy list of tiles; <b>Screen B</b> uses big picture buttons. The features are the same.</p>
+  <h3>Bottom menu (5 tabs)</h3>
+  <ul><li>🏠 <b>Home</b> · 📞 <b>Phone</b> (keypad · recents) · 👤 <b>Contacts</b> · 🎁 <b>Gifts</b> · ⚙️ <b>Me · Plan</b></li></ul>
+  <div class="tip">💡 In Rooms, Shop desk, My car and Emergency QR, tap the <span class="k">⌂ PhonePlusOne</span> handle on the right edge to return Home.</div>
+</section>
+
+<section id="s4"><h2>4. Your Weave numbers</h2>
+  <p>A Weave number is an <b>app-only number</b> that connects Weave users. You call and receive with it without giving out your mobile number.</p>
+  <h3>Direct number — rings right away</h3>
+  <ul>
+    <li>Your everyday number. Share it with family and friends.</li>
+    <li>Home → My Weave numbers → the direct number row lets you get or change it.</li>
+  </ul>
+  <h3>Alias number — connects only after you accept</h3>
+  <ul>
+    <li>A second number for people you’d rather not give your number to, such as second-hand buyers or someone you’ve just met.</li>
+    <li>Calls don’t ring straight away: they arrive as a request and connect only when you tap <span class="k">Accept</span>.</li>
+    <li>It’s included free in every plan, so get one only when you need it. Tap the <span class="k">?</span> on the card for an explanation.</li>
+  </ul>
+  <div class="warn">🚨 Weave numbers cannot make regular calls, SMS, or emergency calls (112 · 119). Use your phone’s built-in dialer for emergencies.</div>
+</section>
+
+<section id="s5"><h2>5. Calls</h2>
+  <h3>Making a call</h3>
+  <ol>
+    <li>Tap <span class="k">📞 Phone</span> in the bottom menu to open the keypad.</li>
+    <li>Enter the other person’s Weave number and choose a voice or video call. You can also call back from Recents.</li>
+    <li>People in your contacts can be called from <span class="k">👤 Contacts</span>.</li>
+  </ol>
+  <h3>Receiving</h3>
+  <ul>
+    <li>Calls ring on the lock screen even when the app is closed (keep notifications allowed).</li>
+    <li>Call time is deducted from your plan’s voice · video minutes (<a href="#s13">section 13</a>).</li>
+  </ul>
+</section>
+
+<section id="s6"><h2>6. Contacts · Chat</h2>
+  <p>In Contacts you connect as <b>a different “you” (alias) for each person</b>, then chat, share photos and call.</p>
+  <ul>
+    <li><b>Connect</b> — Contacts → <span class="k">+</span> → create an invite (link · QR) or send a request by nickname. They appear once the other person accepts.</li>
+    <li><b>Chat</b> — tap a person to open the chat. Use <span class="k">+</span> for photos · videos · files · voice messages. Long-press a message to reply · copy · edit · delete.</li>
+    <li><b>One-time contacts</b> — short-term contacts that disconnect automatically on the date you set.</li>
+    <li><b>Broadcast</b> — send one notice to many people. Each person receives it in their 1:1 chat with you, and nobody sees who else got it.</li>
+  </ul>
+  <div class="tip">💡 Use <span class="k">☀️ Day / 🌙 Night</span> at the top for brightness and <span class="k">EN</span> for language.</div>
+</section>
+
+<section id="s7"><h2>7. Face-to-face interpreting (AI)</h2>
+  <p>For talking with someone across the table in another language. <b>13 languages</b> are supported.</p>
+  <ol>
+    <li>Home → <span class="k">Face-to-face</span>.</li>
+    <li>Place one phone between you. The top half is shown upside down so the person opposite can read it.</li>
+    <li>Each person picks their language.</li>
+    <li><b>Hold the button while you speak, and let go when you finish.</b> The translation is spoken aloud and captions appear on each side. (A short tap keeps it on; tap again to stop.)</li>
+    <li>When you’re done, tap <span class="k">■ End interpreting</span>.</li>
+  </ol>
+  <div class="tip">💡 Interpreting time comes from your plan’s interpreting balance and only counts while connected. It ends automatically after 30 seconds of silence.</div>
+</section>
+
+<section id="s8"><h2>8. Hotline — one tap to one person</h2>
+  <p>A private line for <b>one person</b> such as a parent, child or grandparent. Each line gets its own home-screen icon that calls that person with one tap.</p>
+  <ol>
+    <li>Home → <span class="k">Hotline</span> → <span class="k">＋ New line</span>. Choose a name, color and letter.</li>
+    <li>A pairing code and QR appear. The other person enters it on their phone with <span class="k">Pair with a code · QR</span>.</li>
+    <li>Call with the big <span class="k">Call</span> button on the line screen. Put the icon on your home screen to call without opening the app.</li>
+  </ol>
+  <ul>
+    <li><b>QR card</b> — stick it on the fridge or keep it in a wallet; scanning it opens that person’s screen.</li>
+    <li><b>🆘 Safety SOS</b> — alerts your guardians immediately.</li>
+  </ul>
+</section>
+
+<section id="s9"><h2>9. Rooms</h2>
+  <p>Group chat rooms for clubs, alumni and friends. <b>Phone numbers are never shown</b>, and you can use a different nickname in each room.</p>
+  <ol>
+    <li>Home → <span class="k">Rooms</span> → <span class="k">＋ Create room</span>. Enter a room name and your nickname.</li>
+    <li>Room menu (☰) → <span class="k">Invite</span> to send a link or code. Invitees just enter a nickname to join.</li>
+  </ol>
+  <ul>
+    <li><b>📅 D-day · 📣 notice pop-ups</b> — pin an event date to show a countdown at the top, and post must-read notices as pop-ups. A pop-up you’ve seen folds into a slim bar so it doesn’t cover the chat.</li>
+    <li><b>Group tools</b> — polls, schedules, dues, check-ins and draws from the room menu (☰).</li>
+    <li><b>Gallery</b> — all photos and videos shared in the room.</li>
+  </ul>
+</section>
+
+<section id="s10"><h2>10. Shop desk</h2>
+  <p>For shop owners to talk with customers <b>without sharing a personal number</b>. Customers scan your shop QR or tap a link to ask; you answer in PhonePlusOne.</p>
+  <ol>
+    <li>Home → <span class="k">Shop desk</span> → <span class="k">Open a desk</span>, then enter your shop name and description.</li>
+    <li>Post the QR in your shop or send the link to customers.</li>
+    <li>New questions arrive as notifications; reply by chat or call.</li>
+  </ol>
+</section>
+
+<section id="s11"><h2>11. My car — parking contact without a number</h2>
+  <p>No need to leave your phone number on the dashboard: people can still reach you if you’re blocking them or left your lights on.</p>
+  <ol>
+    <li>Home → <span class="k">My car</span> → <span class="k">🚗 My car</span> and register your plate number.</li>
+    <li>Print the <span class="k">🔺 Dashboard sign</span> and <span class="k">🏷 QR sticker</span> for each car.</li>
+    <li>When someone searches your plate or scans the QR, they can call, text or send photos without knowing your number.</li>
+    <li>See what arrived in <span class="k">📨 View messages</span>.</li>
+  </ol>
+  <ul>
+    <li>New plate? <span class="k">🔁 I changed my plate</span>. Sold the car? <span class="k">🗑 I sold the car</span>.</li>
+    <li>If someone else registered the same plate, you’ll see a notice. If you bought the car, that’s fine; if it looks wrong, contact us.</li>
+  </ul>
+</section>
+
+<section id="s12"><h2>12. Emergency QR</h2>
+  <p>Attach a QR to a car, bag, pet, child or older family member. Whoever finds them can <b>reach you instantly without your number</b>.</p>
+  <ol>
+    <li>Home → <span class="k">Emergency QR</span> and choose what to register — vehicle · bag · laptop · electronics · pet · child · person with dementia · person with a disability · other items.</li>
+    <li>Fill in the details and save to create the QR. Print it and attach it, or hang it on a tag or bag.</li>
+    <li>When someone scans it you get a notification, and you talk without exchanging numbers.</li>
+  </ol>
+</section>
+
+<section id="s13"><h2>13. Plans · Remaining</h2>
+  <ul>
+    <li><b>Every feature is in every plan — only the amounts differ.</b> There are 6 plans: Essential · Lite · Basic · Plus · Pro · Signature.</li>
+    <li>Choose or change: the plan card on Home, or <span class="k">⚙️ Me · Plan</span> → <span class="k">Change plan</span>.</li>
+    <li>Pay monthly or yearly. <b>Yearly: pay 12 months, use 13.</b> Plans auto-renew and you can cancel anytime.</li>
+    <li>Check remaining voice · video · interpreting · storage in <span class="k">⚙️ Me · Plan</span>.</li>
+    <li>Cancel: <span class="k">⚙️ Me · Plan</span> → <span class="k">Manage subscription</span> (opens Google Play / App Store subscriptions).</li>
+  </ul>
+  <div class="tip">💡 Your current plan shows as <b>“✓ your current plan”</b>.</div>
+</section>
+
+<section id="s14"><h2>14. Top-ups — only when needed</h2>
+  <ul>
+    <li>Extra amounts for when you’ve used up this month’s plan. <b>Your plan is used first; top-ups only after.</b></li>
+    <li>Available for voice, video, interpreting, chat storage, broadcasts and one-time contacts.</li>
+    <li>Top-ups don’t expire (except storage, which is for this month only).</li>
+    <li>Buy them at Home → <span class="k">Top-ups</span>.</li>
+  </ul>
+</section>
+
+<section id="s15"><h2>15. Sending and receiving gifts</h2>
+  <h3>Send a gift</h3>
+  <ol>
+    <li>Open <span class="k">🎁 Gifts</span> in the bottom menu.</li>
+    <li><b>Recipient</b>: if you know their ID choose <span class="k">By ID</span>, otherwise <span class="k">Gift code · link</span>.</li>
+    <li><b>What</b>: a plan or top-up · interpreting, and how many (months). Multiple months run back to back.</li>
+    <li>With a gift code you get a 16-digit code and a link to send by chat or text.</li>
+  </ol>
+  <h3>Receive</h3>
+  <ul>
+    <li>Gifts sent to your ID are added to your account right away.</li>
+    <li>Enter a gift code in <span class="k">⚙️ Me · Plan</span> → <span class="k">Received gifts · enter a gift code</span>.</li>
+    <li>If you already have a plan, the gift starts when it ends.</li>
+  </ul>
+  <div class="tip">💡 The recipient never sees your phone number. To cancel before it’s redeemed, request a refund from Google Play / the App Store.</div>
+</section>
+
+<section id="s16"><h2>16. Me · Settings</h2>
+  <p>In <span class="k">⚙️ Me · Plan</span> in the bottom menu:</p>
+  <ul>
+    <li>Plan · remaining · change plan · manage subscription</li>
+    <li>Received gifts · gift code entry</li>
+    <li>Language (한국어 ↔ English), Screen A · Screen B</li>
+    <li>📘 This guide</li>
+  </ul>
+  <p>The <span class="k">Me</span> screen in Contacts sets aliases, look, font, notifications and data saving.</p>
+</section>
+
+<section id="s17"><h2>17. Troubleshooting</h2>
+  <h3>Nothing shows when a call comes in</h3>
+  <p>① Phone Settings → Apps → PhonePlusOne → allow notifications ② (Android) turn on full-screen notifications ③ exclude PhonePlusOne from battery saving ④ open the app once to make sure you’re logged in.</p>
+  <h3>“The internet connection dropped”</h3>
+  <p>Check Wi-Fi or mobile data and tap <span class="k">Try again</span>.</p>
+  <h3>I paid but it didn’t apply</h3>
+  <p>Fully close and reopen the app to re-check the payment. If it still doesn’t apply, contact us.</p>
+  <h3>Forgot your password</h3>
+  <p>Use “Forgot password” on the login screen and set a new one with your recovery code.</p>
+</section>
+
+<section id="s18"><h2>18. Log out · Delete account</h2>
+  <ul>
+    <li>After logging out, this phone can’t receive calls. Log in again to receive them.</li>
+    <li>Account deletion is scheduled, not immediate, and can be cancelled during that period. After it, it can’t be undone.</li>
+    <li>Deleting the account doesn’t cancel a store subscription. Please use <span class="k">Manage subscription</span> first.</li>
+  </ul>
+  <p>Questions? Email weapps.kr@gmail.com 🙏</p>
+</section>
+
+<p class="foot">As of December 8, 2026 · Screens and features may change with app updates.<br>WeaveApp Solution</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../ppo_garim_in.js?v=20261208b"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123F3D">
+<title>Dangol Desk User Guide</title>
+<style>
+:root{ --bg:#F4F6F9; --card:#fff; --ink:#16202B; --soft:#55606E; --line:#DCE3EA; --accent:#123F3D; --navy:#123F3D; --tint:#E3F2F0; --warn:#FFF4E0; --warnInk:#8A5A12; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B111B; --card:#151E2B; --ink:#E2E8F0; --soft:#9AA8B8; --line:#273445; --accent:#5FD3C4; --navy:#141B2B; --tint:#13302E; --warn:#2E2614; --warnInk:#F2C94C; }
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.75; word-break:keep-all; }
+.bar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background:var(--navy); color:#fff; }
+.bar a{ color:#fff; text-decoration:none; font-weight:800; font-size:15px; background:rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; }
+.bar b{ font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar a{ white-space:nowrap; flex:none; }
+.wrap{ max-width:720px; margin:0 auto; padding:16px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px, env(safe-area-inset-left)); }
+h1{ font-size:24px; margin:6px 0 4px; }
+.lede{ color:var(--soft); font-size:14.5px; margin:0 0 16px; }
+.toc{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+.toc b{ display:block; margin-bottom:6px; font-size:14px; }
+.toc a{ display:inline-block; margin:3px 10px 3px 0; color:var(--accent); text-decoration:none; font-size:13.5px; font-weight:700; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 18px 10px; margin-bottom:14px; scroll-margin-top:64px; }
+h2{ font-size:18px; margin:0 0 10px; }
+h3{ font-size:15px; margin:14px 0 4px; }
+p{ margin:0 0 10px; font-size:14.5px; }
+ol,ul{ margin:0 0 10px; padding-left:22px; font-size:14.5px; }
+li{ margin-bottom:5px; }
+.tip{ background:var(--tint); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; }
+.warn{ background:var(--warn); color:var(--warnInk); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; font-weight:600; }
+.k{ display:inline-block; background:var(--tint); border-radius:6px; padding:0 6px; font-weight:700; font-size:13.5px; }
+.foot{ text-align:center; color:var(--soft); font-size:12.5px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="home.html">‹ Dangol</a><b>📘 Dangol Desk Guide</b><a href="dangol_guide.html?lang=ko" style="margin-left:auto">한국어</a></div>
+<div class="wrap">
+<h1>📘 Dangol Desk User Guide</h1>
+<p class="lede">Dangol Desk lets <b>shops and customers ask and answer without phone numbers</b>. Customers just scan the shop’s QR — no sign-up or app install — and owners reply from their phone without giving out a personal number.</p>
+<nav class="toc"><b>Contents</b>
+  <a href="#g">🙋 Customers — ask a shop</a><br>
+  <a href="#o1">1. Sign up · Log in</a><a href="#o2">2. Open your desk</a><a href="#o3">3. Set up your shop</a><a href="#o4">4. QR poster</a><a href="#o5">5. Answering</a><a href="#o6">6. After-hours replies</a>
+  <a href="#p">💳 Pricing</a><a href="#q">⚙️ Settings · More</a>
+</nav>
+
+<section id="g"><h2>🙋 Customers — ask a shop</h2>
+  <ol>
+    <li><b>Scan the QR poster</b> at the counter or door with your phone camera. No sign-up or app needed.</li>
+    <li>Or, on the Dangol first screen, tap <span class="k">🙋 Ask a shop</span> and search by shop name or the <b>6-digit code</b> on the poster.</li>
+    <li>Read the owner’s introduction and FAQ (hours · parking · reservations) first, then ask the owner if you still need to.</li>
+    <li>See replies under “Shops I asked”; shops that replied are marked.</li>
+  </ol>
+  <div class="warn">⚠ Bank account numbers and links trigger a warning, and links are shown as plain text you can’t tap. Always confirm money matters yourself, and report suspicious shops.</div>
+</section>
+
+<section id="o1"><h2>1. Sign up · Log in (owners)</h2>
+  <ul>
+    <li>Tap <span class="k">🧑‍🍳 My shop</span> on the first screen and sign up with a nickname and password (6+ characters). It’s the same account as Garimcall.</li>
+    <li>Please <b>allow</b> notifications so new questions reach your phone.</li>
+  </ul>
+</section>
+
+<section id="o2"><h2>2. Open your desk</h2>
+  <ol>
+    <li>Tap the open-desk button (first 7 days free) and enter the shop name · category (restaurant · café · salon · academy · clinic · store, etc.) · photo · introduction.</li>
+    <li>Find your address with the postcode search and add details, so customers can navigate to you.</li>
+    <li>One account can open up to 3 shops.</li>
+  </ol>
+  <div class="tip">💡 First-time setup takes 3 steps: <b>shop photo · intro → put up the QR poster → send a test question</b>.</div>
+</section>
+
+<section id="o3"><h2>3. Set up your shop</h2>
+  <ul>
+    <li><b>FAQ</b>: write your hours, parking and reservation info so customers see the answers first.</li>
+    <li><b>One-line notice · “Busy now”</b>: a message shown at the top of the customer screen.</li>
+    <li><b>Shop gallery</b>: post new items and menu photos as blocks on the customer screen.</li>
+  </ul>
+</section>
+
+<section id="o4"><h2>4. QR poster</h2>
+  <ul>
+    <li>Print an A4 poster from <span class="k">QR poster</span> on your shop card. On a phone, save it as a PDF and send it to a printer or PC.</li>
+    <li>Put it at the counter, door or on the menu — customers just scan to open your desk.</li>
+  </ul>
+</section>
+
+<section id="o5"><h2>5. Answering</h2>
+  <ul>
+    <li>New questions arrive as notifications, and your shop card shows new questions and open chats. Reply in the <span class="k">Inbox</span> (up to 2,000 characters).</li>
+    <li>Foreign-language questions can be read and answered with the translation helper.</li>
+    <li>Sending photos · videos needs the Practical plan or above; number-free voice · video calls need Practical or Premium.</li>
+  </ul>
+</section>
+
+<section id="o6"><h2>6. After-hours replies</h2>
+  <p>Enter your opening and closing times, and questions that arrive outside them get an automatic reply.</p>
+</section>
+
+<section id="p"><h2>💳 Pricing</h2>
+  <ul>
+    <li>Plans are <b>Basic · Practical · Premium</b> (1 year). The first 7 days are free, and there is no auto-renewal.</li>
+    <li>If you run short this month, buy extra to add to this month’s usage.</li>
+    <li>Customers are always free.</li>
+  </ul>
+</section>
+
+<section id="q"><h2>⚙️ Settings · More</h2>
+  <ul>
+    <li>☀️ Day · 🌙 Night, and <span class="k">EN</span> for English (customer messages stay as written).</li>
+    <li>You can also open and manage your shop from Garimcall “My account → 🏪 Dangol Desk”.</li>
+    <li>You can delete your account inside the app.</li>
+  </ul>
+  <p>More questions? Use 💬 Help center 🙏</p>
+</section>
+<p class="foot">As of December 8, 2026 · Screens and features may change with app updates.<br>WeaveApp Solution · weapps.kr@gmail.com</p>
+</div>
+</body>
+</html>
