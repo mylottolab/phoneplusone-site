@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../ppo_garim_in.js?v=20261202d"></script>
+<script src="../../ppo_garim_in.js?v=20261207a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{var _t=localStorage.getItem("dt_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
@@ -16,10 +16,10 @@
 <script src="dantok_home_mode.js?v=20261122b"></script>
 <script>/* 🚪 2026-11-22 새 첫 화면(시안) — 스위치가 'new' 이면 home.html 로(초대 ?j= 는 그대로 넘김) */
 try { if (window.DANTOK_HOME === 'new') location.replace('home.html' + location.search); } catch (e) {}</script>
-<script src="dt.js?v=20261202b"></script>
+<script src="dt.js?v=20261207a"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
-<script src="dt_pay.js?v=20261117e"></script>
+<script src="dt_pay.js?v=20261204b"></script>
 <style>
 .hero{ background:linear-gradient(135deg,var(--navy),var(--sky)); color:#fff; border-radius:22px; padding:22px 20px; display:flex; flex-direction:column; gap:8px; }
 .hero h1{ margin:0; font-size:24px; line-height:1.3; text-wrap:balance; } .hero p{ margin:0; opacity:.93; font-size:15px; }
@@ -38,6 +38,7 @@ try { if (window.DANTOK_HOME === 'new') location.replace('home.html' + location.
 .ricon{ flex:none; width:46px; height:46px; border-radius:15px; background:var(--tint); display:inline-flex; align-items:center; justify-content:center; font-size:22px; }
 .joincard{ border-color:var(--sun); border-width:2px; }
 .code{ text-transform:uppercase; letter-spacing:4px; font-weight:900; text-align:center; font-size:22px; }
+details.more{ border:1px solid var(--line); border-radius:12px; padding:8px 12px; } details.more summary{ cursor:pointer; font-weight:800; color:var(--sub); font-size:14px; } details.more[open] summary{ margin-bottom:8px; } details.more label{ display:flex; flex-direction:column; gap:6px; }
 </style>
 <script src="dantok_i18n.js?v=20261123c"></script>
 </head>
@@ -108,9 +109,11 @@ $('bNew').onclick = function(){
     '<label>방 이름<input id="nName" maxlength="30" placeholder="예) 우리 가족 · 산악회 · 3반 학부모"></label>' +
     '<label>이 방에서 쓸 내 별명<input id="nNick" maxlength="16" placeholder="예) 큰딸 · 총무 김"></label>' +
     '<label>끝나는 날 (선택)<input id="nEnd" type="date"></label>' +
-    '<label>👑 방장 자리비움 기간 (일)<input id="nAway" type="number" inputmode="numeric" min="7" max="365" value="60"></label>' +
-    '<p class="hint">방장이 장기간 자리 비울 시 다른 분이 방장이 되도록 합니다. 방장 자리비움이 몇 일간 지속될 때 다른 사람이 「방장 맡기」를 누를 수 있게 할까요? 회원분들과 상의해서 입력하세요. (7~365일, 나중에 방장이 바꿀 수 있어요)</p>' +
     '<p class="hint">여행 · 행사처럼 잠깐 쓰는 방이면 끝나는 날을 정하세요. 그날이 지나면 글을 더 쓸 수 없어요.</p>' +
+    /* 🔴 2026-12-07 「방장 자리비움」은 쉬운 말로 바꾸고 「더 정하기」 안에 접어 둠 (그대로 두면 60일) */
+    '<details class="more"><summary>⚙ 더 정하기 (그대로 두셔도 돼요)</summary>' +
+    '<label>👑 방장이 오래 안 들어오면 — 며칠 뒤에 다른 사람이 방장을 맡을 수 있게 할까요?<input id="nAway" type="number" inputmode="numeric" min="7" max="365" value="60"></label>' +
+    '<p class="hint">방장이 이 날수 동안 방에 한 번도 안 들어오면, 다른 분이 ☰ 메뉴의 「방장 맡기」로 방장이 될 수 있어요. 7~365일, 보통은 60일 그대로 두면 됩니다. 나중에 방장이 바꿀 수 있어요.</p></details>' +
     '<p class="hint">처음 7일 무료예요. 그 뒤에는 방장이나 방 사람 누구나 이용권을 사면 계속 쓸 수 있어요.</p>' +
     '<p class="err" id="nErr" hidden></p><button class="btn sun" id="nGo" type="button">방 만들기</button>');
   $('nNick').value = lastNick();
@@ -145,12 +148,14 @@ async function joinCard(code){
   if (!p.ok) { box.innerHTML = '<h2>🔑 초대</h2><p class="err">' + esc(DT.errText(p.error)) + '</p>'; return; }
   if (p.joined) { go(p.id); return; }
   box.innerHTML = '<h2>💬 「' + esc(p.name) + '」에 초대받았어요</h2><p>지금 ' + p.count + '명이 있어요. 전화번호는 필요 없어요.</p>' +
-    (p.full ? '<p class="err">방이 꽉 찼어요.</p>' : '<label>이 방에서 쓸 내 별명<input id="jNick" maxlength="16" placeholder="예) 엄마 · 김OO"></label><p class="err" id="jErr" hidden></p><button class="btn sun" id="jGo" type="button">들어가기</button>');
-  if (p.full) return;
+    (p.full ? '<p class="err">방이 꽉 찼어요.</p>' : p.waiting ? '<p>🚪 들어오기 신청을 보냈어요. 방장 · 부방장이 받아 주면 들어갈 수 있어요.</p>' : '<label>이 방에서 쓸 내 별명<input id="jNick" maxlength="16" placeholder="예) 엄마 · 김OO"></label>' +
+      (p.join_q ? '<label>방장 질문: ' + esc(p.join_q) + '<input id="jAns" maxlength="200"></label>' : '') + (p.approval ? '<p class="hint">이 방은 방장 · 부방장이 받아 줘야 들어갈 수 있어요.</p>' : '') +
+      '<p class="err" id="jErr" hidden></p><button class="btn sun" id="jGo" type="button">' + (p.approval ? '들어오기 신청' : '들어가기') + '</button>');
+  if (p.full || p.waiting) return;
   $('jNick').value = lastNick();
   $('jGo').onclick = async function(){
     var b = this; b.disabled = true; $('jErr').hidden = true;
-    try { var r = await DT.rpc('dt_join', { p_code: code, p_nick: $('jNick').value }); if (!r.ok) throw r.error; keepNick($('jNick').value.trim()); go(r.id); }
+    try { var r = await DT.rpc('dt_join2', { p_code: code, p_nick: $('jNick').value, p_answer: $('jAns') ? $('jAns').value : null }); if (!r.ok && r.error === 'pending') { keepNick($('jNick').value.trim()); b.textContent = '✔ 신청했어요'; $('jErr').textContent = DT.errText('pending'); $('jErr').hidden = false; return; } if (!r.ok) throw r.error; keepNick($('jNick').value.trim()); go(r.id); }
     catch (e) { $('jErr').textContent = DT.errText(e); $('jErr').hidden = false; b.disabled = false; }
   };
 }

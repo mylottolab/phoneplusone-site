@@ -49,6 +49,8 @@
   var css = document.createElement('style');
   css.textContent =
     '.store-btns,.storebtn,[data-ios][data-play],#toBurum{display:none!important}' +
+    /* 🔴 2026-12-07 모임방(단톡방 복사): 스토어 단추 · 다른 휴대폰 방 가져오기 · 예전 첫 화면 · 계정 삭제는 폰플러스원 안에서는 숨김 */
+    (feat === 'room' ? '#dtStore,#bRestore,#backOld,.foot a[href="delete.html"]{display:none!important}' : '') +
     /* 인쇄할 때는 앱의 「화면 폭에 맞춤」을 풀어야 A4 에 스티커가 잘리지 않습니다 */
     '@media print{html:root,html:root>body{max-width:none!important;overflow:visible!important}}' +
     (hasPlan ? '#subReminderBanner{display:none!important}' : '') +
@@ -91,5 +93,16 @@
                        : '💡 폰플러스원 요금제를 먼저 고르시면 바로 쓰실 수 있어요. <a href="' + ROOT + 'ppo_plans.html">요금제 보기</a>';
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addHome); else addHome();
+  /* 🔴 2026-12-07 모임방: 맨 위 「단톡방」 이름을 「모임방」으로 · 아래쪽 「계정 삭제」 앞의 「 · 」도 정리 */
+  function roomName() {
+    if (feat !== 'room') return;
+    var nm = EN ? 'Rooms' : '모임방';
+    var lg = document.querySelector('.top .logo');
+    if (lg) for (var i = 0; i < lg.childNodes.length; i++) { var n = lg.childNodes[i]; if (n.nodeType === 3 && /단톡방|DanTok/i.test(n.nodeValue)) n.nodeValue = nm; }
+    if (/^단톡방|DanTok/.test(document.title)) document.title = nm + (EN ? ' · PhonePlusOne' : ' · 폰플러스원');
+    var d = document.querySelector('.foot a[href="delete.html"]');
+    if (d && d.previousSibling && d.previousSibling.nodeType === 3) d.previousSibling.nodeValue = d.previousSibling.nodeValue.replace(/\s*·\s*$/, '');
+  }
+  function ready() { addHome(); roomName(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
