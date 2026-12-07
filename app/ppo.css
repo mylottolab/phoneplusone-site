@@ -165,3 +165,11 @@ button.gb-tile{border:0;font:inherit;text-align:left;cursor:pointer}
 .gb-row .t b{font-size:16px}
 .gb-row .t span{font-size:12.5px;color:var(--sub)}
 .gb-row .ic{width:44px;height:44px;border-radius:14px;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+
+/* 🔴 2026-12-08 첫 화면 위쪽 단추 — 언어 · 주간/야간 · 로그인/로그아웃 */
+.ppo-top{flex-wrap:wrap}
+.ppo-tools{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+.ppo-tools button{height:34px;min-width:40px;padding:0 11px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.ppo-tools button[data-tool="theme"]{font-size:16px;padding:0 9px}
+.ppo-tools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

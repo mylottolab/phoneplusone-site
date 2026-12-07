@@ -13,6 +13,14 @@
   P.lang = pref === 'en' || (pref && pref !== 'kr' && pref !== 'ko') || (!pref && !/^ko/i.test(navigator.language || 'ko')) ? 'en' : 'ko';
   P.en = P.lang === 'en';
   document.documentElement.lang = P.lang;
+  /* 🔴 2026-12-08 주간 · 야간 — 「나 · 요금」의 모양 설정(alias_theme_v1)과 같은 칸. auto 면 휴대폰 설정을 따름 */
+  P.themeMode = function () { try { var t = JSON.parse(get('alias_theme_v1') || '{}'); return t.mode === 'light' || t.mode === 'dark' ? t.mode : 'auto'; } catch (e) { return 'auto'; } };
+  (function () { var m = P.themeMode(); if (m !== 'auto') document.documentElement.setAttribute('data-theme', m); })();
+  P.isDark = function () {
+    var a = document.documentElement.getAttribute('data-theme');
+    if (a) return a === 'dark';
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  };
 
   /* 글 — [한국어, English] */
   P.S = {
@@ -202,9 +210,48 @@
     var sw = !back || /^ppo_usage\.html$/.test(page);
     h.innerHTML = (back ? '<a class="ppo-back" href="' + P.esc(back) + '" aria-label="' + P.t('back') + '">‹</a>'
                         : (P.en ? '<span class="ppo-mark">PhonePlus<b>+1</b></span>' : '<span class="ppo-mark ko">폰플러스원<b>+1</b></span>')) +
-      (title ? '<h1>' + P.esc(title) + '</h1>' : '') + (sw ? P.modeSwitch('mini') : '');
+      (title ? '<h1>' + P.esc(title) + '</h1>' : '') + (back ? (sw ? P.modeSwitch('mini') : '') : P.tools());
     document.body.prepend(h);
+    if (!back) P.fillTools(h);
   };
+
+  /* 🔴 2026-12-08 첫 화면 위쪽에 늘 — [EN/한국어] [🌙 야간/☀️ 주간] [로그인/로그아웃]
+     (처음 온 분이 설정 화면을 찾지 않아도 바로 바꿀 수 있게. 화면A/B 는 홈 본문의 큰 단추로) */
+  P.tools = function () {
+    var d = P.isDark();
+    return '<div class="ppo-tools">' +
+      '<button type="button" data-tool="lang" aria-label="' + (P.en ? '한국어로 보기' : 'View in English') + '">' + (P.en ? '한국어' : 'EN') + '</button>' +
+      '<button type="button" data-tool="theme" aria-label="' + (d ? (P.en ? 'Day mode' : '주간 화면으로') : (P.en ? 'Night mode' : '야간 화면으로')) + '">' + (d ? '☀️' : '🌙') + '</button>' +
+      '<button type="button" data-tool="acct" hidden></button></div>';
+  };
+  P.fillTools = async function (h) {
+    var b = h.querySelector('[data-tool="acct"]'); if (!b) return;
+    var s = null; try { s = await P.session(); } catch (e) {}
+    b.textContent = s ? P.t('logout') : (P.en ? 'Log in' : '로그인');
+    b.dataset.in = s ? '1' : '';
+    b.hidden = false;
+  };
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-tool]');
+    if (!b) return;
+    var k = b.dataset.tool;
+    if (k === 'lang') {
+      try { await AL.setLang(P.en ? 'kr' : 'en'); } catch (x) { try { localStorage.setItem(LK, P.en ? 'kr' : 'en'); } catch (y) {} }
+      location.reload();
+    } else if (k === 'theme') {
+      var m = P.isDark() ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', m);
+      b.textContent = m === 'dark' ? '☀️' : '🌙';
+      try { var t = AL.readThemeCache(); t.mode = m; await AL.saveTheme(t); }
+      catch (x) { try { var o = JSON.parse(get('alias_theme_v1') || '{}'); o.mode = m; localStorage.setItem('alias_theme_v1', JSON.stringify(o)); } catch (y) {} }
+    } else if (k === 'acct') {
+      if (b.dataset.in) {
+        if (!confirm(AL.t('outAsk'))) return;
+        try { await AL.sb.auth.signOut(); } catch (x) {}
+        location.href = 'ppo_start.html';
+      } else P.needLogin('ppo_start.html');
+    }
+  });
 
   /* 그림형 그림 — 모두 이 파일 안의 SVG (밖에서 불러오지 않음) */
   var HAND = 'M23.6 28.4c2.7 5.3 7 9.6 12.4 12.4l4.1-4.1c.5-.5 1.3-.7 1.9-.4 2.1.7 4.4 1.1 6.7 1.1 1 0 1.9.8 1.9 1.9v6.5c0 1-.8 1.9-1.9 1.9C31.2 47.6 16.4 32.8 16.4 15.3c0-1 .8-1.9 1.9-1.9h6.6c1 0 1.9.8 1.9 1.9 0 2.3.4 4.6 1.1 6.7.2.7 0 1.4-.5 1.9l-3.8 4.5z';
