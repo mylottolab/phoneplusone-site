@@ -48,9 +48,10 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.store-btns,.storebtn,[data-ios][data-play],#toBurum,#appStoreBtns,#backOld{display:none!important}' +   /* 🔴 2026-12-08 스토어 단추 · 예전 첫 화면 (모든 가림 화면) */
+    '.store-btns,.storebtn,[data-ios][data-play],#toBurum,#appStoreBtns,#backOld{display:none!important}' +
+    '#acAcctPill,.bk-acct,#dgAcct{display:none!important}' +   /* 🔴 2026-12-08 각 앱 첫 화면 [로그인/로그아웃] — 폰플러스원 안에서는 폰플러스원 계정을 씀 */   /* 🔴 2026-12-08 스토어 단추 · 예전 첫 화면 (모든 가림 화면) */
     /* 🔴 2026-12-07 모임방(단톡방 복사): 스토어 단추 · 다른 휴대폰 방 가져오기 · 예전 첫 화면 · 계정 삭제는 폰플러스원 안에서는 숨김 */
-    (feat === 'room' ? '#dtStore,#bRestore,#backOld,.foot a[href="delete.html"]{display:none!important}' : '') +
+    (feat === 'room' ? '#dtStore,#bRestore,#backOld,#dtTrialHint,.foot a[href="delete.html"]{display:none!important}' : '') +   /* 무료 7일 안내는 폰플러스원 요금제와 관계없어 숨김 */
     /* 🔴 2026-12-08 내 차(바로카 복사): 스토어 카드 · 로그아웃(연결용 가림 계정)은 폰플러스원 안에서는 숨김 */
     (feat === 'car' ? '#gpBox,#asBox,#out{display:none!important}' : '') +
     /* 인쇄할 때는 앱의 「화면 폭에 맞춤」을 풀어야 A4 에 스티커가 잘리지 않습니다 */

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script src="../../ppo_garim_in.js?v=20261208b"></script>
+<script src="../../ppo_garim_in.js?v=20261208f"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단골창구</title>
@@ -142,6 +142,24 @@
     '<li><span class="k">3</span><span class="t"><b>시험 문의 보내 보기</b><span>손님처럼 한 번 물어보고, 내 폰에 알림이 오는지 확인</span></span></li></ol></section>';
   var ses = null; try { ses = (await sb.auth.getSession()).data.session; } catch (e) {}
   var owner = ses && ses.user && !ses.user.is_anonymous;
+  /* 🔴 2026-12-08 첫 화면 위쪽에 [사장님 로그인] / [로그아웃] — 처음 온 분이 찾기 쉽게(손님은 로그인 없이 그대로) */
+  (function(){
+    var top = document.querySelector('.top'); if (!top || document.getElementById('dgAcct')) return;
+    var en = document.documentElement.lang === 'en';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'dgAcct'; b.setAttribute('data-noi18n', '1');
+    b.style.cssText = 'flex:none;height:38px;padding:0 12px;margin-left:6px;border-radius:999px;border:1.5px solid var(--line,#DCE3DE);background:var(--card,#fff);color:var(--ink,#12302E);font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12)';
+    b.textContent = owner ? (en ? 'Log out' : '로그아웃') : (en ? 'Owner log in' : '사장님 로그인');
+    b.onclick = async function(){
+      if (!owner) { location.href = 'login.html'; return; }
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = en ? 'Tap again' : '한 번 더 누르면 로그아웃'; setTimeout(function(){ b.dataset.sure = ''; b.textContent = en ? 'Log out' : '로그아웃'; }, 4000); return; }
+      try { await sb.auth.signOut(); } catch (e) {}
+      location.reload();
+    };
+    top.appendChild(b);
+    /* EN · 🌙 단추가 나중에 붙으므로 맨 오른쪽으로 다시 옮깁니다 */
+    var last = function(){ if (b.nextSibling) top.appendChild(b); };
+    setTimeout(last, 0); setTimeout(last, 400); window.addEventListener('load', last);
+  })();
   var desks = [];
   if (!owner) {
     body.innerHTML = '<section class="card"><b class="h">우리 가게 문의 창구, 오늘 바로 여세요</b>' +
