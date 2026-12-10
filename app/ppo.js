@@ -59,7 +59,7 @@
     tTopup: ['보충권', 'Top-ups'], tTopupD: ['모자랄 때만', 'Only when needed'], tGiftD: ['요금제 · 통역 선물', 'Plans · interpreting'],
     tInterp: ['마주 보고 통역', 'Face-to-face'], tInterpD: ['13개 언어', '13 languages'],
     tHotline: ['핫라인', 'Hotline'], tHotlineD: ['누르면 바로 그 사람', 'One tap to one person'],
-    tRoom: ['모임방', 'Rooms'], tShop: ['가게 창구', 'Shop desk'], tCar: ['내 차', 'My car'], tQr: ['긴급등록 QR', 'Emergency QR'],
+    tRoom: ['모임방', 'Rooms'], tBang: ['단골방', 'Regulars'], tBangD: ['동네 가게 단골 모임', 'Local shop regulars'], tShop: ['가게 창구', 'Shop desk'], tCar: ['내 차', 'My car'], tQr: ['긴급등록 QR', 'Emergency QR'],
     tRoomD: ['모임 · 동창 단톡방', 'Group chat rooms'], tShopD: ['가게 손님 창구', 'Desk for your shop'], tCarD: ['번호 없이 주차 연락', 'Parking contact, no number'], tQrD: ['차 · 물건 · 아이 비상연락', 'Emergency contact QR'],
     tUsage: ['나 · 요금', 'Me · Plan'], tGift: ['선물', 'Gifts'],
     weaveNo: ['내 위브번호', 'My Weave numbers'], noNumber: ['아직 번호가 없어요', 'No number yet'], getNumber: ['번호 받기', 'Get a number'], getFree: ['필요하면 무료로 받기', 'Get one free if needed'],
@@ -263,6 +263,7 @@
     interp: '<rect x="6" y="10" width="32" height="24" rx="8" fill="#0F766E"/><path d="M14 34l-2 9 9-9z" fill="#0F766E"/><text x="22" y="28" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="900" font-size="15" fill="#FFFFFF">가</text><rect x="26" y="26" width="32" height="24" rx="8" fill="#5EEAD4"/><path d="M50 50l2 8-9-8z" fill="#5EEAD4"/><text x="42" y="44" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#0E1726">A</text>',
     hotline: '<circle cx="32" cy="32" r="25" fill="#FECACA"/><circle cx="32" cy="32" r="18" fill="#DC2626"/><path fill="#FFFFFF" d="M27.3 29.6c1.6 3.1 4.1 5.6 7.2 7.2l2.4-2.4c.3-.3.8-.4 1.1-.2 1.2.4 2.6.6 3.9.6.6 0 1.1.5 1.1 1.1v3.8c0 .6-.5 1.1-1.1 1.1-10.2 0-18.5-8.3-18.5-18.5 0-.6.5-1.1 1.1-1.1h3.8c.6 0 1.1.5 1.1 1.1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1z" transform="translate(-2.5 -2.5)"/>',
     room: '<rect x="5" y="12" width="34" height="22" rx="9" fill="#7C3AED"/><circle cx="15" cy="23" r="2.6" fill="#FFFFFF"/><circle cx="22" cy="23" r="2.6" fill="#FFFFFF"/><circle cx="29" cy="23" r="2.6" fill="#FFFFFF"/><rect x="24" y="30" width="34" height="22" rx="9" fill="#C4B5FD"/><path d="M50 52l3 7-10-7z" fill="#C4B5FD"/><path d="M12 34l-3 7 10-7z" fill="#7C3AED"/>',
+    bang: '<path d="M8 30L32 11l24 19" fill="none" stroke="#C2410C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 28v24a3 3 0 003 3h30a3 3 0 003-3V28L32 14z" fill="#FDBA74"/><rect x="21" y="31" width="22" height="14" rx="5" fill="#FFFFFF"/><path d="M26 45l-2 5 7-5z" fill="#FFFFFF"/><circle cx="27" cy="38" r="1.8" fill="#C2410C"/><circle cx="32" cy="38" r="1.8" fill="#C2410C"/><circle cx="37" cy="38" r="1.8" fill="#C2410C"/>',
     shop: '<rect x="10" y="28" width="44" height="26" rx="3" fill="#FFFFFF" stroke="#BE185D" stroke-width="3"/><path d="M8 16h48l-4 13H12z" fill="#BE185D"/><path d="M20 16l-2 13M32 16v13M44 16l2 13" stroke="#FFFFFF" stroke-width="3"/><rect x="27" y="38" width="10" height="16" rx="2" fill="#F9A8D4"/><rect x="15" y="35" width="8" height="7" rx="1.5" fill="#F9A8D4"/><rect x="41" y="35" width="8" height="7" rx="1.5" fill="#F9A8D4"/>',
     car: '<path d="M8 38l5-13c1-2.6 3.5-4 6.2-4h25.6c2.7 0 5.2 1.4 6.2 4l5 13v9c0 1.7-1.3 3-3 3H11c-1.7 0-3-1.3-3-3z" fill="#CA8A04"/><path d="M16 25h32l3.5 11h-39z" fill="#FEF08A"/><circle cx="19" cy="48" r="5.5" fill="#0E1726"/><circle cx="45" cy="48" r="5.5" fill="#0E1726"/><rect x="25" y="40" width="14" height="6" rx="1.5" fill="#FFFFFF"/>',
     qr: '<path d="M32 6l22 8v16c0 14-9.5 24-22 28C19.5 54 10 44 10 30V14z" fill="#0E7490"/><rect x="20" y="19" width="10" height="10" rx="1.5" fill="#FFFFFF"/><rect x="34" y="19" width="10" height="10" rx="1.5" fill="#FFFFFF"/><rect x="20" y="33" width="10" height="10" rx="1.5" fill="#FFFFFF"/><rect x="23" y="22" width="4" height="4" fill="#0E7490"/><rect x="37" y="22" width="4" height="4" fill="#0E7490"/><rect x="23" y="36" width="4" height="4" fill="#0E7490"/><rect x="34" y="33" width="4" height="4" fill="#FFFFFF"/><rect x="40" y="39" width="4" height="4" fill="#FFFFFF"/><rect x="34" y="39" width="4" height="4" fill="#A5F3FC"/>',
@@ -280,7 +281,7 @@
   };
   P.svg = function (k, size) { return '<svg viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true">' + (P.G[k] || '') + '</svg>'; };
   P.TINT = { voice: '--g-blue', video: '--g-violet', interp: '--g-teal', notify: '--g-yellow', onetime: '--g-pink', storage: '--g-cyan',
-             contacts: '--g-blue', hotline: '--g-red', room: '--g-violet', shop: '--g-pink', car: '--g-yellow', qr: '--g-cyan',
+             contacts: '--g-blue', hotline: '--g-red', room: '--g-violet', bang: '--g-orange', shop: '--g-pink', car: '--g-yellow', qr: '--g-cyan',
              number: '--g-gray', gift: '--g-orange', topup: '--g-green', plan: '--g-gray', settings: '--g-gray', lang: '--g-teal', out: '--g-red' };
   /* 그림형 남은 양: 둥근 게이지 + 큰 숫자 */
   P.meterB = function (key, m) {

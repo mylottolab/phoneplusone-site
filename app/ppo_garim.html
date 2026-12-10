@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1726">
-<link rel="stylesheet" href="ppo.css?v=20261208t">
+<link rel="stylesheet" href="ppo.css?v=20261210a">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <title>폰플러스원</title>
 </head>
 <body>
 <!-- 🔗 2026-12-02 폰플러스원 → 가림 화면 다리
-     ppo_garim.html?go=room|shop|car|qr[&to=gr/…]
+     ppo_garim.html?go=room|shop|car|qr|bang[&to=gr/…]
      ① 부름 로그인으로 확인서(ppo-garim-ticket, 부름 서버) ② 가림 짝 계정 로그인(ppo-garim-login, 가림 서버)
      ③ 가림 로그인을 이 기기에 저장 ④ 가림 프로필이 없으면 만들기 ⑤ 해당 화면으로 -->
 <main class="ppo" style="min-height:70vh;justify-content:center;align-items:center;text-align:center">
@@ -31,11 +31,11 @@
   $('msg').textContent = T.wait;
   var GURL = 'https://qmwaraittiurkynszjts.supabase.co';
   var GANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y';
-  var ENTRY = { room: 'gr/room/index.html', shop: 'gr/shop/index.html', car: 'gr/car/index.html', qr: 'gr/qr/aliascall_registration_mockup.html' };
+  var ENTRY = { room: 'gr/room/index.html', shop: 'gr/shop/index.html', car: 'gr/car/index.html', qr: 'gr/qr/aliascall_registration_mockup.html', bang: 'gr/bang/index.html' };
   var q = new URLSearchParams(location.search), go = q.get('go'), to = q.get('to') || '';
   if (!ENTRY[go]) { location.replace('ppo_start.html'); return; }
   if (to.indexOf('gr/' + go + '/') !== 0 || /\/\/|:|\.\./.test(to)) to = ENTRY[go];
-  var GKEY = go === 'room' ? 'dantok-auth' : 'sb-qmwaraittiurkynszjts-auth-token';
+  var GKEY = go === 'room' ? 'dantok-auth' : go === 'bang' ? 'dangolbang-auth' : 'sb-qmwaraittiurkynszjts-auth-token';
 
   function fail(why) {
     $('ic').textContent = '⚠️'; $('msg').textContent = T.fail; $('sub').textContent = why || '';

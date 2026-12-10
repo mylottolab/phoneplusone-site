@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1726">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="ppo.css?v=20261208t">
+<link rel="stylesheet" href="ppo.css?v=20261210a">
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261208g"></script>
-<script src="ppo.js?v=20261208t"></script>
+<script src="ppo.js?v=20261210a"></script>
 <title>폰플러스원</title>
 </head>
 <body>
@@ -25,7 +25,7 @@
   if (!s) {
     /* 🔴 2026-12-07 가입 전에도 무엇을 할 수 있는지 보이게 — 기능 타일 미리보기(누르면 가입 · 로그인으로) */
     var G = [['📞', 'tCall', 'tCallD', 'voice'], ['👤', 'tContacts', 'tContactsD', 'contacts'], ['🌐', 'tInterp', 'tInterpD', 'interp'], ['📟', 'tHotline', 'tHotlineD', 'hotline'],
-             ['💬', 'tRoom', 'tRoomD', 'room'], ['🏪', 'tShop', 'tShopD', 'shop'], ['🚗', 'tCar', 'tCarD', 'car'], ['🛟', 'tQr', 'tQrD', 'qr']];
+             ['💬', 'tRoom', 'tRoomD', 'room'], ['🏠', 'tBang', 'tBangD', 'bang'], ['🏪', 'tShop', 'tShopD', 'shop'], ['🚗', 'tCar', 'tCarD', 'car'], ['🛟', 'tQr', 'tQrD', 'qr']];
     var prev = PPO.mode === 'b'
       ? '<div class="gb-grid">' + G.map(function (x) { return PPO.tileB('#login', x[3], t(x[1]), t(x[2]), false).replace(/^<(a|button) /, '<$1 data-login="1" '); }).join('') + '</div>'
       : '<div class="tiles">' + G.map(function (x) { return '<a class="tile" href="#" data-login="1"><span class="ic">' + PPO.svg(x[3] === 'call' ? 'voice' : x[3], 30) + '</span><b>' + t(x[1]) + '</b><span class="d">' + t(x[2]) + '</span></a>'; }).join('') + '</div>';
@@ -78,7 +78,7 @@
 
   var T = [
     ['wafa_dial.html', 'voice', 'tCall', 'tCallD'], ['alias_contacts.html', 'contacts', 'tContacts', 'tContactsD'], ['interp_face.html', 'interp', 'tInterp', 'tInterpD'],
-    ['nureum.html?list=1', 'hotline', 'tHotline', 'tHotlineD'], ['ppo_garim.html?go=room', 'room', 'tRoom', 'tRoomD'], ['ppo_garim.html?go=shop', 'shop', 'tShop', 'tShopD'],
+    ['nureum.html?list=1', 'hotline', 'tHotline', 'tHotlineD'], ['ppo_garim.html?go=room', 'room', 'tRoom', 'tRoomD'], ['ppo_garim.html?go=bang', 'bang', 'tBang', 'tBangD'], ['ppo_garim.html?go=shop', 'shop', 'tShop', 'tShopD'],
     ['ppo_garim.html?go=car', 'car', 'tCar', 'tCarD'], ['ppo_garim.html?go=qr', 'qr', 'tQr', 'tQrD'], ['ppo_topup.html', 'topup', 'tTopup', 'tTopupD'],
   ];
 
@@ -102,6 +102,7 @@
     ['interp_face.html', 'interp', 'tInterp', 'tInterpD', '--g-teal'],
     ['nureum.html?list=1', 'hotline', 'tHotline', 'tHotlineD', '--g-red'],
     ['ppo_garim.html?go=room', 'room', 'tRoom', 'tRoomD', '--g-violet'],
+    ['ppo_garim.html?go=bang', 'bang', 'tBang', 'tBangD', '--g-orange'],
     ['ppo_garim.html?go=shop', 'shop', 'tShop', 'tShopD', '--g-pink'],
     ['ppo_garim.html?go=car', 'car', 'tCar', 'tCarD', '--g-yellow'],
     ['ppo_garim.html?go=qr', 'qr', 'tQr', 'tQrD', '--g-cyan'],

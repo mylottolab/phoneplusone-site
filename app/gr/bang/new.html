@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261210a"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var _t=localStorage.getItem("dgb_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<title>단골방 만들기 — 단골방</title>
+<meta name="theme-color" content="#C2410C">
+<link rel="icon" href="icon.svg">
+<!-- 🏠 단골방 만들기: 「혹시 이 방인가요?」 중복 확인 → 가게 정보 · 주소 검색 · 가게 대표번호 · 내 닉네임 → 단골손님(2주 무료) / 사장님(이용권 결제 뒤 열림). 2026-12-10 -->
+<link rel="stylesheet" href="dgb.css?v=20261210g">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="dgb.js?v=20261210g"></script>
+<style>
+.dup{ background:var(--accBg); border:1px solid var(--accLine); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.dup a{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:var(--card); text-decoration:none; color:var(--ink); }
+.dup a span:last-child{ color:var(--acc); font-weight:800; font-size:13px; flex:none; }
+#postBox{ border:1px solid var(--line); border-radius:12px; overflow:hidden; height:420px; }
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="top">
+    <a class="iconbtn" href="./" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <b style="font-size:19px">단골방 만들기</b><span class="sp"></span><span id="themeSlot"></span>
+  </header>
+
+  <div class="dup" id="dup" hidden><b style="font-size:14px">혹시 이 방인가요? <span class="hint" style="display:inline">가게 하나에 방은 하나예요</span></b><div id="dupList" class="list"></div></div>
+
+  <label>가게 이름<input id="name" maxlength="40" placeholder="간판에 적힌 이름"></label>
+  <label>업종<select id="cat"><option value="">고르기</option></select></label>
+  <label>소재지
+    <span class="row"><input id="addr" readonly placeholder="주소 검색을 눌러 고르기"><button class="btn dark" type="button" id="findAddr" style="flex:none;min-height:46px;padding:0 14px;font-size:14px">주소 검색</button></span>
+  </label>
+  <div id="postBox" hidden></div>
+  <label>가게 전화번호
+    <input id="phone" inputmode="tel" maxlength="16" placeholder="예: 031-123-4567">
+    <span class="hint" style="font-weight:400">간판 · 지도에 나온 가게 대표번호만 적어 주세요. 개인 휴대폰 번호는 안 됩니다. 사장님이 오시기 전까지는 방에 보이지 않아요.</span>
+  </label>
+  <label>이 방에서 쓸 내 닉네임<input id="nick" maxlength="12" placeholder="2~12자 (예: 수성동떡볶이)"></label>
+
+  <div class="seg" id="who">
+    <button type="button" data-w="guest" class="on">단골손님이에요<small>2주 무료</small></button>
+    <button type="button" data-w="owner">이 가게 사장이에요<small>이용권 결제 뒤 열림</small></button>
+  </div>
+  <p class="hint" id="whoHint">무료 방은 한 사람당 한 번만 열 수 있어요. 열고 나서 사장님께 꼭 알려 주세요!</p>
+
+  <button class="btn" type="button" id="go">2주 무료로 방 열기</button>
+  <p class="err" id="err" hidden></p>
+</div>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+(function(){
+  var D = DGB, who = 'guest', area = '', t = null;
+  D.themeBtn(D.$('themeSlot'));
+  D.$('cat').innerHTML += D.CATS.map(function(c){ return '<option>' + D.esc(c) + '</option>'; }).join('');
+  D.$('who').querySelectorAll('[data-w]').forEach(function(b){ b.onclick = function(){
+    who = b.getAttribute('data-w'); D.$('who').querySelectorAll('[data-w]').forEach(function(x){ x.classList.toggle('on', x === b); });
+    D.$('go').textContent = who === 'owner' ? '사장님으로 방 만들기' : '2주 무료로 방 열기';
+    D.$('whoHint').textContent = who === 'owner' ? '방을 만든 뒤 이용권(1년 9,900원)을 결제하면 바로 열리고 「사장님」 표시가 붙어요. 결제는 단골방 앱에서 할 수 있어요.' : '무료 방은 한 사람당 한 번만 열 수 있어요. 열고 나서 사장님께 꼭 알려 주세요!';
+  }; });
+  D.$('findAddr').onclick = function(){
+    if (!window.daum || !daum.Postcode) return D.toast('주소 검색을 불러오지 못했어요. 새로 고친 뒤 다시 눌러 주세요.');
+    var box = D.$('postBox'); box.hidden = false;
+    new daum.Postcode({ oncomplete: function(d){
+      D.$('addr').value = d.roadAddress || d.jibunAddress || d.address;
+      area = [d.sigungu || d.sido, d.roadname || d.bname].filter(Boolean).join(' ');
+      box.hidden = true; dupes();
+    }, width: '100%', height: '100%' }).embed(box);
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  async function dupes(){
+    var n = D.$('name').value.trim(), a = D.$('addr').value.trim(), p = D.$('phone').value.trim();
+    if (!(n && a) && p.replace(/\D/g, '').length < 8) { D.$('dup').hidden = true; return; }
+    try {
+      var list = await D.rpc('dgb_dupes', { p_name: n, p_addr: a, p_phone: p }, true);
+      D.$('dup').hidden = !list.length;
+      D.$('dupList').innerHTML = list.map(function(x){ return '<a href="room.html?r=' + x.room + '"><span><b>' + D.esc(x.name) + '</b><br><span class="hint">' + D.esc(x.area) + ' · 단골 ' + x.members + '명' + (x.owner ? '' : ' · 사장님 미확인') + (x.same_phone ? ' · 같은 전화번호' : '') + '</span></span><span>이 방으로 가기</span></a>'; }).join('');
+    } catch (e) {}
+  }
+  ['name', 'phone'].forEach(function(id){ D.$(id).addEventListener('input', function(){ clearTimeout(t); t = setTimeout(dupes, 400); }); });
+  function err(m){ D.$('err').textContent = m; D.$('err').hidden = !m; if (m) D.toast(m); }
+  D.$('go').onclick = async function(){
+    err('');
+    var p = { name: D.$('name').value.trim(), category: D.$('cat').value, addr: D.$('addr').value.trim(), area: area, phone: D.$('phone').value.trim(), nick: D.$('nick').value.trim(), as_owner: who === 'owner' };
+    if (!p.name) return err(D.ERR.name); if (!p.category) return err(D.ERR.category); if (!p.addr) return err(D.ERR.addr);
+    if (p.phone.replace(/\D/g, '').length < 8) return err(D.ERR.phone); if (p.nick.length < 2) return err(D.ERR.nick_len);
+    var b = this; b.disabled = true;
+    try {
+      await D.ensureAge();
+      var r = await D.rpc('dgb_room_create', { p: p });
+      if (!r.ok) { if (r.error === 'exists' && r.room) { D.toast(D.ERR.exists); setTimeout(function(){ location.href = 'room.html?r=' + r.room; }, 900); return; } return err(D.errText(r.error)); }
+      if (p.as_owner) { try { var pp = await D.rpc('dgb_ppo_info'); if (pp && pp.ppo) { var o = await D.rpc('dgb_ppo_owner', { p_room: r.room }); if (o && !o.ok) D.toast(D.errText(o.error)); } } catch (e) {} }   // 폰플러스원 요금제 사장님은 결제 없이 바로 사장님
+      location.href = 'room.html?r=' + r.room + '&new=1';
+    } catch (e) { err(D.errText(e)); } finally { b.disabled = false; }
+  };
+})();
+</script>
+</body>
+</html>

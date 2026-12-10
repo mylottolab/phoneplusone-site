@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261210a"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var _t=localStorage.getItem("dgb_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<title>계정 삭제 — 단골방</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="dgb.css?v=20261210g">
+<style>.doc h1{font-size:22px;margin:0}.doc h2{font-size:16px;margin:18px 0 4px}.doc p,.doc li{font-size:14.5px;color:var(--sub);margin:4px 0}.doc ul{padding-left:20px;margin:4px 0}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0;display:flex;flex-direction:column;gap:10px}
+.box label{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-size:15px;color:var(--ink)} .box label input{width:auto;margin-top:4px}
+.danger{background:#C0392B;color:#fff;border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:800;cursor:pointer} .danger:disabled{opacity:.45;cursor:default}
+.errline{color:#C0392B;font-size:14px}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="dgb.js?v=20261210g"></script>
+</head>
+<body>
+<div class="w doc">
+<header class="top"><a class="iconbtn" href="./" aria-label="처음으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><b>단골방</b></header>
+<h1>단골방 계정 삭제</h1>
+<p>계정을 지우면 아래 일이 바로 일어나고, 되돌릴 수 없습니다.</p>
+<ul>
+<li>들어가 있던 모든 방에서 나갑니다.</li>
+<li>방마다 쓰던 닉네임과 프로필 사진이 지워지고, 내가 쓴 글은 「탈퇴한 단골」로 보입니다.</li>
+<li>내가 보낸 쪽지는 가려지고, 알림 · 차단 목록 · 만 14세 확인 기록이 지워집니다.</li>
+<li>사장님이었다면 그 가게 방의 사장님 자리가 비워집니다. 방과 이용권 기간은 단골들을 위해 그대로 남습니다.</li>
+<li>남은 이용권 · 보충권은 돌려드리지 않습니다. 결제 기록은 전자상거래법에 따라 5년, 위치정보 이용 사실 확인자료는 위치정보법에 따라 6개월 보관한 뒤 지웁니다.</li>
+</ul>
+<div class="box" id="out"><p>확인하는 중…</p></div>
+<h2>계정은 두고 일부만 지우기</h2>
+<ul>
+<li><b>한 방의 내 기록</b>: 방 안 ☰ 메뉴 → 「내 설정」 → 「방 나가기」.</li>
+<li><b>닉네임 · 알림</b>: 방 안 ☰ 메뉴 → 「내 설정」에서 바꾸거나 끄기.</li>
+<li><b>내가 쓴 글</b>: 방에서 내 글을 눌러 「내 글 지우기」.</li>
+<li>그 밖의 삭제 요청: <b>weapps.kr@gmail.com</b> 으로 보내 주시면 7일 안에 처리해 드려요.</li>
+</ul>
+<p class="foot"><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a> · <a href="location-terms.html">위치정보 이용약관</a><br>위브앱솔루션 · 대표 이미화 · 사업자등록번호 206-08-71754<br>경기도 수원시 권선구 수성로47 10동 501호 · 010-9237-9042 · weapps.kr@gmail.com</p>
+</div>
+<script>
+(async function(){
+  var D = window.DGB, $ = D.$, s = null;
+  try { s = (await D.sb.auth.getSession()).data.session; } catch (e) {}
+  if (!s) {   /* 계정을 새로 만들지 않음 */
+    $('out').innerHTML = '<p>이 기기(이 브라우저)에는 단골방 계정이 없어요. 앱에서 쓰셨다면 단골방 앱의 첫 화면 아래 「계정 삭제」를 눌러 주세요.</p>';
+    return;
+  }
+  $('out').innerHTML = '<label><input type="checkbox" id="ok"> 위 내용을 확인했고, 단골방 계정을 지웁니다.</label>' +
+    '<button class="danger" id="go" type="button" disabled>계정 지우기</button><p class="errline" id="err" hidden></p>';
+  $('ok').onchange = function(){ $('go').disabled = !this.checked; };
+  $('go').onclick = async function(){
+    var b = this; b.disabled = true; b.textContent = '지우는 중…'; $('err').hidden = true;
+    try {
+      var f = await D.rpc('dgb_forget_me'); if (!f || !f.ok) throw new Error((f && f.error) || 'fail');
+      if (f.paths && f.paths.length) { try { await D.sb.storage.from('dangolbang').remove(f.paths); } catch (x) {} }
+      try { if (window.DGBApp && DGBApp.pushOff) DGBApp.pushOff(); } catch (x) {}
+      s = (await D.sb.auth.getSession()).data.session;
+      var r = await fetch(D.URL + '/functions/v1/self-delete-account', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: D.KEY }, body: JSON.stringify({ reason: 'dangolbang' }) });
+      var d = {}; try { d = await r.json(); } catch (x) {}
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      try { await D.sb.auth.signOut(); } catch (x) {}
+      try { Object.keys(localStorage).forEach(function(k){ if (/^dgb|dangolbang/.test(k)) localStorage.removeItem(k); }); } catch (x) {}
+      $('out').innerHTML = '<p><b>계정을 지웠습니다.</b> 그동안 단골방을 써 주셔서 고맙습니다.</p><a href="./">처음 화면으로</a>';
+    } catch (e) {
+      $('err').textContent = '지우지 못했어요. 잠시 뒤에 다시 해 주세요. (' + (e.message || e) + ')'; $('err').hidden = false;
+      b.disabled = false; b.textContent = '계정 지우기';
+    }
+  };
+})();
+</script>
+</body>
+</html>

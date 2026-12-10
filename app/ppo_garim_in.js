@@ -1,6 +1,6 @@
 /* =====================================================================
    폰플러스원 안에서 여는 가림 화면 공통 (2026-12-02)
-   app/gr/<room|shop|car|qr>/ 아래 모든 화면 <head> 맨 앞에 sync_garim.py 가 넣어 줍니다.
+   app/gr/<room|shop|car|qr|bang>/ 아래 모든 화면 <head> 맨 앞에 sync_garim.py 가 넣어 줍니다.
    ① 가림 로그인이 없거나 · 다른 폰플러스원 사람 것이거나 · 12시간이 지났으면 → ppo_garim.html 로 (확인서 → 짝 계정 로그인)
    ② 결제 · 이용권 화면으로 가는 단추는 폰플러스원 요금제(ppo_plans.html)로 돌립니다 (각 앱의 스토어 상품은 PPO 앱에 없음)
    ③ 왼쪽 아래 「‹ 폰플러스원」 단추로 언제든 홈으로
@@ -8,11 +8,11 @@
 (function () {
   'use strict';
   window.PPO_GARIM = true;
-  var m = location.pathname.match(/\/gr\/(room|shop|car|qr)\//);
+  var m = location.pathname.match(/\/gr\/(room|shop|car|qr|bang)\//);
   if (!m) return;
   var feat = m[1];
   var ROOT = location.pathname.slice(0, location.pathname.indexOf('/gr/') + 1);   // …/app/
-  var GKEY = feat === 'room' ? 'dantok-auth' : 'sb-qmwaraittiurkynszjts-auth-token';
+  var GKEY = feat === 'room' ? 'dantok-auth' : feat === 'bang' ? 'dangolbang-auth' : 'sb-qmwaraittiurkynszjts-auth-token';
   var BKEY = 'sb-azredlrnvsssfjytaotb-auth-token';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function uid(k) { try { var s = JSON.parse(get(k) || 'null'); return s && s.user ? s.user.id : null; } catch (e) { return null; } }
@@ -54,6 +54,10 @@
     (feat === 'room' ? '#dtStore,#bRestore,#backOld,#dtTrialHint,.foot a[href="delete.html"]{display:none!important}' : '') +   /* 무료 7일 안내는 폰플러스원 요금제와 관계없어 숨김 */
     /* 🔴 2026-12-08 내 차(바로카 복사): 스토어 카드 · 로그아웃(연결용 가림 계정)은 폰플러스원 안에서는 숨김 */
     (feat === 'car' ? '#gpBox,#asBox,#out{display:none!important}' : '') +
+    /* 🏠 2026-12-10 단골방: 계정 삭제는 폰플러스원 계정 화면에서 · 바탕화면 바로가기는 앱 안에서 안 되므로 숨김 */
+    (feat === 'bang' ? 'a[href="delete.html"],#pinBtn,[data-a="pin"]{display:none!important}' : '') +
+    /* 가게 창구 바로가기 단추도 앱 안에서는 숨김(손님용 app/dangol.html 에서만) */
+    (feat === 'shop' ? '#pinShop{display:none!important}' : '') +
     /* 인쇄할 때는 앱의 「화면 폭에 맞춤」을 풀어야 A4 에 스티커가 잘리지 않습니다 */
     '@media print{html:root,html:root>body{max-width:none!important;overflow:visible!important}}' +
     (hasPlan ? '#subReminderBanner{display:none!important}' : '') +

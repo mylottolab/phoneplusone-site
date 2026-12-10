@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../ppo_garim_in.js?v=20261210a"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var _t=localStorage.getItem("dgb_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<title>단골방 — 우리 동네 가게 단골 모임</title>
+<meta name="description" content="동네 가게를 가운데 두고 사장님과 단골이 모이는 방. 특가 · 주문 · 번호 없는 통화. 손님이 먼저 열면 2주 무료.">
+<meta name="theme-color" content="#C2410C">
+<meta property="og:title" content="단골방 — 우리 동네 가게 단골 모임"><meta property="og:description" content="사장님 특가 · 바로 주문 · 번호 없는 통화"><meta property="og:url" content="https://dangolbang.kr/">
+<link rel="icon" href="icon.svg">
+<!-- 🏠 단골방 첫 화면: 가게 이름 · 동네 · 업종으로 찾기, 내 단골방, 단골방 만들기. 서버 = 가림 프로젝트(37_dangolbang.sql). 2026-12-10 -->
+<link rel="stylesheet" href="dgb.css?v=20261210g">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="dgb.js?v=20261210g"></script>
+<style>
+.search{ display:flex; flex-direction:row; align-items:center; gap:8px; height:50px; padding:0 14px; border-radius:14px; background:var(--card); border:1.5px solid var(--ink); }
+.search input{ border:0; padding:0; background:transparent; outline:none; }
+.chips{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; } .chips::-webkit-scrollbar{ display:none; }
+.chips .pill{ flex:none; }
+.lead{ margin:0; color:var(--sub); font-size:14px; }
+.mine{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; } .mine::-webkit-scrollbar{ display:none; }
+.mine a{ flex:none; min-width:140px; padding:10px 12px; border-radius:14px; background:var(--accBg); text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:1px; }
+.mine a b{ font-size:14px; } .mine a span{ font-size:12px; color:var(--mute); }
+.cta{ position:sticky; bottom:0; padding:10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(transparent, var(--bg) 22%); display:flex; flex-direction:column; gap:4px; }
+.empty{ text-align:center; color:var(--mute); font-size:14px; padding:18px 8px; }
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="top">
+    <a class="logo" href="./"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M3 10l9-6 9 6v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i>단골방</a>
+    <span class="sp"></span><a class="iconbtn" href="dm.html" id="dmBtn" aria-label="쪽지함" style="position:relative"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span id="dmN" hidden style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:var(--accInk);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px"></span></a><span id="themeSlot"></span>
+  </header>
+  <p class="lead">우리 동네 단골들이 모인 가게 방을 찾아보세요.</p>
+  <label class="search" aria-label="가게 이름 · 동네 · 업종으로 찾기">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="가게 이름 · 동네 · 업종 (예: 행복분식 권선)" autocomplete="off" enterkeyhint="search">
+  </label>
+  <div class="chips" id="chips"></div>
+
+  <section id="mineBox" hidden><div class="sec">내 단골방</div><div class="mine" id="mine"></div></section>
+
+  <div class="sec" id="resTitle">단골방</div>
+  <div class="list" id="list"><div class="empty">불러오는 중…</div></div>
+
+  <div class="cta">
+    <a class="btn" href="new.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>단골방 만들기</a>
+    <p class="hint" style="text-align:center">찾는 가게 방이 없나요? 단골손님도 만들 수 있어요 · 2주 무료</p>
+  </div>
+  <p class="foot"><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a> · <a href="location-terms.html">위치정보 이용약관</a> · <a href="delete.html">계정 삭제</a><br><span id="biz"></span></p>
+</div>
+<script>
+(function(){
+  var D = DGB, cat = null, near = null, timer = null;
+  D.themeBtn(D.$('themeSlot')); D.$('biz').innerHTML = D.BIZ;
+  var PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  function chips(){
+    D.$('chips').innerHTML = '<button type="button" class="pill loc" data-near="1">' + PIN + (near ? '내 주변 켜짐' : '내 주변') + '</button>' +
+      '<button type="button" class="pill' + (cat ? '' : ' on') + '" data-c="">전체</button>' +
+      D.CATS.map(function(c){ return '<button type="button" class="pill' + (cat === c ? ' on' : '') + '" data-c="' + D.esc(c) + '">' + D.esc(c) + '</button>'; }).join('');
+    D.$('chips').querySelectorAll('[data-c]').forEach(function(b){ b.onclick = function(){ cat = b.getAttribute('data-c') || null; chips(); load(); }; });
+    D.$('chips').querySelector('[data-near]').onclick = nearMe;
+  }
+  function row(x){
+    var tag = x.owner ? '<span class="tag own">사장님</span>' : '<span class="tag no">사장님 미확인</span>';
+    var st = x.state === 'trial' ? ' · 무료 기간' : x.state === 'locked' ? ' · 잠긴 방' : x.state === 'wait_pay' ? ' · 준비 중' : x.state === 'blocked' ? ' · 멈춘 방' : '';
+    return '<a class="shop" href="room.html?r=' + x.room + '"><div class="photo">' + D.photo(x.photo, x.name) + '</div><div class="mid">' +
+      '<div class="nm"><b>' + D.esc(x.name) + '</b>' + tag + (x.deals ? '<span class="tag found">특가 ' + x.deals + '</span>' : '') + '</div>' +
+      '<div class="area">' + D.esc(x.area) + (x.km != null ? ' · ' + x.km + 'km' : '') + '</div>' +
+      '<div class="meta">' + D.esc(x.category) + ' · 단골 ' + x.members + '명' + (x.medals ? ' · 훈장 단골 ' + x.medals + '명' : '') + st + '</div></div></a>';
+  }
+  async function load(){
+    var q = D.$('q').value.trim();
+    try {
+      var list = await D.rpc('dgb_search', { p_q: q, p_category: cat, p_lat: near && near.lat, p_lng: near && near.lng, p_limit: 40 }, true);
+      var same = {}; list.forEach(function(x){ same[x.name] = (same[x.name] || 0) + 1; });
+      var dup = q && list.length > 1 && Object.keys(same).some(function(k){ return same[k] > 1; });
+      D.$('resTitle').textContent = (q || cat ? '찾은 단골방 ' + list.length + '곳' : near ? '내 주변 단골방' : '단골방') + (dup ? ' · 이름이 같으면 소재지로 구별하세요' : '');
+      D.$('list').innerHTML = list.length ? list.map(row).join('') : '<div class="empty">' + (q || cat ? '찾는 가게 방이 아직 없어요.<br>단골손님이 먼저 열어 보세요!' : '아직 열린 단골방이 없어요. 첫 방을 열어 보세요!') + '</div>';
+    } catch (e) { D.$('list').innerHTML = '<div class="empty">' + D.esc(D.errText(e)) + '</div>'; }
+  }
+  async function mine(){
+    try {
+      var s = (await D.sb.auth.getSession()).data.session; if (!s) return;
+      D.rpc('dgb_dm_list').then(function(l){ var n = l.reduce(function(a, x){ return a + (x.unread || 0); }, 0); D.$('dmN').textContent = n; D.$('dmN').hidden = !n; }, function(){});
+      var list = await D.rpc('dgb_my_rooms');
+      D.$('mineBox').hidden = !list.length;
+      D.$('mine').innerHTML = list.map(function(x){ return '<a href="room.html?r=' + x.room + '"><b>' + D.esc(x.name) + '</b><span>' + D.esc(x.area) +
+        (x.unread ? ' · 새 글 ' + x.unread : x.deals ? ' · 특가 ' + x.deals : '') + '</span></a>'; }).join('');
+    } catch (e) {}
+  }
+  async function nearMe(){
+    if (near) { near = null; chips(); return load(); }
+    try {
+      var me = await D.rpc('dgb_me_set', {});
+      if (!me.loc_enabled) return D.toast('「내 주변」은 위치기반서비스 신고가 끝나면 열려요. 지금은 동네 이름으로 찾아 주세요.');
+      if (!me.loc_agree) {
+        var ok = await new Promise(function(res){
+          var s = D.sheet('<h3>내 주변 단골방 찾기</h3><p class="hint">가까운 가게 방을 찾을 때만 휴대폰 위치를 씁니다. 위치는 저장하지 않고, 썼다는 기록만 남깁니다.</p>' +
+            '<label class="chk"><input type="checkbox" id="la"><span><a href="location-terms.html" target="_blank">위치정보 이용약관</a>에 동의합니다</span></label><button class="btn own" type="button" id="lgo">동의하고 찾기</button>');
+          s.el.querySelector('#lgo').onclick = async function(){ if (!s.el.querySelector('#la').checked) return D.toast('약관에 체크해 주세요.'); try { await D.rpc('dgb_me_set', { p_loc_agree: true }); s.close(); res(true); } catch (e) { D.toast(D.errText(e)); } };
+        });
+        if (!ok) return;
+      }
+      if (!navigator.geolocation) return D.toast('이 휴대폰에서는 위치를 쓸 수 없어요.');
+      navigator.geolocation.getCurrentPosition(function(p){ near = { lat: p.coords.latitude, lng: p.coords.longitude }; chips(); load(); },
+        function(){ D.toast('위치를 받지 못했어요. 동네 이름으로 찾아 주세요.'); }, { timeout: 10000, maximumAge: 60000 });
+    } catch (e) { D.toast(D.errText(e)); }
+  }
+  D.$('q').addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(load, 300); });
+  chips(); load(); mine();
+})();
+</script>
+</body>
+</html>
