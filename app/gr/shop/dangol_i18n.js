@@ -178,6 +178,7 @@
     ["글 문의 · 답장 · 공지 · 자동 안내 + 📷 사진 · 🎬 짧은 동영상 + 📞 번호 없는 통화", "Text inquiries · replies · notices · auto replies + 📷 photos · 🎬 short videos + 📞 calls without numbers"],
     ["💾 사진 · 동영상 보관", "💾 Photo · video storage"],
     ["월 60분", "60 min / month"],
+    ["💾 보관 = 손님과 주고받는 사진 · 동영상을 담아 두는 공간 (1GB ≈ 사진 3,000장 · 30초 동영상 100개)", "💾 Storage = space for the photos · videos you exchange with customers (1GB ≈ 3,000 photos · 100 30-second videos)"],
     ["월 600분", "600 min / month"],
     ["월 10분", "10 min / month"],
     ["월 50분", "50 min / month"],
