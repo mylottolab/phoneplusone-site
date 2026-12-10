@@ -164,7 +164,7 @@
   if (!owner) {
     body.innerHTML = '<section class="card"><b class="h">우리 가게 문의 창구, 오늘 바로 여세요</b>' +
       '<p>가게 사진과 짧은 소개만 올리면 끝. 손님은 계산대의 QR을 찍고 앱 설치 없이 사장님께 묻습니다. 사장님 번호는 드러나지 않아요.</p>' +
-      '<div class="price"><b>1년 9,900원</b><span>· 처음 7일 무료</span></div>' +
+      '<div class="price"><b>1년 9,900원</b><span>· 처음 7일 무료</span></div><p style="font-size:13px;margin:4px 0 0">기본형: 한 달 음성 통화 60분 · 영상 통화 10분 · 사진·동영상 보관 1GB (실용형 19,800원: 600분 · 50분 · 3GB / 프리미엄형 33,000원: 600분 · 100분 · 6GB)</p>' +
       '<a class="btn c" href="login.html">우리 가게 단골창구 열기 — 7일 무료</a><a class="btn g" href="login.html">이미 계정이 있어요 · 로그인</a></section>' + steps;
   } else {
     try { desks = await rpc('dg_owner_desks'); } catch (e) { desks = null; }
