@@ -9,14 +9,39 @@
 <meta name="theme-color" content="#C2410C">
 <link rel="icon" href="icon.svg">
 <!-- 🏠 단골방 안: 가게 프로필 · 특가 띠(1~5, 가운데) · 대화 · 주문(공개/비공개 — 비공개는 남에게 ???) · 주문 응답 · 사장님 메뉴. 2026-12-10 -->
-<link rel="stylesheet" href="dgb.css?v=20261210g">
+<link rel="stylesheet" href="dgb.css?v=20261212b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="dgb.js?v=20261210g"></script>
+<script src="dgb.js?v=20261212b"></script>
+<script src="aliascall_store.js?v=20261212b"></script>
+<script src="dgb_call.js?v=20261212b"></script>
+<script src="dgb_phone.js?v=20261212b"></script>
+<script src="dm_cloud.js?v=20261211c"></script>
 <script src="homeicon.js?v=20261210a"></script>
 <style>
 body{ display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
 .wrap{ max-width:560px; width:100%; margin:0 auto; flex:1; display:flex; flex-direction:column; background:var(--bg); }
-.hero{ position:relative; height:132px; flex:none; background:var(--photo); display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:900; color:var(--mute); overflow:hidden; }
+.hero{ position:relative; height:132px; flex:none; background:var(--photo); display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:900; color:var(--mute); overflow:hidden; transition:height .25s; }
+/* 🎏 2026-12-11 특가가 있으면 방 위쪽에 줄을 걸고 특가 꼬리표가 주렁주렁 매달려 흔들려요 */
+.hero.hanging{ height:206px; align-items:flex-start; }
+.hero.hanging #heroP{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:72px; padding-top:60px; }
+.hero.hanging::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.06) 55%, rgba(0,0,0,.18)); pointer-events:none; }
+.rope{ position:absolute; left:0; right:0; top:calc(44px + env(safe-area-inset-top, 0px)); height:40px; z-index:1; pointer-events:none; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55)); }
+.hang{ position:absolute; left:0; right:0; top:calc(50px + env(safe-area-inset-top, 0px)); z-index:2; display:flex; justify-content:center; gap:6px; padding:0 8px; }
+.tagw{ display:flex; flex-direction:column; align-items:center; transform-origin:50% 0; animation:sway 3.2s ease-in-out infinite; }
+.tagw .str{ width:1.5px; background:rgba(255,255,255,.9); box-shadow:0 0 1px rgba(0,0,0,.35); }
+.tagw .knot{ width:7px; height:7px; border-radius:4px; background:#fff; margin-top:-2px; box-shadow:0 0 2px rgba(0,0,0,.4); }
+.dtag{ position:relative; width:66px; margin-top:-3px; background:#FFFDF8; border-radius:12px 12px 14px 14px; box-shadow:0 6px 14px rgba(0,0,0,.28); padding:9px 4px 6px; display:flex; flex-direction:column; align-items:center; gap:3px; border:0; cursor:pointer; font:inherit; color:#1F1A16; }
+.dtag::before{ content:""; position:absolute; top:3px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:3px; background:var(--photo); box-shadow:inset 0 1px 1px rgba(0,0,0,.25); }
+.dtag .c{ position:relative; width:46px; height:46px; border-radius:23px; background:#FDE7D2; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:17px; color:#9A3412; overflow:hidden; }
+.dtag .c img{ width:100%; height:100%; object-fit:cover; }
+.dtag .off{ position:absolute; top:-7px; right:-9px; z-index:1; font-size:10px; font-weight:900; color:#fff; background:#DC2626; border-radius:8px; padding:1px 5px; transform:rotate(8deg); }
+.dtag .p{ font-size:11.5px; font-weight:900; color:#C2410C; white-space:nowrap; }
+.dtag .n{ font-size:10px; color:#5C5249; max-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@keyframes sway{ 0%{ transform:rotate(-3.5deg); } 50%{ transform:rotate(3.5deg); } 100%{ transform:rotate(-3.5deg); } }
+@media (prefers-reduced-motion: reduce){ .tagw{ animation:none; } }
+.hero .edit{ position:absolute; right:max(12px, env(safe-area-inset-right)); bottom:8px; z-index:3; background:rgba(255,255,255,.92); border:0; border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:800; color:#1F1A16; cursor:pointer; }
+.swatches{ display:flex; flex-wrap:wrap; gap:8px; } .swatches button{ width:36px; height:36px; border-radius:18px; border:2px solid transparent; cursor:pointer; } .swatches button.on{ border-color:var(--ink); }
+.logoprev{ width:120px; height:120px; border-radius:24px; margin:4px auto; display:block; box-shadow:0 4px 12px rgba(0,0,0,.15); }
 .hero img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .hero .iconbtn{ position:absolute; top:calc(12px + env(safe-area-inset-top, 0px)); background:rgba(255,255,255,.92); border:0; color:#1F1A16; z-index:1; }
 .hero .bk{ left:max(12px, env(safe-area-inset-left)); } .hero .mn{ right:max(12px, env(safe-area-inset-right)); }
@@ -25,6 +50,7 @@ body{ display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; 
 .prof .l1{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .prof .l2{ font-size:13px; font-weight:600; } .prof .intro{ font-size:13px; color:var(--sub); }
 .prof .acts{ display:flex; gap:6px; } .prof .acts .btn{ flex:1; min-height:42px; font-size:13px; border-radius:12px; padding:6px; }
 .state{ margin:8px 16px 0; padding:9px 12px; border-radius:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.state.alarmbar{ background:var(--alarmBg); color:var(--alarm); } .state .pill{ margin-left:auto; flex:none; }
 .state.trial{ background:var(--accBg); color:var(--acc); } .state.locked, .state.wait_pay{ background:var(--warnBg); color:var(--warn); }
 .state button{ margin-left:auto; flex:none; }
 details.rule{ margin:8px 16px 0; padding:8px 12px; border-radius:12px; background:var(--warnBg); color:var(--warn); font-size:12.5px; line-height:1.6; }
@@ -78,7 +104,7 @@ details.rule summary{ font-weight:800; cursor:pointer; }
 <body>
 <div class="wrap" id="wrap">
   <div class="hero" id="hero"><a class="iconbtn bk" href="./" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <button class="iconbtn mn" type="button" id="menu" aria-label="방 메뉴"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><span id="heroP"></span></div>
+    <button class="iconbtn mn" type="button" id="menu" aria-label="방 메뉴"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button class="iconbtn ph" type="button" id="phBtn" aria-label="구내 공중전화" hidden><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><rect x="3" y="1" width="16" height="22" rx="3" fill="#F26A1B"/><rect x="5" y="4" width="3.4" height="15" rx="1.7" fill="#2B211C"/><rect x="10" y="4" width="7" height="3" rx="1" fill="#B9C9A2"/><g fill="#fff"><rect x="10" y="9" width="2" height="2"/><rect x="12.6" y="9" width="2" height="2"/><rect x="15.2" y="9" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/><rect x="12.6" y="12" width="2" height="2"/><rect x="15.2" y="12" width="2" height="2"/><rect x="10" y="15" width="2" height="2"/><rect x="12.6" y="15" width="2" height="2"/><rect x="15.2" y="15" width="2" height="2"/></g></svg></button><span id="heroP"></span><svg class="rope" id="rope" viewBox="0 0 400 40" preserveAspectRatio="none" hidden aria-hidden="true"><path d="M-6 4 Q100 30 200 12 T406 4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".95"/></svg><div class="hang" id="hang"></div><button class="edit" type="button" id="heroEdit" hidden>✎ 방 그림</button></div>
   <div id="deals"></div>
   <section class="prof" id="prof"><p class="hint">불러오는 중…</p></section>
   <div id="state"></div>
@@ -89,6 +115,7 @@ details.rule summary{ font-weight:800; cursor:pointer; }
   <div id="replyBar" hidden><span id="replyTxt"></span><button class="pill" type="button" id="replyX">취소</button></div>
   <div class="bar" id="bar" hidden>
     <button class="ord" type="button" id="ordBtn">주문</button>
+    <button class="pic" type="button" id="picBtn" aria-label="사진 · 동영상 보내기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></button><input type="file" id="picIn" accept="image/*,video/*" hidden>
     <textarea id="txt" rows="1" maxlength="2000" placeholder="메시지 보내기" aria-label="메시지"></textarea>
     <button class="send" type="button" id="send" aria-label="보내기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
   </div>
@@ -123,35 +150,71 @@ details.rule summary{ font-weight:800; cursor:pointer; }
       '<span class="hint">' + esc(s.category) + ' · 단골 ' + R.members + '명' + (R.medals ? ' · 훈장 단골 ' + R.medals + '명' : '') + '</span></div>' +
       '<div class="l2">' + esc(s.area) + (s.hours ? ' · ' + esc(s.hours) : '') + '</div>' + (s.intro ? '<div class="intro">' + esc(s.intro) + '</div>' : '') +
       '<div class="acts">' + (s.phone ? '<a class="btn og" href="tel:' + esc(s.phone) + '">' + ICO.tel + '가게 전화 ' + esc(s.phone) + '</a>' : '') +
-      (s.owner ? '<button class="btn og" type="button" id="anonCall">' + ICO.tel + '사장님께 익명 통화</button>' : '') +
-      '<button class="btn g" type="button" id="shareBtn">방 알리기</button></div>' +
+      (s.owner && !isOwner() && R.state === 'live' ? '<button class="btn og" type="button" id="anonCall">' + ICO.tel + '사장님께 번호 없이 통화</button>' : '') +
+      '<button class="btn g" type="button" id="shareBtn">방 알리기</button></div><div id="dgLink"></div>' +
       '<button type="button" id="pinBtn" style="align-self:flex-start;background:none;border:0;padding:2px 0;color:var(--acc);font:inherit;font-size:13px;font-weight:800;cursor:pointer">📌 이 가게를 바탕화면에 바로가기로</button>';
-    var ac = D.$('anonCall'); if (ac) ac.onclick = function(){ D.toast('번호를 숨긴 통화는 단골방 앱에서 할 수 있어요(앱 준비 중).'); };
+    var ac = D.$('anonCall'); if (ac) ac.onclick = async function(){
+      if (!member()) return D.toast('방에 들어간 뒤 걸 수 있어요.');
+      try { var om = await D.rpc('dgb_owner_mid', { p_room: RID }); if (!om) return D.toast('사장님이 지금 방에 없어요.'); callPick(om, s.name + ' 사장님'); } catch (e) { D.toast(D.errText(e)); }
+    };
     D.$('shareBtn').onclick = shareRoom;
+    loadDangol();
     D.$('pinBtn').onclick = function(){ HomeIcon.open({ lang: 'ko' }); };
+    D.$('heroEdit').onclick = logoSheet;
     drawDeals(); drawState(); drawJoin();
+    D.$('phBtn').hidden = !member(); D.$('phBtn').onclick = phoneOpen; if (member()) loadBook();
   }
+  /* 🎏 특가: 방 위쪽 줄에 꼬리표로 주렁주렁(줄 길이를 번갈아, 조금씩 다르게 흔들림) */
   function drawDeals(){
-    var ds = R.deals || [];
-    D.$('deals').innerHTML = ds.length ? '<div class="deals"><div class="t">단골 특가 ' + ds.length + ' · 누르면 크게 보여요</div><div class="r">' + ds.map(function(d, i){
-      return '<button class="deal" type="button" data-i="' + i + '" aria-label="' + esc(d.title + ' ' + D.won(d.price_deal)) + '"><span class="c">' + (d.photos && d.photos[0] ? '<img alt="" src="' + esc(d.photos[0]) + '">' : esc(D.first(d.title))) +
-        (d.off ? '<span class="off">' + d.off + '%</span>' : '') + '</span><span class="p">' + D.won(d.price_deal) + '</span></button>'; }).join('') + '</div></div>' : '';
-    D.$('deals').querySelectorAll('[data-i]').forEach(function(b){ b.onclick = function(){ dealSheet(+b.getAttribute('data-i')); }; });
+    var ds = R.deals || [], LEN = [10, 30, 16, 34, 12];
+    D.$('deals').innerHTML = '';
+    D.$('hero').classList.toggle('hanging', ds.length > 0); D.$('rope').hidden = !ds.length;
+    D.$('hang').innerHTML = ds.map(function(d, i){
+      return '<div class="tagw" style="animation-delay:-' + (i * 0.7).toFixed(1) + 's;animation-duration:' + (3 + (i % 3) * 0.4).toFixed(1) + 's"><span class="knot"></span><span class="str" style="height:' + LEN[i % 5] + 'px"></span>' +
+        '<button class="dtag" type="button" data-i="' + i + '" aria-label="단골 특가 ' + esc(d.title + ' ' + D.won(d.price_deal)) + '"><span class="c">' + (d.photos && d.photos[0] ? '<img alt="" src="' + esc(d.photos[0]) + '">' : esc(D.first(d.title))) + '</span>' +
+        (d.off ? '<span class="off">' + d.off + '%</span>' : '') + '<span class="n">' + esc(d.title) + '</span><span class="p">' + D.won(d.price_deal) + '</span></button></div>'; }).join('');
+    D.$('hang').querySelectorAll('[data-i]').forEach(function(b){ b.onclick = function(){ dealSheet(+b.getAttribute('data-i')); }; });
+    D.$('heroEdit').hidden = !isOwner();
+  }
+  /* 🖼 방 그림: 기본은 가게 이름 첫 글자. 사장님은 사진이나 글자 그림으로 바꿀 수 있어요(가게 사진 첫 장 = 방 그림) */
+  function logoSheet(){
+    var pics = (R.shop.photos || []).slice(0, 6), COLORS = ['#C2410C', '#0F766E', '#1D4ED8', '#7C3AED', '#BE185D', '#1F2937', '#15803D', '#B45309'], col = COLORS[0];
+    var s = D.sheet('<h3>방 그림 바꾸기</h3><p class="hint">방 맨 위와 찾기 목록에 보이는 그림이에요. 지금: ' + (pics[0] ? '사진' : '가게 이름 첫 글자') + '</p>' +
+      '<label class="btn" style="cursor:pointer">📷 사진으로 바꾸기<input id="lgPic" type="file" accept="image/*" hidden></label>' +
+      '<div class="sec">✏️ 글자 그림 만들기</div><input id="lgTxt" maxlength="4" placeholder="넣을 글자 (4자까지)" value="' + esc(D.first(R.shop.name)) + '">' +
+      '<div class="swatches" id="lgCol">' + COLORS.map(function(c, i){ return '<button type="button" data-c="' + c + '" style="background:' + c + '"' + (i ? '' : ' class="on"') + ' aria-label="색 ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
+      '<canvas id="lgCv" width="600" height="600" class="logoprev"></canvas><button class="btn" type="button" id="lgMake">이 글자 그림으로 바꾸기</button>' +
+      (pics[0] ? '<button class="btn g" type="button" id="lgReset">첫 글자로 되돌리기</button>' : ''));
+    var E = s.el, cv = E.querySelector('#lgCv');
+    function paint(){ var g = cv.getContext('2d'), t = (E.querySelector('#lgTxt').value || '').trim().slice(0, 4) || D.first(R.shop.name);
+      g.fillStyle = col; g.fillRect(0, 0, 600, 600); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      var fs = t.length <= 1 ? 320 : t.length === 2 ? 230 : t.length === 3 ? 170 : 130; g.font = '900 ' + fs + 'px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif'; g.fillText(t, 300, 318); }
+    paint(); E.querySelector('#lgTxt').oninput = paint;
+    E.querySelectorAll('#lgCol [data-c]').forEach(function(b){ b.onclick = function(){ col = b.getAttribute('data-c'); E.querySelectorAll('#lgCol [data-c]').forEach(function(x){ x.classList.toggle('on', x === b); }); paint(); }; });
+    async function save(list, msg){ var r = await D.rpc('dgb_room_set', { p_room: RID, p: { photos: list } }); if (!r.ok) return D.toast(D.errText(r.error)); s.close(); D.toast(msg); loadRoom(); }
+    async function put(file){ try { D.toast('그림을 올리는 중…'); var u = await D.upload(RID, 'shop', file); await save([u].concat(pics).slice(0, 6), '방 그림을 바꿨어요.'); } catch (e) { D.toast(D.errText(e)); } }
+    E.querySelector('#lgPic').onchange = function(){ var f = this.files && this.files[0]; if (f) put(f); };
+    E.querySelector('#lgMake').onclick = function(){ cv.toBlob(function(b){ if (b) put(new File([b], 'logo.png', { type: 'image/png' })); }, 'image/png'); };
+    var rs = E.querySelector('#lgReset'); if (rs) rs.onclick = function(){ save(pics.slice(1), '첫 글자로 되돌렸어요. (그 사진은 가게 사진에서 빠졌어요)'); };
   }
   function daysLeft(t){ return Math.max(0, Math.ceil((new Date(t) - Date.now()) / 86400000)); }
   function drawState(){
     var h = '';
     if (R.state === 'trial') h = '<div class="state trial">무료 기간 D-' + daysLeft(R.trial_until) + ' · ' + D.ymd(R.trial_until) + '에 끝나요<button class="pill" type="button" data-pass>이용권</button></div>';
     else if (R.state === 'locked') h = '<div class="state locked">이용 기간이 끝나 읽기만 되는 방이에요<button class="pill" type="button" data-pass>다시 열기</button></div>';
-    else if (R.state === 'wait_pay') h = '<div class="state wait_pay">사장님이 이용권을 결제하면 열리는 방이에요<button class="pill" type="button" data-pass>이용권</button></div>';
+    else if (R.state === 'wait_pay') h = founderOwner() ? '<div class="state wait_pay">사장님, 이용권을 결제하면 방이 열려요<button class="pill" type="button" data-start>다음 할 일</button></div>' : '<div class="state wait_pay">사장님이 이용권을 결제하면 열리는 방이에요<button class="pill" type="button" data-pass>이용권</button></div>';
+    else if (R.state === 'live' && member() && daysLeft(R.plan_until) <= 30) h = '<div class="state alarmbar"><span class="beacon sm" aria-hidden="true"><i></i></span>이용권이 ' + (daysLeft(R.plan_until) ? 'D-' + daysLeft(R.plan_until) : '오늘') + ' 끝나요<button class="pill" type="button" data-pass>1년 늘리기</button></div>';
+    else if (R.state === 'live' && isOwner() && !(R.deals || []).length) h = '<div class="state trial">🏷 첫 특가를 올려 보세요. 방 위에 주렁주렁 걸려요<button class="pill" type="button" data-deal>특가 올리기</button></div>';
     else if (R.state === 'closed') h = '<div class="state locked">폐업한 가게의 방이에요</div>';
     else if (R.state === 'blocked') h = '<div class="state locked">운영 규칙 때문에 운영팀이 잠시 멈춘 방이에요(읽기만 돼요)</div>';
     D.$('state').innerHTML = h;
     var b = D.$('state').querySelector('[data-pass]'); if (b) b.onclick = passSheet;
+    b = D.$('state').querySelector('[data-start]'); if (b) b.onclick = ownerStart;
+    b = D.$('state').querySelector('[data-deal]'); if (b) b.onclick = dealPostSheet;
   }
   function drawJoin(){
     var box = D.$('joinbox');
-    if (member()) { box.hidden = true; D.$('bar').hidden = !canTalk(); startPoll(); return; }
+    if (member()) { box.hidden = true; D.$('bar').hidden = !canTalk(); D.$('picBtn').hidden = !canPhoto(); startPoll(); return; }
     D.$('bar').hidden = true;
     var pend = R.me && R.me.state === 'pending';
     box.hidden = false;
@@ -215,7 +278,7 @@ details.rule summary{ font-weight:800; cursor:pointer; }
     D.$('chat').innerHTML = MSGS.map(function(m){
       if (m.kind === 'system') return '<div class="sys">' + esc(m.body) + '</div>';
       if (m.kind === 'deal') return '<button class="dealmsg" type="button" data-deal>' + esc(m.body) + ' ›</button>';
-      var av = m.mine ? '' : '<span class="av' + (m.is_owner ? ' own' : '') + '" role="button" tabindex="0" aria-label="' + esc(m.nick || '') + '" data-mid="' + (m.mid || '') + '">' + esc(D.first(m.nick)) + '</span>', inner;
+      var av = m.mine ? '' : '<span class="av' + (m.is_owner ? ' own' : '') + '" role="button" tabindex="0" aria-label="' + esc(m.nick || '') + '" data-mid="' + (m.mid || '') + '">' + D.face(m.photo, m.nick) + '</span>', inner;
       if (m.kind === 'order' || m.kind === 'order_reply') {
         var o = m.order || { masked: true, status: 'sent' }, ord = m.kind === 'order';
         var head = ord ? ICO[o.masked ? 'lock' : 'rcpt'] + (o.masked ? '비공개 주문' : m.mine ? '내 주문' : (isOwner() ? '새 주문' : '주문')) + ' · ' + D.hm(m.at) +
@@ -226,14 +289,14 @@ details.rule summary{ font-weight:800; cursor:pointer; }
           (ord && (o.masked || !m.mine) ? '<div class="tm" style="color:var(--ownText);font-weight:700">' + esc(ST[o.status] && o.status !== 'sent' ? '사장님: ' + ST[o.status] : ST.sent) + '</div>' : '') +
           (ord && isOwner() && !o.masked ? '<button class="pill" type="button" data-reply="' + o.id + '" style="border-color:var(--own);color:var(--ownText)">주문에 응답하기</button>' : '');
       } else {
-        inner = '<div class="bub" data-m="' + m.id + '">' + (m.reply && !m.hidden ? '<div class="quote"><b>' + esc(m.reply.nick || '') + '</b> ' + esc(m.reply.body || '') + '</div>' : '') + (m.hidden ? '<i style="color:var(--mute)">가려진 글이에요</i>' : esc(m.body || '')) + '</div>' +
+        inner = '<div class="bub" data-m="' + m.id + '">' + (m.reply && !m.hidden ? '<div class="quote"><b>' + esc(m.reply.nick || '') + '</b> ' + esc(m.reply.body || '') + '</div>' : '') + (m.hidden ? '<i style="color:var(--mute)">가려진 글이에요</i>' : (m.file ? (/\.(mp4|mov|webm)$/i.test(m.file) ? '<video class="mpic" controls playsinline preload="metadata" src="' + esc(m.file) + '"></video>' : '<img class="mpic" alt="사진" loading="lazy" data-pic="' + esc(m.file) + '" src="' + esc(m.file) + '">') : '') + esc(m.body || '')) + '</div>' +
           (m.warn && !m.hidden ? '<div class="warnl">' + ICO.warn + '금전 요구는 사기일 수 있습니다</div>' : '') + '<div class="tm">' + D.hm(m.at) + '</div>';
       }
       return '<div class="m' + (m.mine ? ' me' : '') + '">' + av + '<div class="col">' + (m.mine ? '' : who(m)) + inner + '</div></div>';
     }).join('') || '<div class="sys">첫 이야기를 남겨 보세요</div>';
     D.$('chat').querySelectorAll('[data-reply]').forEach(function(b){ b.onclick = function(){ replySheet(+b.getAttribute('data-reply')); }; });
     D.$('chat').querySelectorAll('[data-deal]').forEach(function(b){ b.onclick = function(){ if ((R.deals || []).length) dealSheet(0); }; });
-    D.$('chat').querySelectorAll('[data-m]').forEach(function(b){ b.onclick = function(){ msgSheet(+b.getAttribute('data-m')); }; });
+    D.$('chat').querySelectorAll('[data-m]').forEach(function(b){ b.onclick = function(e){ if (e.target.tagName === 'VIDEO') return; var pic = e.target.closest && e.target.closest('[data-pic]'); if (pic) return picView(pic.getAttribute('data-pic')); msgSheet(+b.getAttribute('data-m')); }; });
     D.$('chat').querySelectorAll('[data-mid]').forEach(function(b){ var mid = +b.getAttribute('data-mid'); if (!mid) return; b.onclick = function(){ memberSheet(mid); }; b.onkeydown = function(e){ if (e.key === 'Enter') memberSheet(mid); }; });
   }
   async function send(){
@@ -251,6 +314,8 @@ details.rule summary{ font-weight:800; cursor:pointer; }
   function fit(){ var t = D.$('txt'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
   D.$('txt').addEventListener('input', fit);
   D.$('send').onclick = send;
+  D.$('picBtn').onclick = function(){ D.$('picIn').value = ''; D.$('picIn').click(); };
+  D.$('picIn').onchange = function(){ sendPhoto(this.files && this.files[0]); };
   D.$('ordBtn').onclick = function(){ orderSheet(null); };
   /* 글 눌렀을 때: 신고 · 가리기 · 복사 */
   function msgSheet(id){
@@ -348,12 +413,13 @@ details.rule summary{ font-weight:800; cursor:pointer; }
     var c; try { c = await D.rpc('dgb_member_card', { p_room: RID, p_mid: mid }); } catch (e) { return D.toast(D.errText(e)); }
     if (!c.ok) return D.toast(D.errText(c.error));
     var th = c.thread, dmLabel = th && th.state === 'open' ? '쪽지 대화 열기' : th && th.state === 'pending' ? (th.starter_me ? '쪽지 · 수락 기다리는 중' : '받은 쪽지 보기 (수락 · 거절)') : '쪽지 보내기';
-    var s = D.sheet('<div style="display:flex;align-items:center;gap:12px"><span class="av' + (c.is_owner ? ' own' : '') + '" style="width:52px;height:52px;border-radius:26px;font-size:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;background:' + (c.is_owner ? 'var(--own)' : 'var(--mute)') + '">' + esc(D.first(c.nick)) + '</span>' +
+    var s = D.sheet('<div style="display:flex;align-items:center;gap:12px"><span class="av' + (c.is_owner ? ' own' : '') + '" style="width:52px;height:52px;border-radius:26px;font-size:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;background:' + (c.is_owner ? 'var(--own)' : 'var(--mute)') + ';overflow:hidden">' + D.face(c.photo, c.nick) + '</span>' +
       '<div style="min-width:0"><h3>' + esc(c.nick) + '</h3><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">' + (c.is_owner ? '<span class="tag own">사장님</span>' : '') + (c.founder && !c.is_owner ? '<span class="tag found">방을 연 단골</span>' : '') +
-      (c.medal_until ? '<span class="tag medal">훈장 · ' + D.ymd(c.medal_until) + '까지</span>' : '') + '</div><p class="hint">' + D.ymd(c.joined_at) + '부터 이 방 단골</p></div></div>' +
+      (c.medal_until ? '<span class="tag medal">훈장 · ' + D.ymd(c.medal_until) + '까지</span>' : '') + (extOf(mid) ? '<span class="tag" style="background:#FDE3CF;color:#9A3A06">☎ 구내 ' + extOf(mid) + '</span>' : '') + '</div><p class="hint">' + D.ymd(c.joined_at) + '부터 이 방 단골</p></div></div>' +
       (c.is_me ? '<p class="hint">나예요. 닉네임 · 알림은 메뉴 → 내 설정에서 바꿀 수 있어요.</p>' :
       '<div class="card" style="padding:0 12px">' +
         '<button class="opt" type="button" data-a="call"' + (c.call_ok && !c.blocked ? '' : ' disabled style="opacity:.5"') + '>통화하기 <span class="hint">' + (c.call_ok ? '번호는 서로 보이지 않아요' : '통화 받기를 꺼 두었어요') + '</span></button>' +
+        (R.state === 'live' && c.call_ok && !c.blocked ? '<button class="opt" type="button" data-a="vcall">영상 통화 <span class="hint">번호는 서로 보이지 않아요</span></button>' : '') +
         '<button class="opt" type="button" data-a="dm"' + ((c.dm_ok || th) && !c.blocked ? '' : ' disabled style="opacity:.5"') + '>' + dmLabel + (c.dm_ok || th ? '' : ' <span class="hint">쪽지 받기를 꺼 두었어요</span>') + '</button>' +
         '<button class="opt" type="button" data-a="block">' + (c.blocked ? '차단 풀기' : '차단하기 <span class="hint">글 · 통화 · 쪽지가 모두 막혀요</span>') + '</button>' +
         '<button class="opt" type="button" data-a="report" style="color:var(--red)">신고하기</button>' +
@@ -361,8 +427,10 @@ details.rule summary{ font-weight:800; cursor:pointer; }
     s.el.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = async function(){
       if (b.disabled) return; var a = b.getAttribute('data-a');
       try {
-        if (a === 'call') { var cc = await D.rpc('dgb_call_check', { p_room: RID, p_mid: mid, p_video: false }); s.close(); return D.toast(cc.ok ? '번호를 숨긴 통화는 단골방 앱에서 걸 수 있어요(앱 준비 중).' : D.errText(cc.error)); }
-        if (a === 'dm') { s.close(); if (th && th.state !== 'declined' && !(th.state === 'pending' && th.starter_me)) { location.href = 'dm.html?t=' + th.id; return; } if (th && th.state === 'pending') return D.toast(D.ERR.dm_pending); if (th) return D.toast(D.ERR.dm_declined); return dmFirst(c); }
+        if (a === 'call' || a === 'vcall') { var cc = await D.rpc('dgb_call_check', { p_room: RID, p_mid: mid, p_video: a === 'vcall' }); if (!cc.ok) return D.toast(DGBCall.ERRS[cc.error] || D.errText(cc.error)); s.close();
+          var go = function(v){ DGBCall.call({ room: RID, mid: mid, video: v, who: (extOf(mid) ? '☎ ' + extOf(mid) + ' · ' : '') + c.nick }); };
+          return a === 'vcall' ? vWarn(c.nick, go) : go(false); }
+        if (a === 'dm') { s.close(); if (th) return DMCloud.openThread(th.id); return DMCloud.compose(c.mid, c.nick, cloudAv(c.nick, c.is_owner, c.photo)); }   // ☁️ 구름 쪽지
         if (a === 'block') { var r = await D.rpc('dgb_block_mid', { p_room: RID, p_mid: mid, p_on: !c.blocked }); s.close(); D.toast(r.ok ? (r.blocked ? '차단했어요. 이분의 글이 보이지 않아요.' : '차단을 풀었어요.') : D.errText(r.error)); loadMsgs(true); return; }
         if (a === 'report') { var why = await pickReason(); if (!why) return; var p = await D.rpc('dgb_report', { p_room: RID, p_target: 'user', p_target_id: RID + ':' + mid, p_reason: why }); s.close(); return D.toast(p.ok ? '신고했어요. 운영팀이 24시간 안에 살펴봐요.' : D.errText(p.error)); }
         if (a === 'kick') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 내보내요'; return; } var k = await D.rpc('dgb_kick_mid', { p_room: RID, p_mid: mid }); s.close(); D.toast(k.ok ? '내보냈어요.' : D.errText(k.error)); loadRoom(); }
@@ -387,24 +455,178 @@ details.rule summary{ font-weight:800; cursor:pointer; }
     };
   }
   /* ── 이용권 ── */
-  function passSheet(){
+  function founderOwner(){ return R.state === 'wait_pay' && R.me && R.me.role === 'founder'; }
+  function passSheet(opt){
+    var o = opt && typeof opt.owner === 'boolean' ? opt : {};
     var left = R.state === 'trial' ? daysLeft(R.trial_until) : 0, live = R.state === 'live';
-    var PL = [['dangolbang_room_1y', '기본형', '9,900원', '대화 · 쪽지 · 특가 · 주문 무제한'], ['dangolbang_plus_1y', '실용형', '19,800원', '+ 사진 올리기(3GB) · 번호 숨김 음성 통화 연 3,600분'], ['dangolbang_premium_1y', '프리미엄형', '33,000원', '+ 영상통화(4명까지) 연 600분 · 음성 연 7,200분 · 사진 6GB']];
+    /* 상품마다 주는 양(45_dangolbang_plans_all.sql 과 같게): [sku, 이름, 값, 음성 분, 영상 분, 사진 GB] */
+    var PL = [['dangolbang_room_1y', '기본형', '9,900원', 600, 60, 1], ['dangolbang_plus_1y', '실용형', '19,800원', 3600, 300, 3], ['dangolbang_premium_1y', '프리미엄형', '33,000원', 7200, 600, 6]];
+    function spec(v, w, g){ return '<div class="spec"><span>📞 음성 통화<b>' + v.toLocaleString() + '분</b></span><span>🎥 영상 통화<b>' + w.toLocaleString() + '분</b></span><span>💾 사진 · 동영상 보관<b>' + g + 'GB</b></span></div>'; }
     var PPO = !!window.PPO_GARIM;   /* 폰플러스원 안: 이용권 · 보충권은 팔지 않음(사장님은 PPO 요금제로) */
+    var canChoose = !PPO && member() && !isOwner() && !R.shop.owner;   /* 사장님이 아직 없는 방: 결제하는 분이 사장님인지 단골인지 고름 */
+    var asOwn = isOwner() || (canChoose && (o.owner != null ? o.owner : founderOwner()));
+    var web = !PPO && !(window.ACStore && ACStore.inApp());
+    var STORES = '<div class="row" style="margin-top:6px"><a class="btn g" style="min-height:42px;font-size:13.5px" href="https://play.google.com/store/apps/details?id=com.weaveapp.dangolbang" target="_blank" rel="noopener">Google Play</a><a class="btn g" style="min-height:42px;font-size:13.5px" href="https://apps.apple.com/kr/app/id6845369034" target="_blank" rel="noopener">App Store</a></div>';
     var cur = live ? R.plan : null, RANK = { basic: 1, plus: 2, premium: 3, dangolbang_room_1y: 1, dangolbang_plus_1y: 2, dangolbang_premium_1y: 3 };
-    var s = D.sheet('<h3>' + esc(R.shop.name) + ' 방 이용권</h3>' +
-      (R.state === 'trial' ? '<div class="card" style="background:var(--dark);color:var(--darkInk);border:0"><b style="font-size:26px;color:#FDBA74">D-' + left + '</b><span style="font-size:13px">' + D.ymd(R.trial_until) + '에 무료 기간이 끝나요. ' + (PPO ? '사장님이 이용권을 켜시면 1년 동안 열려요.' : '그 전에 누구든 이용권을 결제하면 방이 1년 동안 열려요.') + ' 이용권이 없어도 방은 지워지지 않고 읽기만 되는 방이 돼요.</span></div>' : '') +
-      (live ? '<div class="card" style="background:var(--ownBg);border-color:var(--own)"><b style="color:var(--ownText)">지금: ' + esc(R.plan_name) + ' · ' + D.ymd(R.plan_until) + '까지</b>' +
-        (R.plan !== 'basic' ? '<span class="hint" style="color:var(--ownText)">올해 남은 통화: 음성 ' + R.voice_left.toLocaleString() + '분' + (R.plan === 'premium' ? ' · 영상 ' + R.video_left.toLocaleString() + '분' : '') + ' · 사진 보관 ' + R.store_gb + 'GB</span>' : '') + '</div>' : '') +
-      (PPO ? '<div class="card"><b>이용권</b><span class="hint">' + (R.shop.owner ? '이 방의 이용권은 사장님이 관리해요.' : '폰플러스원 요금제를 쓰시는 사장님은 ☰ 메뉴 → 「이 가게 사장님이세요?」에서 결제 없이 이 방을 1년 동안 여실 수 있어요.') + '</span></div>' : PL.map(function(p){ var on = cur === ({ dangolbang_room_1y: 'basic', dangolbang_plus_1y: 'plus', dangolbang_premium_1y: 'premium' })[p[0]];
-        return '<div class="card"' + (on ? ' style="border:1.5px solid var(--acc)"' : '') + '><div style="display:flex;justify-content:space-between;gap:8px"><b>' + p[1] + (on ? ' <span class="tag acc">지금</span>' : '') + '</b><b style="color:var(--acc)">' + p[2] + ' / 1년</b></div><span class="hint">' + p[3] + '</span><button class="btn' + (on ? ' g' : '') + '" type="button" data-buy="' + p[0] + '" style="min-height:44px">' + (on ? '1년 더 늘리기' : !cur ? p[1] + ' 결제하기' : RANK[p[0]] > RANK[cur] ? p[1] + '으로 올리기' : '이 값만큼 지금 상품 기간 더하기') + '</button></div>'; }).join('')) +
-      (PPO ? '' : '<p class="hint">통화 한도는 방 전체가 함께 써요. 자동으로 연장되지 않아요. 이용권 · 보충권은 사장님도 단골도 살 수 있고, 단골이 결제하면 훈장이 붙어요. 중간에 올리면 남은 기간의 값만큼 날짜를 더해 드려요.</p>') +
-      (!PPO && member() && live && R.plan !== 'basic' ? '<div class="sec">보충권 · 누구나 살 수 있어요</div><div class="card"><span class="hint">모자랄 때 방 전체 한도를 늘려요. 이용권 기간 동안 써요. 단골이 보충하면 이름 옆에 훈장이 붙어요.</span><div class="row"><button class="btn g" type="button" data-buy="dangolbang_voice_300" style="font-size:13px">음성 +300분<br>3,300원</button>' +
-        (R.plan === 'premium' ? '<button class="btn g" type="button" data-buy="dangolbang_video_100" style="font-size:13px">영상 +100분<br>3,300원</button>' : '') + '<button class="btn g" type="button" data-buy="dangolbang_store_1g" style="font-size:13px">사진 +1GB<br>1,100원</button></div>' +
+    var s = D.sheet('<h3>' + esc(R.shop.name) + ' 방 이용권</h3>' + statusHtml(PL, PPO) +
+      (PPO ? '' : '<div class="sec" style="font-size:14px;color:var(--ink)">' + (live ? '이용권 연장 · 올리기' : '이용권 구매') + '</div>') +
+      (web ? '<div class="warnbox"><b>결제는 단골방 앱에서 해요.</b><br>① 앱 받기 → ② 첫 화면에서 「' + esc(R.shop.name) + '」 찾기 → ③ 방에 들어가기 → ④ ⋯ 메뉴 → 이용권' + (canChoose ? ' → 「이 가게 사장님」 고르고 결제' : '에서 결제') + STORES + '</div>' : '') +
+      (canChoose ? '<div class="card" style="gap:8px"><b>결제하시는 분은 누구세요?</b><div class="seg" id="pWho"><button type="button" data-o="1"' + (asOwn ? ' class="on"' : '') + '>이 가게 사장님이에요<small>「사장님」 표시 · 특가 · 주문 받기</small></button><button type="button" data-o="0"' + (asOwn ? '' : ' class="on"') + '>단골손님이에요<small>이름 옆에 🏅 훈장</small></button></div></div>' : '') +
+      (PPO ? '<div class="card"><b>이용권</b><span class="hint">' + (R.shop.owner ? '이 방의 이용권은 사장님이 관리해요.' : '폰플러스원 요금제를 쓰시는 사장님은 ⋯ 메뉴 → 「이 가게 사장님이세요?」에서 결제 없이 이 방을 1년 동안 여실 수 있어요.') + '</span></div>' : PL.map(function(p){ var on = cur === ({ dangolbang_room_1y: 'basic', dangolbang_plus_1y: 'plus', dangolbang_premium_1y: 'premium' })[p[0]];
+        return '<div class="card"' + (on ? ' style="border:1.5px solid var(--acc)"' : '') + '><div style="display:flex;justify-content:space-between;gap:8px"><b>' + p[1] + (on ? ' <span class="tag acc">지금</span>' : '') + (!cur && p[0] === 'dangolbang_room_1y' ? ' <span class="tag found">처음이면 이걸로 충분해요</span>' : '') + '</b><b style="color:var(--acc)">' + p[2] + ' / 1년</b></div><span class="hint">대화 · 쪽지 · 특가 · 주문 + 1년 동안 방 전체가 함께 쓰는 양</span>' + spec(p[3], p[4], p[5]) + '<button class="btn' + (on ? ' g' : '') + '" type="button" data-buy="' + p[0] + '" style="min-height:44px">' + (on ? '1년 더 늘리기' : !cur ? p[1] + ' 결제하기' : RANK[p[0]] > RANK[cur] ? p[1] + '으로 올리기' : '이 값만큼 지금 상품 기간 더하기') + '</button></div>'; }).join('')) +
+      (PPO ? '' : '<p class="specnote">💾 보관 = 방에서 주고받는 사진 · 동영상을 담아 두는 공간 (1GB ≈ 사진 3,000장 · 30초 동영상 100개)</p><p class="hint">통화 한도는 방 전체가 함께 써요. 자동으로 연장되지 않아요. 이용권 · 보충권은 사장님도 단골도 살 수 있고, 단골이 결제하면 훈장이 붙어요. 중간에 올리면 남은 기간의 값만큼 날짜를 더해 드려요.</p>') +
+      (!PPO && member() && live ? '<div class="sec" style="font-size:14px;color:var(--ink)">보충권 · 모자랄 때 더하기</div><div class="card"><span class="hint">모자랄 때 방 전체 한도를 늘려요. 이용권 기간 동안 써요. 단골이 보충하면 이름 옆에 훈장이 붙어요.</span><p class="specnote">💾 보관 = 방에서 주고받는 사진 · 동영상을 담아 두는 공간 (1GB ≈ 사진 3,000장 · 30초 동영상 100개)</p><div class="row"><button class="btn g" type="button" data-buy="dangolbang_voice_300" style="font-size:12.5px;flex-direction:column;gap:2px;padding:8px 4px;min-height:84px"><span>📞 음성 통화</span><b style="font-size:16px">+300분</b><span>3,300원</span></button>' +
+        '<button class="btn g" type="button" data-buy="dangolbang_video_100" style="font-size:12.5px;flex-direction:column;gap:2px;padding:8px 4px;min-height:84px"><span>🎥 영상 통화</span><b style="font-size:16px">+100분</b><span>3,300원</span></button>' + '<button class="btn g" type="button" data-buy="dangolbang_store_1g" style="font-size:12.5px;flex-direction:column;gap:2px;padding:8px 4px;min-height:84px"><span>💾 보관</span><b style="font-size:16px">+1GB</b><span>1,100원</span></button></div>' +
         (!isOwner() ? '<div class="warnbox">사장님이 「손님끼리 통화」를 꺼 두시면, 보충한 통화 분은 사장님과의 통화에만 쓰여요.' + (R.guest_calls === false ? ' <b>지금은 꺼져 있어요.</b>' : '') + '</div>' : '') + '</div>' : '') +
-      (R.shop.owner ? '' : '<div class="card"><b>사장님께 이 방을 알려 주세요</b><span class="hint">사장님이 들어오시면 특가와 주문을 쓸 수 있어요.</span><button class="btn g" type="button" id="pShare">방 알리기 (카카오톡 · 문자 · 복사)</button></div>'));
-    s.el.querySelectorAll('[data-buy]').forEach(function(b){ b.onclick = function(){ D.toast('결제는 단골방 앱에서 할 수 있어요(앱 준비 중).'); }; });
+      (R.shop.owner || asOwn ? '' : '<div class="card"><b>사장님께 이 방을 알려 주세요</b><span class="hint">사장님이 들어오시면 특가와 주문을 쓸 수 있어요.</span><button class="btn g" type="button" id="pShare">방 알리기 (카카오톡 · 문자 · 복사)</button></div>'));
+    s.el.querySelectorAll('#pWho [data-o]').forEach(function(b){ b.onclick = function(){ asOwn = b.getAttribute('data-o') === '1'; s.el.querySelectorAll('#pWho [data-o]').forEach(function(x){ x.classList.toggle('on', x === b); }); }; });
+    s.el.querySelectorAll('[data-buy]').forEach(function(b){ b.onclick = function(){ if (web) return D.toast('결제는 단골방 앱에서 해요. 위 안내대로 앱에서 이어서 해 주세요.'); s.close(); D.buy(b.getAttribute('data-buy'), RID, asOwn, function(){ loadRoom(); }); }; });
     var b = s.el.querySelector('#pShare'); if (b) b.onclick = shareRoom;
+    var su = s.el.querySelector('#stUse');   /* 보관: 지금 쓴 양은 서버에 물어봄 */
+    if (su) D.rpc('dgb_photo_ok', { p_room: RID, p_kind: 'chat' }).then(function(x){
+      var lim = (R.store_gb || 0) * 1024, used = x && x.ok ? Number(x.used_mb || 0) : (x && x.error === 'photo_full' ? lim : null);
+      if (used == null) return;
+      var pct = lim ? Math.min(100, Math.round(used / lim * 100)) : 0, low = pct >= 90;
+      su.closest('.qrow').classList.toggle('low', low);
+      su.querySelector('.qv').textContent = (used >= 1024 ? (used / 1024).toFixed(1) + 'GB' : used + 'MB') + ' 씀 / ' + R.store_gb + 'GB';
+      su.querySelector('.qbar i').style.width = (100 - pct) + '%';
+    }, function(){});
+  }
+  /* 📊 이용권 상태: 남은 기간 · 남은 양 · 끝나 갈 때 경광등 */
+  function statusHtml(PL, PPO){
+    var st = R.state, now = Date.now();
+    function beacon(t, d, red){ return '<div class="alarm' + (red ? ' red' : '') + '"><span class="beacon" aria-hidden="true"><i></i></span><div><b>' + t + '</b><span>' + d + '</span></div></div>'; }
+    if (st === 'trial') { var tl = daysLeft(R.trial_until);
+      return '<div class="pstat"><div class="phead"><span class="tag found">무료 기간</span><b class="dd">D-' + tl + '</b></div><span class="hint">' + D.ymd(R.trial_until) + '에 무료 기간이 끝나요. 끝나도 방은 지워지지 않고 읽기만 되는 방이 돼요.</span>' +
+        (tl <= 3 ? beacon('무료 기간이 ' + (tl ? tl + '일' : '오늘') + ' 남았어요', PPO ? '사장님이 이용권을 켜시면 1년 동안 열려요.' : '그 전에 누구든 이용권을 결제하면 방이 1년 동안 열려요.', tl <= 1) : '') + '</div>'; }
+    if (st === 'wait_pay') return '<div class="pstat"><div class="phead"><span class="tag no">이용권 없음</span><b class="dd" style="font-size:18px">결제 전</b></div><span class="hint">이용권을 결제하면 바로 방이 열려요.</span></div>';
+    if (st === 'locked') return '<div class="pstat">' + beacon('이용 기간이 끝났어요', '지금은 읽기만 되는 방이에요. 이용권을 결제하면 다시 1년 동안 열려요.', true) + '</div>';
+    if (st !== 'live') return '';
+    var dl = daysLeft(R.plan_until), base = { basic: 0, plus: 1, premium: 2 }[R.plan] || 0, P = PL[base];
+    var total = Math.max(1, Math.round((new Date(R.plan_until) - (new Date(R.plan_until).setFullYear(new Date(R.plan_until).getFullYear() - 1))) / 86400000));
+    function row(ico, name, left, full, unit, id){
+      var pct = Math.max(0, Math.min(100, Math.round(left / Math.max(full, left, 1) * 100))), low = pct <= 10;
+      return '<div class="qrow' + (low ? ' low' : '') + '"' + (id ? ' id="' + id + '"' : '') + '><div class="qt"><span>' + ico + ' ' + name + '</span><b class="qv">' + (unit === 'GB' ? full + 'GB' : left.toLocaleString() + unit + ' 남음') + '</b></div><div class="qbar"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    var lowQ = R.voice_left <= P[3] * 0.1 || R.video_left <= P[4] * 0.1;
+    return '<div class="pstat live"><div class="phead"><span class="tag own">' + esc(R.plan_name || P[1]) + '</span><b class="dd">D-' + dl + '</b></div>' +
+      '<span class="hint" style="color:var(--ink)">' + D.ymd(R.plan_until) + '까지 · 자동으로 연장되지 않아요</span>' +
+      '<div class="qbar big"><i style="width:' + Math.max(0, Math.min(100, Math.round(dl / total * 100))) + '%"></i></div>' +
+      (dl <= 30 ? beacon(dl <= 7 ? '이용권이 곧 끝나요! D-' + dl : '이용권이 ' + dl + '일 남았어요', '끝나면 읽기만 되는 방이 돼요. 아래에서 1년 더 늘릴 수 있어요(남은 기간은 그대로 이어져요).', dl <= 7) : '') +
+      '<div class="qlist">' + row('📞', '음성 통화', R.voice_left || 0, P[3], '분') + row('🎥', '영상 통화', R.video_left || 0, P[4], '분') + row('💾', '사진 · 동영상 보관', R.store_gb || 0, R.store_gb || 0, 'GB', 'stUse') + '</div>' +
+      (lowQ ? beacon('통화 시간이 얼마 안 남았어요', '아래 보충권으로 방 전체 통화 시간을 늘릴 수 있어요.', false) : '') +
+      '<span class="hint">통화 · 보관은 방 전체가 함께 써요.</span></div>';
+  }
+  /* 🧭 처음 시작 안내: 방을 막 만든 사람에게 「다음에 무엇을 하면 되는지」 한 장으로 */
+  function stepHtml(n, done, t, d, btn){ return '<div class="stp' + (done ? ' done' : '') + '"><i>' + (done ? '✓' : n) + '</i><div><b>' + t + '</b><span class="hint">' + d + '</span>' + (btn || '') + '</div></div>'; }
+  function ownerStart(){
+    var paid = R.state === 'live', web = !window.PPO_GARIM && !(window.ACStore && ACStore.inApp());
+    var s = D.sheet('<h3>사장님, 이렇게 하시면 돼요</h3><div class="steps">' +
+      stepHtml(1, true, '방 만들기', '끝났어요! 「' + esc(R.shop.name) + '」 방이 생겼어요.') +
+      stepHtml(2, paid, '이용권 결제', paid ? '방이 열렸어요.' : '기본형 9,900원(1년)부터. 결제하면 방이 열리고 이름 옆에 「사장님」 표시가 붙어요.' + (web ? ' <b>결제는 단골방 앱에서 해요.</b>' : ''), paid ? '' : '<button class="btn own" type="button" id="stPay" style="min-height:44px;margin-top:6px">이용권 고르기</button>') +
+      stepHtml(3, paid && (R.deals || []).length > 0, '특가 올리기', '⋯ 메뉴 → 특가 올리기. 사진 한 장과 값만 적으면 방 위에 걸려요.') +
+      stepHtml(4, false, '단골 부르기', '카카오톡 · 문자로 방 주소를 보내거나, 가게에 「단골방」 안내를 붙여 두세요.', '<button class="btn g" type="button" id="stShare" style="min-height:44px;margin-top:6px">방 알리기</button>') +
+      '</div><a class="btn g" href="guide.html#owner" style="min-height:44px">📖 그림으로 보는 사용법</a>');
+    var b = s.el.querySelector('#stPay'); if (b) b.onclick = function(){ s.close(); passSheet({ owner: true }); };
+    s.el.querySelector('#stShare').onclick = shareRoom;
+  }
+  function guestStart(){
+    var s = D.sheet('<h3>방이 열렸어요! 🎉</h3><div class="steps">' +
+      stepHtml(1, true, '방 열기', '2주 동안 무료로 써요(' + D.ymd(R.trial_until) + '까지).') +
+      stepHtml(2, false, '사장님께 알리기', '가게에 들렀을 때 「단골방 열었어요」 하고 방 주소를 보여 드리세요. 사장님이 들어오시면 특가 · 주문이 열려요.', '<button class="btn" type="button" id="stShare" style="min-height:44px;margin-top:6px">방 알리기 (카카오톡 · 문자 · 복사)</button>') +
+      stepHtml(3, false, '단골 모으기', '같은 가게 단골에게도 주소를 보내 주세요.') +
+      '</div><p class="hint">무료 기간이 끝나도 방은 지워지지 않아요. 그 전에 누구든 이용권을 사면 1년 동안 열려요.</p><a class="btn g" href="guide.html#guest" style="min-height:44px">📖 그림으로 보는 사용법</a>');
+    s.el.querySelector('#stShare').onclick = shareRoom;
+  }
+  /* 🎥 영상 통화 주의 (2026-12-12): 걸 때마다 — 방 영상 시간에서 빠짐 · 한 번에 최대 5분 · 데이터 많이 씀 */
+  function vWarn(nick, go){
+    var left = R.video_left || 0;
+    var s = D.sheet('<h3>🎥 영상 통화 전에 꼭 보세요</h3><div class="warnbox" style="font-size:15px;line-height:1.6">' +
+      '· 영상 통화는 <b>이 방 모두가 함께 쓰는 영상 시간</b>에서 빠져요. 지금 남은 시간: <b>' + left + '분</b><br>' +
+      '· 한 번에 <b>최대 5분</b>이에요. 끝나기 1분 전에 알려 드려요.<br>· 데이터를 많이 써요. <b>와이파이</b>에서 거는 걸 권해요.</div>' +
+      '<button class="btn" type="button" id="vGo">🎥 ' + esc(nick) + '님께 영상으로 걸기</button><button class="btn g" type="button" id="vVoice">📞 음성으로 걸기 (최대 30분)</button><button class="btn g" type="button" id="vNo">취소</button>');
+    s.el.querySelector('#vGo').onclick = function(){ s.close(); go(true); };
+    s.el.querySelector('#vVoice').onclick = function(){ s.close(); go(false); };
+    s.el.querySelector('#vNo').onclick = function(){ s.close(); };
+  }
+  /* ☁️ 구름 쪽지 (2026-12-11): 단체 대화 위에 둘만 보는 쪽지를 띄움 (dm_cloud.js) */
+  function cloudAv(nick, own, photo){ return '<span style="background:' + (photo && /^e:/.test(photo) ? 'var(--tint)' : own ? 'var(--own)' : '#8A7A6C') + '">' + D.face(photo, nick) + '</span>'; }
+  DMCloud.init({ esc: esc, toast: D.toast, errText: D.errText, hm: D.hm, fullUrl: function(id){ return 'dm.html?t=' + id; },
+    list: async function(){ var l = await D.rpc('dgb_dm_list'); return (l || []).map(function(x){ return { id: x.id, nick: x.nick, unread: x.unread, av: cloudAv(x.nick, x.is_owner, x.photo) }; }); },
+    open: async function(id){ var r = await D.rpc('dgb_dm_msgs', { p_thread: +id }); if (!r || !r.ok) return r;
+      return { ok: true, state: r.state, starter_me: r.starter_me, blocked: r.blocked, nick: r.nick + (r.is_owner ? ' (사장님)' : ''), sub: r.shop + ' 단골방 · 둘만 보는 쪽지', av: cloudAv(r.nick, r.is_owner, r.photo), msgs: r.msgs }; },
+    reply: function(id, body){ return D.rpc('dgb_dm_reply', { p_thread: +id, p_body: body }); },
+    answer: function(id, y){ return D.rpc('dgb_dm_answer', { p_thread: +id, p_accept: y }); },
+    first: function(mid, body){ return D.rpc('dgb_dm_send', { p_room: RID, p_mid: mid, p_body: body }); },
+    notify: function(id){ D.notify(id, true); } });
+  /* ☎ 구내 공중전화 (2026-12-11): 사장님 100, 단골 101~. 이용권이 있는 방이면 누구나 무료 (통화는 방 통화 시간에서) */
+  var PB = null;
+  var LG = null;
+  async function loadBook(){
+    try { var b = await D.rpc('dgb_phonebook', { p_room: RID }); if (b && b.ok) PB = b; } catch (e) {}
+    await loadLog(); return PB;
+  }
+  async function loadLog(){   /* 🕘 최근 통화 · 부재중 수 → 작은 전화기에 빨간 숫자 */
+    try { var l = await D.rpc('dgb_call_log', { p_room: RID }); if (l && l.ok) LG = l; } catch (e) {}
+    var pb = D.$('phBtn'), bd = pb && pb.querySelector('.bd'), n = LG ? LG.missed : 0;
+    if (!pb) return; if (n && !bd) { bd = document.createElement('span'); bd.className = 'bd'; pb.appendChild(bd); }
+    if (bd) { if (n) bd.textContent = n > 9 ? '9+' : n; else bd.remove(); }
+    pb.setAttribute('aria-label', '구내 공중전화' + (n ? ' · 부재중 ' + n + '통' : ''));
+  }
+  setInterval(function(){ if (!document.hidden && member()) loadLog(); }, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && member()) loadLog(); });
+  function extOf(mid){ if (!PB) return null; var x = (PB.list || []).filter(function(b){ return b.mid === mid; })[0]; return x ? x.ext : null; }
+  async function phoneOpen(){
+    if (!member()) return D.toast('방에 들어간 뒤 쓸 수 있어요.');
+    await loadBook(); if (!PB) return D.toast('잠시 뒤에 다시 눌러 주세요.');
+    if (R.state !== 'live') return installSheet();
+    DGBPhone.show({ book: PB.list, me: PB.me, room: R.shop.name, log: LG ? LG.list : [], missed: LG ? LG.missed : 0, tab: LG && LG.missed ? 'log' : null,
+      onSeen: function(){ D.rpc('dgb_call_log_seen', { p_room: RID }).then(loadLog, function(){}); },
+      onMsg: async function(who){   /* ✉️ 둘만 문자 → 구름 쪽지 */
+        try { var c = await D.rpc('dgb_member_card', { p_room: RID, p_mid: who.mid }); if (!c.ok) return D.toast(D.errText(c.error));
+          if (c.thread) return DMCloud.openThread(c.thread.id);
+          if (!c.dm_ok) return D.toast(who.nick + '님은 쪽지 받기를 꺼 두었어요.');
+          DMCloud.compose(who.mid, c.nick, cloudAv(c.nick, c.is_owner, c.photo)); } catch (e) { D.toast(D.errText(e)); }
+      },
+      onDial: async function(who, video){
+      try { var cc = await D.rpc('dgb_call_check', { p_room: RID, p_mid: who.mid, p_video: !!video }); if (!cc.ok) return D.toast(DGBCall.ERRS[cc.error] || D.errText(cc.error));
+        var go = function(v){ DGBCall.call({ room: RID, mid: who.mid, video: v, who: '☎ ' + who.ext + ' · ' + who.nick }); };
+        if (video) vWarn(who.nick, go); else go(false); } catch (e) { D.toast(D.errText(e)); }
+    } });
+  }
+  function installSheet(){   /* 이용권이 없는 방: 공중전화가 무엇인지 · 이용권이 있어야 걸린다는 안내 */
+    var s = D.sheet('<h3>☎ 구내 공중전화</h3><div class="ppbuy"><span class="mini" aria-hidden="true"></span><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:20px">이용권이 있으면 무료</b><span class="hint" style="font-size:14px;color:var(--ink)">설치비 없이 방마다 공중전화가 있어요.</span></div></div>' +
+      '<div class="steps"><div class="stp"><i>1</i><div><b>모두에게 구내번호</b><span class="hint">사장님은 100번, 단골은 들어온 순서대로 101 · 102 …</span></div></div>' +
+      '<div class="stp"><i>2</i><div><b>방 위의 작은 전화기를 톡</b><span class="hint">주황색 공중전화가 나오면 세 자리를 누르고 「걸기」</span></div></div>' +
+      '<div class="stp"><i>3</i><div><b>번호는 서로 보이지 않아요</b><span class="hint">통화는 이 방 이용권의 통화 시간에서 써요. 받기를 꺼 둔 분께는 걸리지 않아요.</span></div></div></div>' +
+      (PB && PB.me ? '<p class="hint">내 구내번호는 <b style="color:var(--acc);font-size:16px">' + PB.me + '</b>번이에요.</p>' : '') +
+      '<div class="warnbox">지금은 이용권이 없는 방이라 걸 수 없어요. 이용권이 생기면 바로 쓸 수 있어요.</div>' + (window.PPO_GARIM ? '' : '<button class="btn g" type="button" id="ppPass">이용권 보기</button>'));
+    var b = s.el.querySelector('#ppPass'); if (b) b.onclick = function(){ s.close(); passSheet(); };
+  }
+  /* 💬 2026-12-12 단골창구 ↔ 단골방 서로 보여 주기 (56_dangol_bang_link.sql · 1단계: 연결만) */
+  var DGL = null;
+  async function loadDangol(){
+    try { DGL = await D.rpc('dgb_dangol_of', { p_room: RID }); } catch (e) { DGL = null; }
+    var el = D.$('dgLink'); if (!el) return;
+    el.innerHTML = DGL && DGL.code ? '<a class="btn g" href="https://dangol.org/?c=' + encodeURIComponent(DGL.code) + '" target="_blank" rel="noopener" style="margin-top:2px;justify-content:space-between;width:100%"><span>💬 사장님께 1:1 문의 <span class="hint">(단골창구 · 둘만 보는 창구)</span></span><span>›</span></a>' : '';
+  }
+  async function paintDangolSet(s){
+    var box = s.el.querySelector('#dgSet'); if (!box) return;
+    await loadDangol();
+    if (DGL && DGL.code) {
+      box.innerHTML = '<span style="font-size:14.5px">「<b>' + esc(DGL.name) + '</b>」 단골창구와 이어져 있어요. 방 위에 <b>「사장님께 1:1 문의」</b> 단추가 보이고, 단골창구 손님 화면에는 <b>「이 가게 단골방도 있어요」</b>가 보여요.</span><button class="btn g" type="button" id="dgOff">연결 끊기</button>';
+      var sure = false; box.querySelector('#dgOff').onclick = async function(){ if (!sure) { sure = true; this.textContent = '한 번 더 누르면 끊어요'; return; }
+        try { await D.rpc('dgb_unlink_dangol', { p_room: RID }); D.toast('연결을 끊었어요.'); paintDangolSet(s); } catch (e) { D.toast(D.errText(e)); } };
+      return;
+    }
+    box.innerHTML = '<span class="hint" style="font-size:14px">사장님과 손님이 1:1로 이야기하는 <b>단골창구</b>도 쓰고 계시면 이어 보세요. 단골창구 사장님 화면 → <b>「👥 내 단골방 연결」 → 「연결 코드 받기」</b>의 6자리 숫자를 넣으면 돼요. (요금은 따로예요)</span>' +
+      '<div style="display:flex;gap:6px"><input id="dgCode" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" style="flex:1;min-width:0;font-size:20px;letter-spacing:4px;text-align:center"><button class="btn own" type="button" id="dgGo" style="flex:none;width:auto;padding:0 18px">연결</button></div>';
+    box.querySelector('#dgGo').onclick = async function(){
+      var c = box.querySelector('#dgCode').value.replace(/\D/g, ''); if (c.length !== 6) return D.toast('6자리 숫자를 넣어 주세요.');
+      try { var r = await D.rpc('dgb_link_dangol', { p_room: RID, p_code: c }); if (!r.ok) return D.toast(r.error === 'link_code_bad' ? '숫자가 맞지 않거나 30분이 지났어요. 단골창구에서 새로 받아 주세요.' : D.errText(r.error));
+        D.toast('「' + r.name + '」 단골창구와 이었어요!'); paintDangolSet(s);
+      } catch (e) { D.toast(D.errText(e)); }
+    };
   }
   function shareRoom(){ D.share(R.shop.name + ' 단골방', '🏠 ' + R.shop.name + '(' + R.shop.area + ') 단골방에 놀러 오세요! 사장님 특가 · 바로 주문 · 단골 이야기', 'https://dangolbang.kr/room.html?r=' + RID); }
   /* ── 메뉴: 내 설정 · 사장님 메뉴 ── */
@@ -412,30 +634,51 @@ details.rule summary{ font-weight:800; cursor:pointer; }
     if (!R) return;
     var s = D.sheet('<h3>' + esc(R.shop.name) + ' 단골방</h3><div class="card" style="padding:0 12px">' +
       (member() ? '<button class="opt" type="button" data-a="me">내 설정 (닉네임 · 알림 · 통화)</button>' : '') +
-      (member() ? '<a class="opt" href="dm.html">쪽지함</a>' : '') + '<button class="opt" type="button" data-a="pass">이용권 · 무료 기간</button><button class="opt" type="button" data-a="share">방 알리기</button><button class="opt" type="button" data-a="pin">바탕화면에 바로가기 만들기</button>' +
+      (member() ? '<a class="opt" href="dm.html">쪽지함</a><button class="opt" type="button" data-a="phone">☎ 공중전화 (구내번호로 걸기)</button>' : '') + '<button class="opt" type="button" data-a="pass">이용권 (남은 기간 · 남은 양 · 구매)</button><button class="opt" type="button" data-a="share">방 알리기</button><button class="opt" type="button" data-a="pin">바탕화면에 바로가기 만들기</button>' +
       (isOwner() ? '<button class="opt" type="button" data-a="deal">특가 올리기 (' + (R.deals || []).length + ' / 5)</button><button class="opt" type="button" data-a="set">방 설정 (입장 방식 · 가게 정보)</button><button class="opt" type="button" data-a="pend">입장 기다리는 손님</button>' : '') +
       (member() && !isOwner() && !R.shop.owner ? '<button class="opt" type="button" data-a="owner">이 가게 사장님이세요?</button>' : '') +
-      '<button class="opt" type="button" data-a="report">가게 정보가 달라요 · 신고</button><a class="opt" href="./">다른 단골방 찾기</a><a class="opt" href="delete.html" style="color:var(--sub);font-size:14px">계정 삭제</a></div>');
+      '<button class="opt" type="button" data-a="report">가게 정보가 달라요 · 신고</button><a class="opt" href="guide.html">📖 사용법 (따라 하기)</a><a class="opt" href="./">다른 단골방 찾기</a><a class="opt" href="delete.html" style="color:var(--sub);font-size:14px">계정 삭제</a></div>');
     s.el.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var a = b.getAttribute('data-a'); s.close();
-      ({ me: meSheet, pass: passSheet, share: shareRoom, pin: function(){ HomeIcon.open({ lang: 'ko' }); }, deal: dealPostSheet, set: setSheet, pend: pendSheet,
+      ({ me: meSheet, phone: phoneOpen, pass: passSheet, share: shareRoom, pin: function(){ HomeIcon.open({ lang: 'ko' }); }, deal: dealPostSheet, set: setSheet, pend: pendSheet,
          owner: async function(){
            var info = { ppo: false }; try { info = await D.rpc('dgb_ppo_info'); } catch (e) {}
            var s2 = D.sheet('<h3>사장님이세요?</h3>' + (info.ppo
              ? '<p class="hint" style="font-size:14px;color:var(--sub)">폰플러스원 요금제에 단골방 사장님 이용권이 들어 있어요(' + (info.limit == null ? '여러' : info.limit) + '곳 · 지금 ' + info.used + '곳). 결제 없이 바로 「사장님」으로 등록돼요.</p><button class="btn own" type="button" id="ppoOwn">폰플러스원 요금제로 사장님 등록</button>'
-             : '<p class="hint" style="font-size:14px;color:var(--sub)">단골방 앱에서 「사장님으로」 이용권을 결제하시면 바로 「사장님」 표시가 붙고, 특가 올리기 · 주문 받기 · 방 설정을 쓸 수 있어요.</p>'));
+             : '<p class="hint" style="font-size:14px;color:var(--sub)">이용권을 「이 가게 사장님」으로 결제하시면 바로 「사장님」 표시가 붙고, 특가 올리기 · 주문 받기 · 방 설정을 쓸 수 있어요.</p><button class="btn own" type="button" id="ownPay">사장님으로 이용권 결제하기</button>'));
+           var op = s2.el.querySelector('#ownPay'); if (op) op.onclick = function(){ s2.close(); passSheet({ owner: true }); };
            var pb = s2.el.querySelector('#ppoOwn'); if (pb) pb.onclick = async function(){ try { var r = await D.rpc('dgb_ppo_owner', { p_room: RID }); if (!r.ok) return D.toast(D.errText(r.error)); s2.close(); D.toast('사장님으로 등록됐어요!'); loadRoom(); } catch (e) { D.toast(D.errText(e)); } };
          },
          report: async function(){ try { var r = await D.rpc('dgb_report', { p_room: RID, p_target: 'shop', p_target_id: RID, p_reason: '정보가 달라요' }); D.toast(r.ok ? '알려 주셔서 고마워요. 확인할게요.' : D.errText(r.error)); } catch (e) { D.toast(D.errText(e)); } } })[a]();
     }; });
   };
+  var FACE_EMO = '🐶 🐱 🐻 🐼 🐰 🦊 🐯 🦁 🐮 🐷 🐸 🐵 🐧 🐥 🦉 🐳 🌸 🌻 🌷 🍀 🌙 ⭐ ☀️ 🌈 🍎 🍓 ☕ 🍜 ⚽ 🎵 👵 👴 👩 👨 👧 👦'.split(' ');
   function meSheet(){
     var m = R.me;
-    var s = D.sheet('<h3>내 설정</h3><label>닉네임 (하루 1번 바꿀 수 있어요)<input id="sNick" maxlength="12" value="' + esc(m.nick) + '"></label>' +
+    var s = D.sheet('<h3>내 설정</h3>' +
+      '<div style="display:flex;align-items:center;gap:12px"><span class="av" id="fcNow" style="width:64px;height:64px;border-radius:32px;font-size:24px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;overflow:hidden;flex:none;background:var(--mute)">' + D.face(m.photo, m.nick) + '</span>' +
+        '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><b>🙂 프로필 바꾸기</b><span class="hint">닉네임 첫 글자 대신 보일 내 사진이나 그림이에요. 이 방 사람만 봐요.</span></div></div>' +
+      '<div class="row"><button class="btn g" type="button" id="fcPhoto">📷 내 사진</button><button class="btn g" type="button" id="fcNone">첫 글자로</button></div>' +
+      '<div class="facegrid" id="fcGrid">' + FACE_EMO.map(function(x){ return '<button type="button" data-e="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+      '<label class="chk"><input type="checkbox" id="fcAll" checked>내 모든 단골방에 같이 쓰기</label><input type="file" id="fcFile" accept="image/*" hidden>' +
+      '<label>닉네임 (하루 1번 바꿀 수 있어요)<input id="sNick" maxlength="12" value="' + esc(m.nick) + '"></label>' +
       '<label class="chk"><input type="checkbox" id="sOwn"' + (m.notify_owner !== false ? ' checked' : '') + '>사장님 글 · 특가 알림 받기</label>' +
       '<label class="chk"><input type="checkbox" id="sAll"' + (m.notify_all ? ' checked' : '') + '>일반 대화 알림 받기</label>' +
       '<label class="chk"><input type="checkbox" id="sCall"' + (m.call_ok ? ' checked' : '') + '>이 방 사람에게서 통화 받기</label>' +
       '<label class="chk"><input type="checkbox" id="sDm"' + (m.dm_ok !== false ? ' checked' : '') + '>이 방 사람에게서 쪽지 받기 (처음 쪽지는 내가 수락해야 열려요)</label>' +
       '<button class="btn" type="button" id="sGo">저장</button><button class="btn g" type="button" id="sLeave" style="color:var(--red)">방 나가기</button>');
+    async function setFace(v){
+      try { var r = await D.rpc('dgb_set_photo', { p_room: RID, p_photo: v, p_all: s.el.querySelector('#fcAll').checked }); if (!r.ok) return D.toast(D.errText(r.error));
+        m.photo = r.photo; s.el.querySelector('#fcNow').innerHTML = D.face(r.photo, m.nick); D.toast('프로필을 바꿨어요.'); loadMsgs && loadMsgs(true);
+      } catch (e) { D.toast(D.errText(e)); }
+    }
+    s.el.querySelectorAll('#fcGrid [data-e]').forEach(function(b){ b.onclick = function(){ setFace('e:' + b.getAttribute('data-e')); }; });
+    s.el.querySelector('#fcNone').onclick = function(){ setFace(''); };
+    s.el.querySelector('#fcPhoto').onclick = function(){ s.el.querySelector('#fcFile').click(); };
+    s.el.querySelector('#fcFile').onchange = async function(){
+      var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+      D.toast('사진을 올리는 중…');
+      try { var u = await D.upload(RID, 'face', f); await setFace(u); } catch (e) { D.toast(D.errText(e.message || e)); }
+    };
     s.el.querySelector('#sGo').onclick = async function(){
       try { var p = { notify_owner: s.el.querySelector('#sOwn').checked, notify_all: s.el.querySelector('#sAll').checked, call_ok: s.el.querySelector('#sCall').checked, dm_ok: s.el.querySelector('#sDm').checked };
         var nn = s.el.querySelector('#sNick').value.trim(); if (nn && nn !== m.nick) p.nick = nn;
@@ -447,6 +690,25 @@ details.rule summary{ font-weight:800; cursor:pointer; }
       try { await D.rpc('dgb_me_room', { p_room: RID, p: { leave: true } }); location.href = './'; } catch (e) { D.toast(D.errText(e)); } };
   }
   /* ── 사장님: 특가 올리기 · 방 설정 · 승인 ── */
+  /* 📞 통화 고르기(프리미엄형이면 음성 · 영상) */
+  function callPick(mid, who){
+    var s = D.sheet('<h3>' + esc(who) + '</h3><p class="hint">번호는 서로 보이지 않아요. 방 전체 통화 한도에서 깎여요.</p>' +
+      '<button class="btn" type="button" data-v="0">📞 음성 통화</button><button class="btn g" type="button" data-v="1">🎥 영상 통화</button>');
+    s.el.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){ s.close(); var go = function(v){ DGBCall.call({ room: RID, mid: mid, video: v, who: (extOf(mid) ? '☎ ' + extOf(mid) + ' · ' : '') + who }); }; if (b.getAttribute('data-v') === '1') vWarn(who, go); else go(false); }; });
+  }
+  /* 📷 사진 보내기(실용형 · 프리미엄형) */
+  function canPhoto(){ return R && R.state === 'live' && member(); }
+  async function sendPhoto(file){
+    if (!file) return;
+    try { var ok = await D.rpc('dgb_photo_ok', { p_room: RID, p_kind: 'chat' }); if (!ok.ok) return D.toast(D.errText(ok.error));
+      var isVid = /^video\//.test(file.type || '');
+      if (isVid) { var sec = await D.videoSecs(file); if (sec > 31) return D.toast('동영상은 30초까지 보낼 수 있어요.'); if (file.size > 31457280) return D.toast('동영상이 너무 커요(30MB까지). 더 짧게 찍어 주세요.'); }
+      D.toast(isVid ? '동영상을 올리는 중… 잠시만 기다려 주세요' : '사진을 올리는 중…'); var url = isVid ? await D.uploadVideo(RID, file) : await D.upload(RID, 'chat', file);
+      var r = await D.rpc('dgb_send', { p_room: RID, p_body: '', p_file: url, p_reply_to: null });
+      if (!r.ok) return D.toast(D.errText(r.error)); if (r.id) D.notify(r.id); loadMsgs(false);
+    } catch (e) { D.toast(D.errText(e)); }
+  }
+  function picView(url){ D.sheet('<img alt="" src="' + esc(url) + '" style="width:100%;border-radius:12px;display:block">'); }
   function dealPostSheet(){
     var d0 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
     var s = D.sheet('<h3>특가상품 올리기</h3><div class="warnbox" style="background:var(--ownBg);color:var(--ownText)">특가는 <b>1개 이상, 최대 5개</b>까지 동시에 올릴 수 있어요. 지금 ' + (R.deals || []).length + '개 · 방의 모든 화면 위쪽에 보여요.</div>' +
@@ -455,14 +717,16 @@ details.rule summary{ font-weight:800; cursor:pointer; }
       '<p class="hint" id="pOff">할인율은 자동으로 계산돼요</p>' +
       '<label>한 줄 설명<input id="pS" maxlength="200" placeholder="예: 떡볶이 1인분과 순대 1인분"></label>' +
       '<div class="row"><label>기간 (까지)<input id="pU" type="date" value="' + d0 + '"></label><label>받는 법<select id="pH"><option>가게 방문</option><option>전화 주문 후 방문</option></select></label></div>' +
-      '<p class="hint">상품 사진은 단골방 앱에서 올릴 수 있어요(준비 중).</p><button class="btn" type="button" id="pGo">단골방에 특가 게시하기</button><p class="hint" style="text-align:center">결제는 가게에서 직접 받습니다 · 앱은 거래를 중개하지 않습니다</p>');
+      '<label>상품 사진 (선택)<input id="pP" type="file" accept="image/*"></label><button class="btn" type="button" id="pGo">단골방에 특가 게시하기</button><p class="hint" style="text-align:center">결제는 가게에서 직접 받습니다 · 앱은 거래를 중개하지 않습니다</p>');
     var E = s.el; function num(id){ return parseInt(E.querySelector(id).value.replace(/\D/g, ''), 10) || 0; }
     function off(){ var l = num('#pL'), d = num('#pD'); E.querySelector('#pOff').textContent = l && d && d < l ? '→ ' + Math.round(100 * (l - d) / l) + '% 할인' : '할인율은 자동으로 계산돼요'; }
     E.querySelector('#pL').oninput = off; E.querySelector('#pD').oninput = off;
     E.querySelector('#pGo').onclick = async function(){
-      try { var r = await D.rpc('dgb_deal_save', { p_room: RID, p: { title: E.querySelector('#pT').value.trim(), price_list: num('#pL'), price_deal: num('#pD'), descr: E.querySelector('#pS').value.trim(), until: E.querySelector('#pU').value, how: E.querySelector('#pH').value } });
-        if (!r.ok) return D.toast(D.errText(r.error)); s.close(); D.toast('특가를 올렸어요. 단골들에게 알림이 가요.'); if (r.msg) D.notify(r.msg); loadRoom(); loadMsgs(false);
-      } catch (e) { D.toast(D.errText(e)); }
+      var go = this; go.disabled = true;
+      try { var f = E.querySelector('#pP').files[0], pics = []; if (f) { D.toast('사진을 올리는 중…'); pics = [await D.upload(RID, 'deal', f)]; }
+        var r = await D.rpc('dgb_deal_save', { p_room: RID, p: { title: E.querySelector('#pT').value.trim(), price_list: num('#pL'), price_deal: num('#pD'), descr: E.querySelector('#pS').value.trim(), until: E.querySelector('#pU').value, how: E.querySelector('#pH').value, photos: pics } });
+        if (!r.ok) { go.disabled = false; return D.toast(D.errText(r.error)); } s.close(); D.toast('특가를 올렸어요. 단골들에게 알림이 가요.'); if (r.msg) D.notify(r.msg); loadRoom(); loadMsgs(false);
+      } catch (e) { go.disabled = false; D.toast(D.errText(e)); }
     };
   }
   function setSheet(){
@@ -473,10 +737,19 @@ details.rule summary{ font-weight:800; cursor:pointer; }
       '<div class="warnbox" style="margin-top:-4px">허용하시면 방 전체 통화 이용 한도가 좀 더 일찍 소진될 수 있어요. 끄시면 사장님 ↔ 손님 통화만 돼요.</div>' +
       '<label>영업시간<input id="mHours" maxlength="100" value="' + esc(sh.hours || '') + '" placeholder="예: 매일 10:30–21:00 · 일요일 쉼"></label>' +
       '<label>한 줄 소개<input id="mIntro" maxlength="300" value="' + esc(sh.intro || '') + '"></label>' +
+      '<div class="sec">가게 사진 (첫 사진이 대표 · 최대 6장)</div><div class="pics" id="mPics"></div><label class="btn g" style="cursor:pointer">사진 더하기<input id="mPicIn" type="file" accept="image/*" hidden></label>' +
+      '<div class="sec">💬 단골창구 연결</div><div id="dgSet" class="card" style="gap:8px;padding:12px"><span class="hint">불러오는 중…</span></div>' +
       '<button class="btn own" type="button" id="mGo">저장</button>');
+    paintDangolSet(s);
+    var pics = (sh.photos || []).slice(0, 6);
+    function drawPics(){ s.el.querySelector('#mPics').innerHTML = pics.map(function(u, i){ return '<span><img alt="" src="' + esc(u) + '"><button type="button" data-x="' + i + '" aria-label="빼기">×</button></span>'; }).join('') || '<span class="hint">아직 사진이 없어요</span>';
+      s.el.querySelectorAll('#mPics [data-x]').forEach(function(b){ b.onclick = function(){ pics.splice(+b.getAttribute('data-x'), 1); drawPics(); }; }); }
+    drawPics();
+    s.el.querySelector('#mPicIn').onchange = async function(){ var f = this.files && this.files[0]; if (!f) return; if (pics.length >= 6) return D.toast('사진은 6장까지예요.');
+      try { D.toast('사진을 올리는 중…'); pics.push(await D.upload(RID, 'shop', f)); drawPics(); } catch (e) { D.toast(D.errText(e)); } };
     s.el.querySelectorAll('#mSeg [data-v]').forEach(function(b){ b.onclick = function(){ mode = b.getAttribute('data-v'); s.el.querySelectorAll('#mSeg [data-v]').forEach(function(x){ x.classList.toggle('on', x === b); }); }; });
     s.el.querySelector('#mGo').onclick = async function(){
-      try { var r = await D.rpc('dgb_room_set', { p_room: RID, p: { mode: mode, guest_calls: s.el.querySelector('#mGuest').checked, phone_show: s.el.querySelector('#mPhone').checked, hours: s.el.querySelector('#mHours').value, intro: s.el.querySelector('#mIntro').value } });
+      try { var r = await D.rpc('dgb_room_set', { p_room: RID, p: { mode: mode, guest_calls: s.el.querySelector('#mGuest').checked, phone_show: s.el.querySelector('#mPhone').checked, hours: s.el.querySelector('#mHours').value, intro: s.el.querySelector('#mIntro').value, photos: pics } });
         if (!r.ok) return D.toast(D.errText(r.error)); s.close(); D.toast('저장했어요.'); loadRoom(); } catch (e) { D.toast(D.errText(e)); }
     };
   }
@@ -486,7 +759,7 @@ details.rule summary{ font-weight:800; cursor:pointer; }
       s.el.querySelectorAll('[data-y],[data-n]').forEach(function(b){ b.onclick = async function(){ var y = b.hasAttribute('data-y'); try { await D.rpc('dgb_member_decide', { p_room: RID, p_user: b.getAttribute(y ? 'data-y' : 'data-n'), p_accept: y }); b.closest('.it').remove(); D.toast(y ? '수락했어요.' : '거절했어요.'); } catch (e) { D.toast(D.errText(e)); } }; });
     } catch (e) { D.toast(D.errText(e)); }
   }
-  loadRoom().then(function(){ if (/new=1/.test(location.search) && R && R.ok) setTimeout(passSheet, 600); });
+  loadRoom().then(function(){ if (/new=1/.test(location.search) && R && R.ok) setTimeout(founderOwner() ? ownerStart : R.state === 'trial' && R.me && R.me.role === 'founder' ? guestStart : passSheet, 600); });
 })();
 </script>
 </body>

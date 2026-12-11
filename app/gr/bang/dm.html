@@ -9,9 +9,11 @@
 <meta name="theme-color" content="#C2410C">
 <link rel="icon" href="icon.svg">
 <!-- 🏠 단골방 쪽지: 단골끼리 둘만 보는 글. 첫 쪽지는 받은 사람이 수락해야 열림 · 계좌 말 주의 표시 · 신고 · 차단. ?t=대화번호 면 그 대화. 2026-12-10 -->
-<link rel="stylesheet" href="dgb.css?v=20261210g">
+<link rel="stylesheet" href="dgb.css?v=20261212b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="dgb.js?v=20261210g"></script>
+<script src="dgb.js?v=20261212b"></script>
+<script src="aliascall_store.js?v=20261212b"></script>
+<script src="dgb_call.js?v=20261212b"></script>
 <style>
 body{ display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
 .wrap{ max-width:560px; width:100%; margin:0 auto; flex:1; display:flex; flex-direction:column; }
@@ -57,7 +59,7 @@ body{ display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; 
       var l = await D.rpc('dgb_dm_list');
       D.$('list').innerHTML = l.length ? l.map(function(x){
         var st = x.state === 'pending' ? (x.starter_me ? '수락 기다리는 중' : '새 쪽지 · 수락하면 대화가 열려요') : x.state === 'declined' ? '상대가 거절했어요' : '';
-        return '<a class="th" href="dm.html?t=' + x.id + '"><span class="av"' + (x.is_owner ? ' style="background:var(--own)"' : '') + '>' + esc(D.first(x.nick)) + '</span><div class="mid"><div class="nm">' + esc(x.nick) +
+        return '<a class="th" href="dm.html?t=' + x.id + '"><span class="av"' + (x.is_owner ? ' style="background:var(--own);overflow:hidden"' : ' style="overflow:hidden"') + '>' + D.face(x.photo, x.nick) + '</span><div class="mid"><div class="nm">' + esc(x.nick) +
           (x.is_owner ? ' <span class="tag own">사장님</span>' : '') + ' <span class="hint" style="display:inline;font-weight:400">' + esc(x.shop) + '</span></div><div class="lt">' + esc(st || x.last || '') + '</div></div>' +
           (x.unread ? '<span class="badge">' + x.unread + '</span>' : '') + '</a>'; }).join('')
         : '<div class="empty">아직 쪽지가 없어요.<br>단골방에서 닉네임을 누르면 쪽지를 보낼 수 있어요.</div>';

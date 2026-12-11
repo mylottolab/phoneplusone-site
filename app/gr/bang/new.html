@@ -9,13 +9,15 @@
 <meta name="theme-color" content="#C2410C">
 <link rel="icon" href="icon.svg">
 <!-- 🏠 단골방 만들기: 「혹시 이 방인가요?」 중복 확인 → 가게 정보 · 주소 검색 · 가게 대표번호 · 내 닉네임 → 단골손님(2주 무료) / 사장님(이용권 결제 뒤 열림). 2026-12-10 -->
-<link rel="stylesheet" href="dgb.css?v=20261210g">
+<link rel="stylesheet" href="dgb.css?v=20261212b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="dgb.js?v=20261210g"></script>
+<script src="dgb.js?v=20261212b"></script>
+<script src="aliascall_store.js?v=20261212b"></script>
 <style>
 .dup{ background:var(--accBg); border:1px solid var(--accLine); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
 .dup a{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:var(--card); text-decoration:none; color:var(--ink); }
 .dup a span:last-child{ color:var(--acc); font-weight:800; font-size:13px; flex:none; }
+.guideln{ display:block; text-align:center; padding:10px 12px; border-radius:12px; background:var(--ownBg); color:var(--ownText); font-weight:800; font-size:14px; text-decoration:none; }
 #postBox{ border:1px solid var(--line); border-radius:12px; overflow:hidden; height:420px; }
 </style>
 </head>
@@ -26,6 +28,7 @@
     <b style="font-size:19px">단골방 만들기</b><span class="sp"></span><span id="themeSlot"></span>
   </header>
 
+  <a class="guideln" href="guide.html">📖 처음이세요? 그림으로 보는 따라 하기</a>
   <div class="dup" id="dup" hidden><b style="font-size:14px">혹시 이 방인가요? <span class="hint" style="display:inline">가게 하나에 방은 하나예요</span></b><div id="dupList" class="list"></div></div>
 
   <label>가게 이름<input id="name" maxlength="40" placeholder="간판에 적힌 이름"></label>
@@ -45,6 +48,16 @@
     <button type="button" data-w="owner">이 가게 사장이에요<small>이용권 결제 뒤 열림</small></button>
   </div>
   <p class="hint" id="whoHint">무료 방은 한 사람당 한 번만 열 수 있어요. 열고 나서 사장님께 꼭 알려 주세요!</p>
+  <div id="ownSteps" hidden class="card" style="gap:8px">
+    <b style="font-size:14px">사장님은 이렇게 3단계예요</b>
+    <div class="steps">
+      <div class="stp"><i>1</i><div><b>가게 정보 쓰기</b><span class="hint">지금 이 화면이에요.</span></div></div>
+      <div class="stp"><i>2</i><div><b>방 만들기</b><span class="hint">아래 단추를 누르면 바로 생겨요.</span></div></div>
+      <div class="stp"><i>3</i><div><b>이용권 결제</b><span class="hint">기본형 9,900원(1년)부터. 결제하면 방이 열리고 「사장님」 표시가 붙어요. 나중에 언제든 올릴 수 있어요.</span></div></div>
+    </div>
+    <div class="warnbox" id="webPay" hidden><b>결제는 단골방 앱에서만 돼요.</b> 앱을 먼저 받아 <b>앱에서 방을 만드시면</b> 결제까지 한 번에 이어져요.
+      <div class="row" style="margin-top:6px"><a class="btn g" style="min-height:42px;font-size:13.5px" href="https://play.google.com/store/apps/details?id=com.weaveapp.dangolbang" target="_blank" rel="noopener">Google Play</a><a class="btn g" style="min-height:42px;font-size:13.5px" href="https://apps.apple.com/kr/app/id6845369034" target="_blank" rel="noopener">App Store</a></div></div>
+  </div>
 
   <button class="btn" type="button" id="go">2주 무료로 방 열기</button>
   <p class="err" id="err" hidden></p>
@@ -58,7 +71,8 @@
   D.$('who').querySelectorAll('[data-w]').forEach(function(b){ b.onclick = function(){
     who = b.getAttribute('data-w'); D.$('who').querySelectorAll('[data-w]').forEach(function(x){ x.classList.toggle('on', x === b); });
     D.$('go').textContent = who === 'owner' ? '사장님으로 방 만들기' : '2주 무료로 방 열기';
-    D.$('whoHint').textContent = who === 'owner' ? '방을 만든 뒤 이용권(1년 9,900원)을 결제하면 바로 열리고 「사장님」 표시가 붙어요. 결제는 단골방 앱에서 할 수 있어요.' : '무료 방은 한 사람당 한 번만 열 수 있어요. 열고 나서 사장님께 꼭 알려 주세요!';
+    D.$('whoHint').hidden = who === 'owner'; D.$('ownSteps').hidden = who !== 'owner';
+    D.$('webPay').hidden = !(who === 'owner' && !window.PPO_GARIM && !(window.ACStore && ACStore.inApp()));
   }; });
   D.$('findAddr').onclick = function(){
     if (!window.daum || !daum.Postcode) return D.toast('주소 검색을 불러오지 못했어요. 새로 고친 뒤 다시 눌러 주세요.');
