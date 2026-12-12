@@ -662,7 +662,7 @@ details.rule summary{ font-weight:800; cursor:pointer; }
       '<label class="chk"><input type="checkbox" id="fcAll" checked>내 모든 단골방에 같이 쓰기</label><input type="file" id="fcFile" accept="image/*" hidden>' +
       '<label>닉네임 (하루 1번 바꿀 수 있어요)<input id="sNick" maxlength="12" value="' + esc(m.nick) + '"></label>' +
       '<label class="chk"><input type="checkbox" id="sOwn"' + (m.notify_owner !== false ? ' checked' : '') + '>사장님 글 · 특가 알림 받기</label>' +
-      '<label class="chk"><input type="checkbox" id="sAll"' + (m.notify_all ? ' checked' : '') + '>일반 대화 알림 받기</label>' +
+      '<label class="chk"><input type="checkbox" id="sAll"' + (m.notify_all ? ' checked' : '') + '>일반 대화 알림 받기 <span class="hint">(같은 방 알림은 한 줄로 겹쳐요. 시끄러우면 끄세요)</span></label>' +
       '<label class="chk"><input type="checkbox" id="sCall"' + (m.call_ok ? ' checked' : '') + '>이 방 사람에게서 통화 받기</label>' +
       '<label class="chk"><input type="checkbox" id="sDm"' + (m.dm_ok !== false ? ' checked' : '') + '>이 방 사람에게서 쪽지 받기 (처음 쪽지는 내가 수락해야 열려요)</label>' +
       '<button class="btn" type="button" id="sGo">저장</button><button class="btn g" type="button" id="sLeave" style="color:var(--red)">방 나가기</button>');
