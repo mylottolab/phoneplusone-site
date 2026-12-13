@@ -33,7 +33,7 @@
     readyP = (async function(){
       var s = (await sb.auth.getSession()).data.session;
       if (s && s.user) return s.user;
-      var r = await sb.auth.signInAnonymously();
+      var r = await sb.auth.signInAnonymously({ options: { data: { app: /phoneplusone/.test(location.hostname) ? 'ppo_bang' : 'dangolbang' } } });   /* 관리자 통계: 어느 앱에서 시작했는지 */
       if (r.error) { readyP = null; throw r.error; }
       return r.data.user;
     })();
