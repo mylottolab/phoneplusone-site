@@ -26,9 +26,9 @@
   } catch (e) { V.innerHTML = '<p class="msg bad">' + t('err') + '</p>'; return; }
   /* 🔴 2026-12-07 무엇에 쓰는 보충권인지 한 줄 */
   var DESC = PPO.en
-    ? { voice: 'Weave voice calls', video: 'Weave video calls', interp: 'Face-to-face and in-call AI interpreting', storage: 'Photos, videos and files in chats',
+    ? { voice: 'Weave voice calls', video: 'Weave video calls', interp: 'AI interpreting (face-to-face · in-call), AI phone secretary Weve and other AI services', storage: 'Photos, videos and files in chats',
         notify: 'Send one message to many people at once', onetime: 'Contacts that end on the date you set' }
-    : { voice: '위브번호 음성통화', video: '위브번호 영상통화', interp: '마주 보고 통역 · 통화 중 통역', storage: '대화방 사진 · 동영상 · 파일',
+    : { voice: '위브번호 음성통화', video: '위브번호 영상통화', interp: 'AI 통역(마주 보고 · 통화 중) · AI 전화비서 위브 · 기타 AI 서비스', storage: '대화방 사진 · 동영상 · 파일',
         notify: '여러 사람에게 한 번에 보내는 알림', onetime: '정한 날이 지나면 끊기는 연락처' };
   var label = function (x) {
     var u = { voice: t('min'), video: t('min'), interp: t('min'), storage: 'GB', notify: t('people'), onetime: t('count') }[x.meter] || '';
