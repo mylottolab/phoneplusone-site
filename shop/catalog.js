@@ -193,7 +193,9 @@ window.SHOP = (function () {
       stores: [['단톡방 Google Play', PLAY + 'dantok'], ['단톡방 App Store', IOS + '6835738691'], ['야자타임 Google Play', PLAY + 'yajatime'], ['야자타임 App Store', IOS + '6843041684'], ['BOSS Google Play', PLAY + 'bossrepublic'], ['BOSS App Store', IOS + '6843042565']],
       buy: { web: 'https://dantok.kr/buy.html', steps: ['단톡방에 들어갑니다(앱 또는 dantok.kr).', '첫 화면의 「🎫 이용권 사기 · 방 만들기 전에 미리 사기」를 누릅니다.', '내 방마다 [1년 연장] · [+10GB] 등을 고르거나, 🆕 방 만들기 전에 미리 삽니다.'] },
       use: ['방 상품은 고른 방에 바로 붙습니다.', '미리 산 이용권은 다음에 만드는 방에 저절로 붙고, 1년은 방을 만든 날부터 셉니다.'],
-      gift: '방 상품은 방장이 아니어도 방 사람 누구나 사서 그 방에 붙여 줄 수 있어요. 모임 회비처럼 함께 마련하기 좋아요.',
+      gift: '🎁 선물하기로 사면 선물 번호와 링크가 나와요. 카카오톡 · 문자로 보내면 받는 분이 열어서 「내 단톡방에 붙이기」를 누르면 끝. 받기 어려워하시는 분께는 받는 분 방의 초대 코드나 아이디로 대신 붙여 드리고, 그것도 모르시면 위브에 맡기시면 고객센터가 붙여 드려요. (선물 사기는 웹에서)',
+      giftUrl: 'https://dantok.kr/gift.html?sku=',
+      giftSku: { room1y: 'dantok_room_1y', room10g: 'dantok_room_10g', roomvoice: 'dantok_voice_300', roomvideo: 'dantok_video_100', gal5: 'dantok_gal_5g', gal15: 'dantok_gal_15g' },
       groups: [ { title: '방 · 갤러리 이용권', items: clone(ROOM), foot: '처음 만드는 방 하나는 7일 무료(한 사람당 한 번). 참여만 하는 사람은 늘 무료. 자동 결제 없음.' } ] },
 
     { id: 'baroka', name: '바로카', en: 'Baroka', color: '#2563EB', icon: '🚙',

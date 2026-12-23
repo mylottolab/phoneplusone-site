@@ -50,7 +50,8 @@
       '<section class="box"><h2>🎁 다른 분께 넘겨주려면</h2><ul>' +
       '<li>상품마다 있는 <b>📤 보내기</b>를 누르면 그 상품 안내를 <b>카카오톡 · 문자 · 밴드 · 라인 · 텔레그램 · 메일</b>로 보낼 수 있어요. 받은 분은 링크를 눌러 같은 상품을 바로 봅니다.</li>' +
       '<li><b>폰플러스원</b>은 앱의 🎁 선물로 요금제 · 보충권을 사서 받는 분 계정에 붙이거나 상품권 번호 · 링크를 보낼 수 있어요.</li>' +
-      '<li><b>단톡방 · 와파 단톡방</b>의 방 상품은 방장이 아니어도 방 사람 누구나 사서 그 방에 붙여 줄 수 있어요.</li></ul></section>' +
+      '<li>🆕 <b>단톡방 · 야자타임 · BOSS</b>는 <b>🎁 선물하기</b>로 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 「내 단톡방에 붙이기」만 누르면 돼요. 받기 어려워하시는 분께는 <b>대신 붙여 드려요</b>(발송 · 장착 서비스).</li>' +
+      '<li>다른 앱의 선물하기도 차례로 열 예정입니다.</li></ul></section>' +
       '<section class="box soft"><h2>알아 두세요</h2><ul>' +
       '<li>값은 모두 부가세 포함입니다. 대부분 정해진 기간만 쓰는 상품이고, 와파 · 폰플러스원 요금제처럼 자동 갱신되는 구독은 상품 설명에 적어 두었습니다. 사기 전에 각 앱의 상품 화면에서 한 번 더 확인해 주세요.</li>' +
       '<li>앱 안에서 사면 Google Play · App Store 결제, 웹에서 사면 카드 등 웹 결제입니다. 어느 쪽으로 사도 로그인한 같은 계정에 붙습니다.</li>' +
@@ -70,6 +71,7 @@
       '<div class="acts">' +
       (web ? '<a class="btn" href="' + esc(web) + '" target="_blank" rel="noopener">🌐 웹에서 사기 ›</a>'
            : '<a class="btn" href="#' + a.id + '-how" data-how="1">📱 앱에서 사기 · 방법</a>') +
+      (a.giftSku && a.giftSku[p.id] ? '<a class="btn gift" href="' + esc(a.giftUrl + a.giftSku[p.id]) + '" target="_blank" rel="noopener">🎁 선물하기</a>' : '') +
       '<button class="btn ghost" type="button" data-share="' + esc(p.id) + '">📤 보내기</button></div></div></article>';
   }
   function app(a, focus) {
