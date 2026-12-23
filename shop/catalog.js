@@ -112,6 +112,18 @@ window.SHOP = (function () {
         ].concat(clone(AI_TIME).map(function (p) { p.web = 'https://burum.kr/interp_buy.html'; return p; })) }
       ] },
 
+    { id: 'nureum', name: '누름', en: 'Nureum', color: '#DC2626', icon: '🔴',
+      line: '바탕화면 아이콘 하나로 정해 둔 한 사람에게 바로 — 부모님 · 아이 핫라인',
+      guide: 'https://burum.kr/nureum_guide.html', site: 'https://burum.kr/nureum.html',
+      stores: [['Google Play', PLAY + 'alias'], ['App Store', IOS + '6819847165']],
+      buy: { web: 'https://burum.kr/nureum_plan.html', steps: ['부름 앱(또는 burum.kr)에서 🔴 누름 라인을 만들고 상대와 짝을 맺습니다.', '라인 화면 → 전체 메뉴 → 📊 이용 현황 · 연장을 엽니다.', '1개월권 · 12개월권을 고르고 결제합니다. 라인을 만든 분만 내고 상대방은 무료.'] },
+      use: ['바탕화면의 누름 아이콘을 누르면 그 사람에게 바로 겁니다.', '🖨 QR 카드를 인쇄해 냉장고 · 지갑에 두면, 카드를 찍어 바로 그 사람 화면을 엽니다.', '남은 기간과 이번 달 용량은 📊 이용 현황 · 연장에서 봅니다.'],
+      groups: [ { title: '누름 라인 이용권 — 라인 1개 기준', items: [
+        { id: 'm1', icon: '🔴', name: '누름 1개월권', price: '1,700원', unit: '라인 1개 · 1개월', has: ['정해 둔 한 사람에게 아이콘 하나로 바로 전화', '한 달 음성 200분 · 영상 70분 · 보관 1GB', '상대방은 무료'], for: '부모님 · 아이처럼 눌러서 바로 통해야 하는 한 사람' },
+        { id: 'm12', icon: '🔴', name: '누름 12개월권', price: '16,500원', unit: '라인 1개 · 12개월', best: '2달 덤', has: ['1개월권과 같은 양 · 12개월'], for: '오래 쓰실 때' },
+        { id: 'addon', icon: '➕', name: '추가 구입', price: '1,100원', unit: '각 · 이번 달만', has: ['음성 +300분 · 영상 +100분 · 보관 +1GB 중 하나'], for: '이번 달 용량이 모자랄 때. 다음 달 것을 당겨 쓸 수도 있어요' }
+      ], foot: '음성 · 영상 용량을 다 써도 문자 · 사진은 그대로 됩니다. 자동 결제 없음.' } ] },
+
     { id: 'garim', name: '가림콜', en: 'Aliascall', color: '#0F766E', icon: '🛡️',
       line: '내 번호 가리고 안전한 연결 — 차량 · 물건 QR · 보안통신 · 업무용',
       guide: 'https://aliascall.com/aliascall_guide.html', site: 'https://aliascall.com',
@@ -152,6 +164,26 @@ window.SHOP = (function () {
           { id: 'voice', icon: '📞', name: '음성 통화 +300분', price: '3,300원', unit: '이번 달 말까지', has: ['창구 음성 통화 300분 더'], for: '이번 달 통화가 많을 때' },
           { id: 'video', icon: '🎥', name: '영상 통화 +100분', price: '3,300원', unit: '이번 달 말까지', has: ['창구 영상 통화 100분 더'], for: '영상 상담이 많을 때' },
           { id: 'store', icon: '💾', name: '사진 · 동영상 보관 +1GB', price: '1,100원', unit: '요금제 끝날 때까지', has: ['보관 공간 1GB 더'], for: '공간이 가득 찼을 때' }
+        ] }
+      ] },
+
+    { id: 'dangolbang', name: '단골방', en: 'Dangolbang', color: '#C2410C', icon: '🏘️',
+      line: '동네 가게를 가운데 두고 사장님과 단골이 모이는 방 — 특가 · 주문 · 번호 없는 통화',
+      guide: 'https://dangolbang.kr/guide.html', site: 'https://dangolbang.kr',
+      stores: [['Google Play', PLAY + 'dangolbang'], ['App Store', IOS + '6845369034']],
+      buy: { web: null, steps: ['단골방 앱을 받아 가게 방을 찾거나 새로 엽니다.', '방 안에서 「이용권 결제」(보충권은 「보충권 · 모자랄 때 더하기」)를 누릅니다.', '기본형 · 실용형 · 프리미엄형을 고르고 스토어로 결제합니다.'] },
+      use: ['결제하면 방이 열리고 이름 옆에 「사장님」 표시가 붙어요.', '손님이 먼저 연 방은 2주 무료로 써 볼 수 있어요.'],
+      gift: '보충권은 방 참여자 누구나 사서 그 방에 붙여 줄 수 있어요.',
+      groups: [
+        { title: '방 이용권 — 1년', items: [
+          { id: 'basic', icon: '🏘️', name: '기본형', price: '9,900원', unit: '방 1개 · 1년', has: ['사진 · 동영상 보관 1GB', '음성 통화 연 600분 · 영상 통화 연 60분'], for: '동네 가게 단골 모임을 처음 열 때' },
+          { id: 'plus', icon: '🏬', name: '실용형', price: '19,800원', unit: '방 1개 · 1년', has: ['보관 3GB', '음성 통화 연 3,600분 · 영상 통화 연 300분'], for: '주문 · 통화가 잦은 가게' },
+          { id: 'premium', icon: '🏢', name: '프리미엄형', price: '33,000원', unit: '방 1개 · 1년', has: ['보관 6GB', '음성 통화 연 7,200분 · 영상 통화 연 600분'], for: '단골이 많고 영상 상담도 하는 가게' }
+        ] },
+        { title: '보충권 — 모자랄 때 더하기', items: [
+          { id: 'voice', icon: '📞', name: '통화 +300분', price: '3,300원', has: ['그 방 이용권이 끝날 때까지'], for: '통화가 많을 때' },
+          { id: 'video', icon: '🎥', name: '영상 통화 +100분', price: '3,300원', has: ['그 방 이용권이 끝날 때까지'], for: '영상 상담이 많을 때' },
+          { id: 'store', icon: '💾', name: '사진 · 동영상 보관 +1GB', price: '1,100원', has: ['그 방 이용권이 끝날 때까지'], for: '공간이 가득 찼을 때' }
         ] }
       ] },
 
