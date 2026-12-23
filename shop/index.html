@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>위브 이용권 안내 · 상품몰</title>
+<meta name="description" content="폰플러스원 · 와파 · 부름 · 가림콜 · 단골창구 · 단톡방 · 바로카 · 바로너 · 한국전통운세 · 도사님께 물어봐 · 첫소절 — 앱마다 파는 이용권과 쓰는 법, 사용설명서를 한곳에.">
+<meta property="og:title" content="위브 이용권 안내 · 상품몰">
+<meta property="og:description" content="앱마다 파는 이용권 · 쓰는 법 · 사용설명서를 한곳에. 카카오톡 · 문자로 바로 보내기.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{ --bg:#F6F2EA; --card:#FFFDF8; --ink:#1D2321; --sub:#5B635F; --line:#E4DDD0; --soft:#EFE8DB; --acc:#0E7C86; --flash:#FFF3C4; color-scheme:light }
+@media (prefers-color-scheme:dark){ :root{ --bg:#14181A; --card:#1C2124; --ink:#EEF0EC; --sub:#A7AEA9; --line:#2E3538; --soft:#232A2D; --acc:#4FC3CC; --flash:#3A3420; color-scheme:dark } }
+*{ box-sizing:border-box }
+body{ margin:0; background:var(--bg); color:var(--ink); font:16.5px/1.65 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break:keep-all; overflow-wrap:anywhere }
+a{ color:inherit }
+.top{ position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left)) }
+.top .in{ max-width:880px; margin:0 auto; display:flex; align-items:center; gap:10px }
+.top a.brand{ text-decoration:none; font:700 18px "Gowun Batang",serif; letter-spacing:-.01em }
+.top .sp{ flex:1 }
+.top small{ color:var(--sub); font-size:12.5px }
+main{ max-width:880px; margin:0 auto; padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left)) }
+h1,h2,h3{ text-wrap:balance; margin:0 }
+.kicker{ margin:0 0 6px; color:var(--acc); font-weight:800; font-size:13px; letter-spacing:.04em }
+.hero{ padding:18px 0 8px }
+.hero h1{ font:700 clamp(28px,6.5vw,42px)/1.25 "Gowun Batang",serif; margin-bottom:12px }
+.lead{ color:var(--sub); max-width:62ch; margin:0 0 18px }
+.how3{ list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+.how3 li{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:2px }
+.how3 span{ color:var(--sub); font-size:14px }
+.sec{ font-size:19px; margin:30px 0 12px }
+.grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.appc{ display:flex; align-items:center; gap:13px; text-decoration:none; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--c);
+  border-radius:16px; padding:14px 14px; min-width:0; transition:transform .12s }
+.appc:hover{ transform:translateY(-2px) }
+.ai{ width:52px; height:52px; flex:none; display:grid; place-items:center; font-size:28px; border-radius:15px; background:color-mix(in srgb,var(--c,var(--acc)) 16%,transparent) }
+.ai.big{ width:66px; height:66px; font-size:36px; border-radius:19px; background:rgba(255,255,255,.18) }
+.at{ display:flex; flex-direction:column; min-width:0; flex:1 }
+.at b{ font-size:17.5px }
+.at small{ color:var(--sub); font-size:13.5px; line-height:1.45 }
+.at em{ font-style:normal; font-size:12.5px; font-weight:700; color:var(--c); margin-top:4px; filter:saturate(1.1) }
+.ar{ font-size:24px; color:var(--sub) }
+.box{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 18px; margin:22px 0 0; transition:background .4s }
+.box.soft{ background:var(--soft) }
+.box h2{ font-size:17.5px; margin:4px 0 6px }
+.box h2 + ol, .box h2 + ul, .box h2 + p{ margin-top:4px }
+.box ul,.box ol{ margin:0 0 10px; padding-left:22px }
+.box li{ margin:3px 0 }
+.box p{ margin:0 0 8px }
+.back{ display:inline-block; text-decoration:none; font-weight:700; color:var(--sub); margin:2px 0 12px }
+.ah{ display:flex; gap:16px; align-items:center; background:var(--c); color:#fff; border-radius:22px; padding:18px 20px }
+.ah h1{ font:700 clamp(24px,5.6vw,32px)/1.2 "Gowun Batang",serif }
+.ah p{ margin:4px 0 0; opacity:.92 }
+.ah .kicker{ color:#fff; opacity:.8; margin:0 }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0 }
+.chip{ border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 14px; font:700 14px "Noto Sans KR",sans-serif; text-decoration:none; cursor:pointer }
+.chip.main{ background:var(--ink); color:var(--bg); border-color:var(--ink) }
+.plist{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.pc{ display:flex; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; min-width:0; scroll-margin-top:80px; transition:background .5s }
+.art{ width:104px; height:104px; flex:none; border-radius:20px }
+.pb{ min-width:0; flex:1; display:flex; flex-direction:column }
+.pb h3{ font-size:17px; line-height:1.4 }
+.tag{ display:inline-block; font-size:11.5px; font-weight:800; background:var(--acc); color:var(--card); border-radius:7px; padding:1px 7px; vertical-align:2px }
+.pr{ margin:4px 0 6px }
+.pr b{ font-size:20px; font-weight:800 }
+.pr small{ color:var(--sub); font-size:13px }
+.has{ list-style:none; padding:0; margin:0 0 6px; font-size:14.5px }
+.has li{ padding-left:20px; position:relative; margin:2px 0 }
+.has li::before{ content:"✓"; position:absolute; left:0; color:var(--acc); font-weight:800 }
+.for{ margin:0 0 6px; font-size:14.5px; color:var(--sub) }
+.for b{ color:var(--ink); margin-right:4px }
+.nt{ margin:0 0 6px; font-size:13.5px; background:var(--soft); border-radius:10px; padding:7px 10px }
+.acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:6px }
+.btn{ display:inline-flex; align-items:center; justify-content:center; min-height:42px; border-radius:12px; padding:0 14px; font:800 14.5px "Noto Sans KR",sans-serif;
+  background:var(--acc); color:#fff; border:0; text-decoration:none; cursor:pointer }
+.btn.ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--line) }
+.foot{ color:var(--sub); font-size:13.5px; margin:10px 2px 0 }
+.flash{ background:var(--flash) !important }
+footer{ max-width:880px; margin:0 auto; padding:20px max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); color:var(--sub); font-size:12.5px; border-top:1px solid var(--line) }
+@media (max-width:640px){
+  .grid,.plist{ grid-template-columns:1fr }
+  .how3{ grid-template-columns:1fr }
+  .art{ width:84px; height:84px; border-radius:17px }
+  .ah{ padding:16px }
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="brand" href="#">위브 상품몰</a><span class="sp"></span><small>이용권 안내 · 사용설명서</small></div></div>
+<main id="view"></main>
+<footer>위브앱솔루션 · 대표 이미화 · 사업자등록번호 206-08-71754 · weapps.kr@gmail.com<br>값은 부가세 포함이며, 각 앱의 상품 화면에 보이는 값이 기준입니다. 환불은 각 앱의 취소 · 환불 규정을 따릅니다.</footer>
+<script src="../app/alias_config.js"></script>
+<script src="../app/weave_share.js"></script>
+<script src="catalog.js?v=20261224a"></script>
+<script src="shop.js?v=20261224a"></script>
+</body>
+</html>
