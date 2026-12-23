@@ -9,7 +9,7 @@
 <script src="alias_config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="alias_common.js?v=20261208g"></script>
-<script src="ppo.js?v=20261210a"></script>
+<script src="ppo.js?v=20261224b"></script>
 <title>폰플러스원</title>
 </head>
 <body>
@@ -124,7 +124,8 @@
   }
 
   function render() {
-    V.innerHTML = switcher() + (mode === 'b' ? drawB() : drawA()) + '<p class="note">' + t('numNote') + '</p>';
+    /* 🔴 2026-12-24 「A 체계형 · B 그림형」 보기 바꾸기는 맨 아래로 — 처음 오신 분이 요금제 · 번호부터 보게 */
+    V.innerHTML = (mode === 'b' ? drawB() : drawA()) + '<p class="note">' + t('numNote') + '</p>' + '<div style="margin-top:14px"><p class="note" style="margin:0 0 6px">' + (EN ? 'Screen style' : '화면 보기 방식') + '</p>' + switcher() + '</div>';
   }
   render();
   /* 별칭 번호 (?) 풍선 — 누르면 열고 · 다시 누르면 닫기 (번호 화면으로 넘어가지 않게) */

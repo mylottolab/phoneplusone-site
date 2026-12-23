@@ -227,8 +227,10 @@
   P.fillTools = async function (h) {
     var b = h.querySelector('[data-tool="acct"]'); if (!b) return;
     var s = null; try { s = await P.session(); } catch (e) {}
-    b.textContent = s ? P.t('logout') : (P.en ? 'Log in' : '로그인');
-    b.dataset.in = s ? '1' : '';
+    /* 🔴 2026-12-24 로그인한 분께는 위에 [로그아웃]을 두지 않습니다(잘못 누르기 쉬움) — 로그아웃은 「나 · 요금」 화면 */
+    if (s) { b.remove(); return; }
+    b.textContent = P.en ? 'Log in' : '로그인';
+    b.dataset.in = '';
     b.hidden = false;
   };
   document.addEventListener('click', async function (e) {
