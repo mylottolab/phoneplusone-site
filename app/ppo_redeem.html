@@ -25,7 +25,7 @@
     no_code: EN ? 'We could not find that code. Please check it.' : '없는 번호예요. 다시 확인해 주세요.',
     used: EN ? 'This code has already been used.' : '이미 등록된 상품권이에요.',
     void: EN ? 'This gift was canceled or refunded.' : '취소되었거나 환불된 상품권이에요.',
-    web_only: EN ? 'This code cannot be registered here.' : '이 화면에서는 등록할 수 없는 번호예요.',
+    web_only: EN ? 'This code cannot be registered here.' : '이 화면에서는 등록할 수 없는 번호예요.' + (/Android/i.test(navigator.userAgent) ? ' 휴대폰 인터넷(크롬)에서 phoneplusone.com 에 로그인해 등록해 주세요.' : ''),
     too_many: EN ? 'Too many tries. Please try again in an hour.' : '너무 많이 시도했어요. 한 시간 뒤에 다시 해 주세요.',
     number_later: EN ? 'Number gifts open soon.' : '번호 선물은 곧 열려요.',
   };
@@ -64,7 +64,8 @@
       var c = document.getElementById('code').value.trim(); if (!c) return;
       this.disabled = true;
       try {
-        var r = await PPO.rpc('ppo_redeem', { p_code: c });
+        /* 🎁 2026-12-24 웹(phoneplusone.com)에서는 웹에서 산 상품권도 등록(ppo_redeem_web · SQL ppo_14) — 앱 안에서는 앱에서 산 것만 */
+        var r = await PPO.rpc(PPO.inApp() ? 'ppo_redeem' : 'ppo_redeem_web', { p_code: c });
         if (!r.ok) { qc = c; draw('<p class="msg bad">' + (ERR[r.error] || t('err')) + '</p>'); return; }
         PPO._st = null; qc = '';
         mine = await PPO.rpc('ppo_gifts_mine');

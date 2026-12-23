@@ -45,9 +45,12 @@ window.SHOP = (function () {
       line: '내 번호를 감추는 두 번째 전화 · 통역 · 핫라인 · 모임방을 한 앱에',
       guide: 'https://phoneplusone.com/app/ppo_guide.html', site: 'https://phoneplusone.com',
       stores: [['Google Play', PLAY + 'phoneplusone']],
-      buy: { web: null, steps: ['폰플러스원 앱을 받아 가입합니다.', '아래 메뉴 ⚙️ 나 · 요금 → 요금제 바꾸기(요금제) 또는 보충권을 엽니다.', '상품을 고르고 Google Play로 결제합니다.'] },
-      use: ['결제하면 바로 내 계정에 붙습니다.', '남은 양은 ⚙️ 나 · 요금에서 봅니다.'],
-      gift: '앱의 🎁 선물 탭에서 요금제(1개월권) · 보충권을 사서, 받는 분 @아이디로 바로 붙이거나 상품권 번호 · 링크를 카카오톡 · 문자로 보낼 수 있어요.',
+      buy: { web: 'https://phoneplusone.com/app/ppo_gift.html', steps: ['앱: 아래 메뉴 ⚙️ 나 · 요금 → 요금제 바꾸기 또는 보충권 → Google Play 결제(자동 갱신 구독).', '웹: phoneplusone.com 「선물하기」에서 「내 계정에」를 고르고 카드로 결제(1개월권 · 자동 결제 없음).', '로그인하지 않아도 이메일 + 주문 비밀번호로 선물을 살 수 있어요.'] },
+      use: ['결제하면 바로 내 계정에 붙습니다. 1개월권은 쓰는 요금제가 있으면 그게 끝난 뒤 이어서 시작돼요.', '남은 양은 ⚙️ 나 · 요금에서 봅니다.', '받은 상품권은 phoneplusone.com → 「받은 상품권 등록하기」에서 등록합니다.'],
+      gift: '🎁 선물하기에서 요금제 1개월권 · 보충권을 사서 받는 분 @아이디로 바로 붙이거나, 상품권 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시는 분은 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요.',
+      giftUrl: 'https://phoneplusone.com/app/ppo_gift.html?way=gift&sku=',
+      giftSku: { essential: 'ppo_essential_gift1', lite: 'ppo_lite_gift1', basic: 'ppo_basic_gift1', plus: 'ppo_plus_gift1', pro: 'ppo_pro_gift1', signature: 'ppo_signature_gift1',
+                 ppo_voice300: 'ppo_voice300', ppo_video100: 'ppo_video100', ppo_interp30: 'ppo_interp30', ppo_interp60: 'ppo_interp60', ppo_storage10: 'ppo_storage10', ppo_notify1000: 'ppo_notify1000', ppo_onetime10: 'ppo_onetime10' },
       groups: [
         { title: '요금제 — 모든 기능이 들어 있고 양만 달라요', live: 'ppo_plans', items: [
           { id: 'essential', icon: '🌱', name: '에센셜', price: '3,300원', unit: '한 달', has: ['음성 60분 · 영상 10분 · 통역 5분', '저장 1GB'], for: '가족 몇 명과 가끔 통화 · 핫라인으로 바로 연결' },
