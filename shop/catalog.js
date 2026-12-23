@@ -70,11 +70,11 @@ window.SHOP = (function () {
           { id: 'ppo_onetime10', icon: '🎟️', name: '1회용 연락처 +10개', price: '3,300원', has: ['한 번 쓰고 버리는 연락처 10개 더'], for: '중고거래 · 배달처럼 잠깐만 연락할 때' }
         ] },
         { title: '번호 — 하나 더 · 외우기 쉬운 번호', live: 'ppo_products', items: [
-          { id: 'ppo_num_extra', icon: '🔢', name: '번호 하나 더', price: '3,300원', has: ['위브번호를 하나 더 받기'], for: '일 · 개인 번호를 나눠 쓸 때' },
-          { id: 'ppo_num_silver', icon: '🥈', name: '좋은 번호 · 실버', price: '11,000원', has: ['같은 숫자가 이어지는 번호'], for: '손님이 외우기 쉬운 번호가 필요할 때' },
-          { id: 'ppo_num_gold', icon: '🥇', name: '좋은 번호 · 골드', price: '55,000원', has: ['더 외우기 쉬운 번호'], for: '가게 · 사무실 대표 번호' },
-          { id: 'ppo_num_premium', icon: '💎', name: '좋은 번호 · 프리미엄', price: '110,000원', has: ['가장 외우기 쉬운 번호'], for: '한 번 들으면 잊지 않는 번호' },
-          { id: 'ppo_num_transfer', icon: '🔁', name: '번호 넘기기', price: '3,300원', has: ['내 번호를 다른 분 계정으로 옮기기'], for: '가족 · 직원에게 번호를 넘겨줄 때' }
+          { id: 'ppo_num_extra', icon: '🔢', name: '번호 하나 더', price: '3,300원', has: ['위브번호를 하나 더 받기'], for: '일 · 개인 번호를 나눠 쓸 때' , noweb: true },
+          { id: 'ppo_num_silver', icon: '🥈', name: '좋은 번호 · 실버', price: '11,000원', has: ['같은 숫자가 이어지는 번호'], for: '손님이 외우기 쉬운 번호가 필요할 때' , noweb: true },
+          { id: 'ppo_num_gold', icon: '🥇', name: '좋은 번호 · 골드', price: '55,000원', has: ['더 외우기 쉬운 번호'], for: '가게 · 사무실 대표 번호' , noweb: true },
+          { id: 'ppo_num_premium', icon: '💎', name: '좋은 번호 · 프리미엄', price: '110,000원', has: ['가장 외우기 쉬운 번호'], for: '한 번 들으면 잊지 않는 번호' , noweb: true },
+          { id: 'ppo_num_transfer', icon: '🔁', name: '번호 넘기기', price: '3,300원', has: ['내 번호를 다른 분 계정으로 옮기기'], for: '가족 · 직원에게 번호를 넘겨줄 때' , noweb: true }
         ] }
       ] },
 
@@ -82,8 +82,11 @@ window.SHOP = (function () {
       line: '와이파이로 걸고 받는 비상폰 · 내 와파 번호 · 단톡방까지',
       guide: 'https://wafa.kr/wafa_guide.html', site: 'https://wafa.kr',
       stores: [['Google Play', PLAY + 'wafa']],
-      buy: { web: null, steps: ['와파 앱을 받아 가입합니다.', '다이얼 7 또는 아래 메뉴 💳 요금을 엽니다.', '「하고 싶은 일을 고르세요」에서 상품을 고르고 스토어로 결제합니다.'] },
-      use: ['결제하면 바로 내 계정에 붙습니다.', '남은 양은 다이얼 8 또는 📊 사용량에서 봅니다.'],
+      buy: { web: 'https://wafa.kr/wafa_gift.html', steps: ['앱: 다이얼 7 또는 💳 요금 → 「하고 싶은 일을 고르세요」 → 스토어 결제(요금제는 자동 갱신 구독).', '웹: wafa.kr 「웹에서 사기 · 선물하기」 → 「내 와파에」 → 카드 결제(요금제 1 · 3 · 6 · 12개월 · 자동 결제 없음).', '로그인하지 않아도 이메일만으로 선물을 살 수 있어요.'] },
+      use: ['결제하면 바로 내 계정에 붙습니다. 앱에서 자동 갱신 구독 중이면, 웹 기간권은 그 구독이 끝난 뒤 이어서 시작돼요.', '남은 양은 다이얼 8 또는 📊 사용량에서 봅니다.'],
+      gift: '🎁 선물하기로 요금제 기간권 · 보충권을 사서 받는 분 @아이디로 바로 붙이거나, 선물 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시는 분은 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요. (단톡방 이용권 선물은 다음 단계)',
+      giftUrl: 'https://wafa.kr/wafa_gift.html?way=gift&sku=',
+      giftSku: { p1: 'wafa_web_1m', p3: 'wafa_web_3m', p6: 'wafa_web_6m', p12: 'wafa_web_12m', topup: 'wafa_addon' },
       groups: [
         { title: '요금제 — 전화 · 문자 쓰기', items: [
           { id: 'p1', icon: '📞', name: '와파 요금제 1개월', price: '1,500원', unit: '1개월 · 자동 갱신', has: ['달마다 음성 300분 · 영상 100분 · 보관 1GB', '문자 무제한'], for: '와이파이만 되는 휴대폰을 비상폰 · 업무폰으로 쓸 때' },
@@ -93,9 +96,9 @@ window.SHOP = (function () {
         ], foot: '남은 시간은 다음 달로 넘어갑니다. 구독이 끝나도 문자와 전화 받기는 됩니다. 해지는 스토어 구독 화면에서 언제든.' },
         { title: '보충권 · 번호 · AI', items: [
           { id: 'topup', icon: '➕', name: '보충권', price: '1,100원', unit: '1장', has: ['음성 330분 · 영상 110분 · 보관 1.1GB 중 하나로 담기', '[📞 음성으로 모두 담기]처럼 단추 하나로'], for: '이번 달 양이 모자랄 때' },
-          { id: 'number', icon: '🔢', name: '번호 하나 더 · 좋은 번호', price: '3,300원~', has: ['와파 번호를 하나 더 받거나', '외우기 쉬운 번호 고르기'], for: '번호를 나눠 쓰거나 외우기 쉬운 번호가 필요할 때' }
-        ].concat(clone(AI_TIME)) },
-        { title: '💬 와파 단톡방', items: clone(ROOM), foot: '처음 만든 방 하나는 7일 체험. 단톡방 첫 화면의 「이용권 구매」 띠에서 삽니다.' }
+          { id: 'number', icon: '🔢', name: '번호 하나 더 · 좋은 번호', price: '3,300원~', has: ['와파 번호를 하나 더 받거나', '외우기 쉬운 번호 고르기'], for: '번호를 나눠 쓰거나 외우기 쉬운 번호가 필요할 때', noweb: true }
+        ].concat(clone(AI_TIME).map(function (p) { p.web = 'https://wafa.kr/interp_buy.html'; return p; })) },
+        { title: '💬 와파 단톡방', items: clone(ROOM).map(function (p) { p.noweb = true; return p; }), foot: '처음 만든 방 하나는 7일 체험. 단톡방 첫 화면의 「이용권 구매」 띠에서 삽니다.' }
       ] },
 
     { id: 'burum', name: '부름', en: 'Burum', color: '#E8590C', icon: '🔔',

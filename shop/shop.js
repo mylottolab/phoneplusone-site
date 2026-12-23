@@ -49,7 +49,7 @@
       }).join('') + '</div>' +
       '<section class="box"><h2>🎁 다른 분께 넘겨주려면</h2><ul>' +
       '<li>상품마다 있는 <b>📤 보내기</b>를 누르면 그 상품 안내를 <b>카카오톡 · 문자 · 밴드 · 라인 · 텔레그램 · 메일</b>로 보낼 수 있어요. 받은 분은 링크를 눌러 같은 상품을 바로 봅니다.</li>' +
-      '<li>🆕 <b>폰플러스원 · 단톡방 · 야자타임 · BOSS · 가림콜 · 바로카 · 단골창구</b>는 <b>🎁 선물하기</b>로 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 「붙이기」만 누르면 돼요. 받기 어려워하시는 분께는 <b>대신 붙여 드려요</b>(발송 · 장착 서비스).</li>' +
+      '<li>🆕 <b>폰플러스원 · 와파 · 단톡방 · 야자타임 · BOSS · 가림콜 · 바로카 · 단골창구</b>는 <b>🎁 선물하기</b>로 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 「붙이기」만 누르면 돼요. 받기 어려워하시는 분께는 <b>대신 붙여 드려요</b>(발송 · 장착 서비스).</li>' +
       '<li>다른 앱의 선물하기도 차례로 열 예정입니다.</li></ul></section>' +
       '<section class="box soft"><h2>알아 두세요</h2><ul>' +
       '<li>값은 모두 부가세 포함입니다. 대부분 정해진 기간만 쓰는 상품이고, 와파 · 폰플러스원 요금제처럼 자동 갱신되는 구독은 상품 설명에 적어 두었습니다. 사기 전에 각 앱의 상품 화면에서 한 번 더 확인해 주세요.</li>' +
@@ -60,7 +60,7 @@
 
   /* ── 앱 화면 ── */
   function card(a, p) {
-    var url = BASE + '#' + a.id + '-' + p.id, web = p.web || a.buy.web;
+    var url = BASE + '#' + a.id + '-' + p.id, web = p.noweb ? null : (p.web || a.buy.web);
     return '<article class="pc" id="p-' + a.id + '-' + p.id + '">' + art(a, p) +
       '<div class="pb"><h3>' + esc(p.name) + (p.best ? ' <span class="tag">' + esc(p.best) + '</span>' : '') + '</h3>' +
       '<p class="pr"><b data-price="' + a.id + '-' + p.id + '">' + esc(p.price) + '</b>' + (p.unit ? ' <small>' + esc(p.unit) + '</small>' : '') + '</p>' +
