@@ -106,7 +106,7 @@ window.SHOP = (function () {
       guide: 'https://burum.kr/burum_guide.html', site: 'https://burum.kr',
       gift: '🎁 선물하기로 사서 받는 분 @아이디로 바로 붙이거나, 선물 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시는 분은 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요. (선물 사기는 웹에서)',
       giftUrl: 'https://burum.kr/burum_gift.html?site=burum&way=gift&sku=',
-      giftSku: { nureum: 'nureum_1m', ai30: 'interp_30', ai60: 'interp_60' },
+      giftSku: { pass: 'burum_pass_12m', nureum: 'nureum_1m', ai30: 'interp_30', ai60: 'interp_60' },
       stores: [['Google Play', PLAY + 'alias'], ['App Store', IOS + '6819847165']],
       buy: { web: 'https://burum.kr/alias_buy.html', steps: ['부름에 로그인합니다(앱 또는 burum.kr).', '👤 나 → 이용권 · 저장 공간을 엽니다.', '「하고 싶은 일을 고르세요」에서 상품을 고르고 결제합니다. 웹에서는 카드 · PayPal, 앱에서는 스토어 결제.'] },
       use: ['결제하면 바로 내 계정에 붙습니다. 자동 결제는 없습니다.', '남은 기간 · 양은 👤 나에서 봅니다.'],
