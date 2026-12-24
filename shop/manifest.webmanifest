@@ -1,0 +1,16 @@
+{
+  "name": "위브 상품몰 · 이용권 안내",
+  "short_name": "위브 상품몰",
+  "description": "폰플러스원 · 와파 · 부름 · 가림콜 · 단톡방 등 위브 앱의 이용권 · 사용설명서 · 선물하기를 한곳에.",
+  "start_url": "/shop/?src=home",
+  "scope": "/shop/",
+  "display": "standalone",
+  "background_color": "#F6F2EA",
+  "theme_color": "#0E7C86",
+  "lang": "ko",
+  "icons": [
+    { "src": "shop_icon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "shop_icon_512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "shop_icon_maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

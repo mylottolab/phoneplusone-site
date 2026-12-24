@@ -40,7 +40,8 @@
       '<p class="lead">앱마다 무엇을 파는지, 어디에 쓰는지, 어떻게 사서 쓰는지 한 화면씩 모아 두었습니다. 마음에 드는 상품은 카카오톡 · 문자로 다른 분께 바로 보낼 수 있어요.</p>' +
       '<ol class="how3"><li><b>① 앱 고르기</b><span>아래에서 쓰시는 앱을 누르세요</span></li>' +
       '<li><b>② 상품 보고 사기</b><span>웹에서 바로, 또는 앱 안에서</span></li>' +
-      '<li><b>③ 내 계정에 바로</b><span>로그인한 계정에 저절로 붙어요</span></li></ol></section>' +
+      '<li><b>③ 내 계정에 바로</b><span>로그인한 계정에 저절로 붙어요</span></li></ol>' +
+      '<button type="button" class="btn" data-install hidden style="margin-top:14px;width:100%;min-height:52px;font-size:16px">📲 휴대폰 바탕화면에 「위브 상품몰」 아이콘 만들기</button></section>' +
       '<h2 class="sec">앱 고르기</h2><div class="grid">' +
       APPS.map(function (a) {
         return '<a class="appc" href="#' + a.id + '" style="--c:' + a.color + '"><span class="ai">' + a.icon + '</span>' +
@@ -56,7 +57,9 @@
       '<li>앱 안에서 사면 Google Play · App Store 결제, 웹에서 사면 카드 등 웹 결제입니다. 어느 쪽으로 사도 로그인한 같은 계정에 붙습니다.</li>' +
       '<li>환불은 각 앱의 취소 · 환불 규정을 따릅니다.</li></ul></section>';
     window.scrollTo(0, 0);
+    if (window.ShopInstall && !ShopInstall.standalone) V2();
   }
+  function V2() { document.querySelectorAll('[data-install]').forEach(function (x) { x.hidden = false; x.onclick = ShopInstall.open; }); }
 
   /* ── 앱 화면 ── */
   function card(a, p) {
