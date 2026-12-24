@@ -97,13 +97,16 @@ window.SHOP = (function () {
         { title: '보충권 · 번호 · AI', items: [
           { id: 'topup', icon: '➕', name: '보충권', price: '1,100원', unit: '1장', has: ['음성 330분 · 영상 110분 · 보관 1.1GB 중 하나로 담기', '[📞 음성으로 모두 담기]처럼 단추 하나로'], for: '이번 달 양이 모자랄 때' },
           { id: 'number', icon: '🔢', name: '번호 하나 더 · 좋은 번호', price: '3,300원~', has: ['와파 번호를 하나 더 받거나', '외우기 쉬운 번호 고르기'], for: '번호를 나눠 쓰거나 외우기 쉬운 번호가 필요할 때', noweb: true }
-        ].concat(clone(AI_TIME).map(function (p) { p.web = 'https://wafa.kr/interp_buy.html'; return p; })) },
+        ].concat(clone(AI_TIME).map(function (p) { p.web = 'https://wafa.kr/interp_buy.html'; p.giftUrl = 'https://burum.kr/burum_gift.html?way=gift&sku=interp_' + p.id.slice(2); return p; })) },
         { title: '💬 와파 단톡방', items: clone(ROOM).map(function (p) { p.noweb = true; return p; }), foot: '처음 만든 방 하나는 7일 체험. 단톡방 첫 화면의 「이용권 구매」 띠에서 삽니다.' }
       ] },
 
     { id: 'burum', name: '부름', en: 'Burum', color: '#E8590C', icon: '🔔',
       line: '전화번호 없이 별칭으로 대화 · 전화 — 관계마다 다른 이름',
       guide: 'https://burum.kr/burum_guide.html', site: 'https://burum.kr',
+      gift: '🎁 선물하기로 사서 받는 분 @아이디로 바로 붙이거나, 선물 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시는 분은 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요. (선물 사기는 웹에서)',
+      giftUrl: 'https://burum.kr/burum_gift.html?site=burum&way=gift&sku=',
+      giftSku: { nureum: 'nureum_1m', ai30: 'interp_30', ai60: 'interp_60' },
       stores: [['Google Play', PLAY + 'alias'], ['App Store', IOS + '6819847165']],
       buy: { web: 'https://burum.kr/alias_buy.html', steps: ['부름에 로그인합니다(앱 또는 burum.kr).', '👤 나 → 이용권 · 저장 공간을 엽니다.', '「하고 싶은 일을 고르세요」에서 상품을 고르고 결제합니다. 웹에서는 카드 · PayPal, 앱에서는 스토어 결제.'] },
       use: ['결제하면 바로 내 계정에 붙습니다. 자동 결제는 없습니다.', '남은 기간 · 양은 👤 나에서 봅니다.'],
@@ -121,6 +124,9 @@ window.SHOP = (function () {
     { id: 'nureum', name: '누름', en: 'Nureum', color: '#DC2626', icon: '🔴',
       line: '바탕화면 아이콘 하나로 정해 둔 한 사람에게 바로 — 부모님 · 아이 핫라인',
       guide: 'https://burum.kr/nureum_guide.html', site: 'https://burum.kr/nureum.html',
+      gift: '🎁 선물하기로 사서 받는 분 @아이디로 바로 붙이거나, 선물 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시는 분은 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요. (선물 사기는 웹에서)',
+      giftUrl: 'https://burum.kr/burum_gift.html?site=burum&way=gift&sku=',
+      giftSku: { m1: 'nureum_1m', m12: 'nureum_12m' },
       stores: [['Google Play', PLAY + 'alias'], ['App Store', IOS + '6819847165']],
       buy: { web: 'https://burum.kr/nureum_plan.html', steps: ['부름 앱(또는 burum.kr)에서 🔴 누름 라인을 만들고 상대와 짝을 맺습니다.', '라인 화면 → 전체 메뉴 → 📊 이용 현황 · 연장을 엽니다.', '1개월권 · 12개월권을 고르고 결제합니다. 라인을 만든 분만 내고 상대방은 무료.'] },
       use: ['바탕화면의 누름 아이콘을 누르면 그 사람에게 바로 겁니다.', '🖨 QR 카드를 인쇄해 냉장고 · 지갑에 두면, 카드를 찍어 바로 그 사람 화면을 엽니다.', '남은 기간과 이번 달 용량은 📊 이용 현황 · 연장에서 봅니다.'],
@@ -229,6 +235,9 @@ window.SHOP = (function () {
     { id: 'baronu', name: '바로너', en: 'Baronu', color: '#DB2777', icon: '❤️',
       line: '한 사람과 바로 통하는 핫라인 · 안심 긴급',
       guide: 'https://baronu.kr/baronu_guide.html', site: 'https://baronu.kr',
+      gift: '🎁 선물하기로 사서 받는 분 @아이디로 바로 붙이거나, 선물 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시는 분은 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요. (선물 사기는 웹에서)',
+      giftUrl: 'https://burum.kr/burum_gift.html?site=baronu&way=gift&sku=',
+      giftSku: { line1: 'nureum_1m', line12: 'nureum_12m', sos: 'sos_1m' },
       stores: [['Google Play', PLAY + 'baronu'], ['App Store', IOS + '6830149213']],
       buy: { web: 'https://baronu.kr/nureum_plan.html', steps: ['바로너에 로그인합니다(앱 또는 baronu.kr).', '핫라인을 만든 뒤 이용권 화면에서 1개월권 · 12개월권을 고릅니다.', '결제하면 바로 연결됩니다. 상대방은 무료.'] },
       use: ['다이얼 1~5번이 내 핫라인입니다. 돌리면 그 사람에게 바로 겁니다.', '안심 긴급은 보호자 2~3명을 먼저 연결해 둡니다.'],
