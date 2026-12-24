@@ -189,14 +189,14 @@ window.SHOP = (function () {
       line: '동네 가게를 가운데 두고 사장님과 단골이 모이는 방 — 특가 · 주문 · 번호 없는 통화',
       guide: 'https://dangolbang.kr/guide.html', site: 'https://dangolbang.kr',
       stores: [['Google Play', PLAY + 'dangolbang'], ['App Store', IOS + '6845369034']],
-      buy: { web: null, steps: ['단골방 앱을 받아 가게 방을 찾거나 새로 엽니다.', '방 안에서 「이용권 결제」(보충권은 「보충권 · 모자랄 때 더하기」)를 누릅니다.', '기본형 · 실용형 · 프리미엄형을 고르고 스토어로 결제합니다.'] },
+      buy: { web: 'https://dangolbang.kr', steps: ['단골방 앱이나 dangolbang.kr 에서 가게 방을 찾거나 새로 엽니다.', '방 안에서 ⋯ 메뉴 → 「이용권」(보충권은 「보충권 · 모자랄 때 더하기」)을 누릅니다.', '기본형 · 실용형 · 프리미엄형을 고르고 결제합니다(앱은 스토어 결제, 인터넷에서는 카드 결제).'] },
       use: ['결제하면 방이 열리고 이름 옆에 「사장님」 표시가 붙어요.', '손님이 먼저 연 방은 2주 무료로 써 볼 수 있어요.'],
-      gift: '보충권은 방 참여자 누구나 사서 그 방에 붙여 줄 수 있어요.',
+      gift: '🎁 방 이용권(기본 · 실용 · 프리미엄)은 선물할 수 있어요. dangolbang.kr 「선물」에서 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 넣을 가게 방을 고르면 끝. 받는 분이 어려워하시면 산 분이 그 방 주소로 대신 넣거나 위브에 맡길 수 있어요. 보충권은 방 참여자 누구나 사서 그 방에 붙여 줄 수 있어요. (선물 사기는 웹에서)',
       groups: [
         { title: '방 이용권 — 1년', items: [
-          { id: 'basic', icon: '🏘️', name: '기본형', price: '9,900원', unit: '방 1개 · 1년', has: ['사진 · 동영상 보관 1GB', '음성 통화 연 600분 · 영상 통화 연 60분'], for: '동네 가게 단골 모임을 처음 열 때' },
-          { id: 'plus', icon: '🏬', name: '실용형', price: '19,800원', unit: '방 1개 · 1년', has: ['보관 3GB', '음성 통화 연 3,600분 · 영상 통화 연 300분'], for: '주문 · 통화가 잦은 가게' },
-          { id: 'premium', icon: '🏢', name: '프리미엄형', price: '33,000원', unit: '방 1개 · 1년', has: ['보관 6GB', '음성 통화 연 7,200분 · 영상 통화 연 600분'], for: '단골이 많고 영상 상담도 하는 가게' }
+          { id: 'basic', icon: '🏘️', name: '기본형', price: '9,900원', unit: '방 1개 · 1년', has: ['사진 · 동영상 보관 1GB', '음성 통화 연 600분 · 영상 통화 연 60분'], for: '동네 가게 단골 모임을 처음 열 때' , giftUrl: 'https://dangolbang.kr/gift.html?sku=dangolbang_room_1y' },
+          { id: 'plus', icon: '🏬', name: '실용형', price: '19,800원', unit: '방 1개 · 1년', has: ['보관 3GB', '음성 통화 연 3,600분 · 영상 통화 연 300분'], for: '주문 · 통화가 잦은 가게' , giftUrl: 'https://dangolbang.kr/gift.html?sku=dangolbang_plus_1y' },
+          { id: 'premium', icon: '🏢', name: '프리미엄형', price: '33,000원', unit: '방 1개 · 1년', has: ['보관 6GB', '음성 통화 연 7,200분 · 영상 통화 연 600분'], for: '단골이 많고 영상 상담도 하는 가게' , giftUrl: 'https://dangolbang.kr/gift.html?sku=dangolbang_premium_1y' }
         ] },
         { title: '보충권 — 모자랄 때 더하기', items: [
           { id: 'voice', icon: '📞', name: '통화 +300분', price: '3,300원', has: ['그 방 이용권이 끝날 때까지'], for: '통화가 많을 때' },
