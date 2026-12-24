@@ -278,13 +278,14 @@ window.SHOP = (function () {
     { id: 'cheotsojeol', name: '첫소절', en: 'Cheotsojeol', color: '#0369A1', icon: '🎵',
       line: '작가들의 새 노래를 듣고 찾는 곳 — 청취 수익의 78%는 작가에게',
       guide: 'https://cheotsojeol.com', site: 'https://cheotsojeol.com',
+      gift: '🎁 청취권은 선물할 수 있어요. cheotsojeol.com 「청취권 선물」에서 사서 선물 번호 · 링크를 보내면, 받는 분이 로그인해 「선물 받기」를 누르면 끝.',
       stores: [],
       buy: { web: 'https://cheotsojeol.com/cs_pass.html', steps: ['cheotsojeol.com에 로그인합니다.', '청취권 화면에서 7일 · 15일 · 30일 중 고릅니다.', '확인란을 읽고 결제합니다.'] },
       use: ['기간 동안 모든 곡 전체 듣기 · 가사 보기.', '7일 안에 한 곡도 재생하지 않으면 전액 환불됩니다.'],
       groups: [ { title: '청취권', items: [
-        { id: 'p7', icon: '🎧', name: '전체 자유청취 7일', price: '1,100원', unit: '7일', has: ['모든 곡 전체 듣기 · 가사 보기'], for: '짧게 곡을 찾을 때' },
-        { id: 'p15', icon: '🎧', name: '전체 자유청취 15일', price: '2,200원', unit: '15일', has: ['모든 곡 전체 듣기 · 가사 보기', '관심곡 모아 두기'], for: '2주 동안 여유 있게' },
-        { id: 'p30', icon: '🎧', name: '전체 자유청취 30일', price: '3,300원', unit: '30일', best: '추천', has: ['하루 110원꼴', '관심곡 모아 두기 · 협상 요청 무제한'], for: '곡을 꾸준히 찾는 분' },
+        { id: 'p7', icon: '🎧', name: '전체 자유청취 7일', price: '1,100원', unit: '7일', has: ['모든 곡 전체 듣기 · 가사 보기'], for: '짧게 곡을 찾을 때' , giftUrl: 'https://cheotsojeol.com/cs_gift.html' },
+        { id: 'p15', icon: '🎧', name: '전체 자유청취 15일', price: '2,200원', unit: '15일', has: ['모든 곡 전체 듣기 · 가사 보기', '관심곡 모아 두기'], for: '2주 동안 여유 있게' , giftUrl: 'https://cheotsojeol.com/cs_gift.html' },
+        { id: 'p30', icon: '🎧', name: '전체 자유청취 30일', price: '3,300원', unit: '30일', best: '추천', has: ['하루 110원꼴', '관심곡 모아 두기 · 협상 요청 무제한'], for: '곡을 꾸준히 찾는 분' , giftUrl: 'https://cheotsojeol.com/cs_gift.html' },
         { id: 'dl', icon: '⬇️', name: '검토용 다운로드', price: '550원', unit: '곡 1개', has: ['듣고 검토하는 개인적 이용만'], for: '곡을 받아 두고 검토할 때' }
       ] } ] }
   ];
