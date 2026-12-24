@@ -41,7 +41,8 @@
       '<ol class="how3"><li><b>① 앱 고르기</b><span>아래에서 쓰시는 앱을 누르세요</span></li>' +
       '<li><b>② 상품 보고 사기</b><span>웹에서 바로, 또는 앱 안에서</span></li>' +
       '<li><b>③ 내 계정에 바로</b><span>로그인한 계정에 저절로 붙어요</span></li></ol>' +
-      '<button type="button" class="btn" data-install hidden style="margin-top:14px;width:100%;min-height:52px;font-size:16px">📲 휴대폰 바탕화면에 「위브 상품몰」 아이콘 만들기</button></section>' +
+      '<button type="button" class="btn" data-install hidden style="margin-top:14px;width:100%;min-height:52px;font-size:16px">📲 휴대폰 바탕화면에 「위브 상품몰」 아이콘 만들기</button>' +
+      '<div class="quick"><a href="#gift">🎁 선물하기 모음</a><a href="#guides">📖 사용설명서 모음</a></div></section>' +
       '<h2 class="sec">앱 고르기</h2><div class="grid">' +
       APPS.map(function (a) {
         return '<a class="appc" href="#' + a.id + '" style="--c:' + a.color + '"><span class="ai">' + a.icon + '</span>' +
@@ -51,7 +52,7 @@
       '<section class="box"><h2>🎁 다른 분께 넘겨주려면</h2><ul>' +
       '<li>상품마다 있는 <b>📤 보내기</b>를 누르면 그 상품 안내를 <b>카카오톡 · 문자 · 밴드 · 라인 · 텔레그램 · 메일</b>로 보낼 수 있어요. 받은 분은 링크를 눌러 같은 상품을 바로 봅니다.</li>' +
       '<li>🆕 <b>폰플러스원 · 와파 · 부름 · 누름 · 바로너 · 단톡방 · 야자타임 · BOSS · 가림콜 · 바로카 · 단골창구 · 단골방 · 한국전통운세 · 도사님께 물어봐 · 첫소절</b>는 <b>🎁 선물하기</b>로 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 「붙이기」만 누르면 돼요. 받기 어려워하시는 분께는 <b>대신 붙여 드려요</b>(발송 · 장착 서비스).</li>' +
-      '<li>다른 앱의 선물하기도 차례로 열 예정입니다.</li></ul></section>' +
+      '</ul><a class="btn" href="#gift" style="margin-top:10px">🎁 앱별 선물하기 모음 ›</a></section>' +
       '<section class="box soft"><h2>알아 두세요</h2><ul>' +
       '<li>값은 모두 부가세 포함입니다. 대부분 정해진 기간만 쓰는 상품이고, 와파 · 폰플러스원 요금제처럼 자동 갱신되는 구독은 상품 설명에 적어 두었습니다. 사기 전에 각 앱의 상품 화면에서 한 번 더 확인해 주세요.</li>' +
       '<li>앱 안에서 사면 Google Play · App Store 결제, 웹에서 사면 카드 등 웹 결제입니다. 어느 쪽으로 사도 로그인한 같은 계정에 붙습니다.</li>' +
@@ -139,9 +140,35 @@
     }
   }
 
+  /* ── 🎁 선물하기 모음 · 📖 사용설명서 모음 (바탕화면 아이콘 길게 누르기 메뉴에서도 바로 열림) ── */
+  function giftOf(a) {
+    var g = a.giftUrl || ''; each(a, function (p) { if (!g && p.giftUrl) g = p.giftUrl; });
+    return g ? g.replace(/([?&])sku=[^&]*$/, '').replace(/[?&]$/, '') : '';
+  }
+  function hub(kind) {
+    var gift = kind === 'gift';
+    document.title = gift ? '🎁 선물하기 모음 · 위브 상품몰' : '📖 사용설명서 모음 · 위브 상품몰';
+    $('view').innerHTML = '<a class="back" href="#">‹ 모든 앱</a>' +
+      '<section class="hero"><h1>' + (gift ? '🎁 앱별 선물하기' : '📖 앱별 사용설명서') + '</h1><p class="lead">' +
+      (gift ? '선물은 웹에서 사서 <b>선물 번호 · 링크</b>를 카카오톡 · 문자로 보내면 돼요. 받는 분이 링크를 열어 「붙이기」를 누르면 끝. 받는 분이 어려워하시면 대신 붙여 드리는 길도 있어요.'
+            : '쓰시는 앱을 누르면 처음 시작부터 이용권 쓰는 법까지 차례로 볼 수 있어요.') + '</p></section>' +
+      '<div class="grid">' + APPS.map(function (a) {
+        var u = gift ? giftOf(a) : a.guide; if (!u) return '';
+        return '<a class="appc" href="' + esc(u) + '" target="_blank" rel="noopener" style="--c:' + a.color + '"><span class="ai">' + a.icon + '</span>' +
+          '<span class="at"><b>' + esc(a.name) + '</b><small>' + esc(gift ? (a.gift || a.line).replace(/^🎁\s*/, '') : a.line) + '</small><em>' + (gift ? '🎁 선물 사기 · 받기' : '📖 설명서 열기') + '</em></span><span class="ar">›</span></a>';
+      }).join('') + '</div>' +
+      '<section class="box soft"><h2>' + (gift ? '받은 선물은 이렇게' : '설명서를 다른 분께') + '</h2><ul>' +
+      (gift ? '<li>받은 링크를 누르면 그 앱의 선물 화면이 열려요. 안내대로 로그인(또는 방 · 사람 고르기)하고 「붙이기 · 받기」를 누르세요.</li><li>링크 대신 번호만 받으셨다면 위에서 그 앱을 누르고 선물 번호를 넣으세요.</li>'
+            : '<li>설명서 화면에서 주소를 복사해 카카오톡 · 문자로 보내면 가족 · 지인도 같은 설명서를 볼 수 있어요.</li>') +
+      '</ul></section><button type="button" class="btn" data-install hidden style="margin-top:16px;width:100%">📲 바탕화면에 「위브 상품몰」 아이콘 만들기</button>';
+    window.scrollTo(0, 0);
+    if (window.ShopInstall && !ShopInstall.standalone) V2();
+  }
+
   function route() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (!h) return home();
+    if (h === 'gift' || h === 'guides') return hub(h === 'gift' ? 'gift' : 'guides');
     var i = h.indexOf('-'), id = i < 0 ? h : h.slice(0, i), rest_ = i < 0 ? '' : h.slice(i + 1);
     var a = appOf(id);
     if (!a) return home();

@@ -1,16 +1,32 @@
 {
+  "id": "/shop/",
   "name": "위브 상품몰 · 이용권 안내",
   "short_name": "위브 상품몰",
-  "description": "폰플러스원 · 와파 · 부름 · 가림콜 · 단톡방 등 위브 앱의 이용권 · 사용설명서 · 선물하기를 한곳에.",
+  "description": "폰플러스원 · 와파 · 부름 · 가림콜 · 단톡방 · 단골방 · 한국전통운세 등 위브 앱의 이용권 · 사용설명서 · 선물하기를 한곳에.",
   "start_url": "/shop/?src=home",
   "scope": "/shop/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#F6F2EA",
   "theme_color": "#0E7C86",
   "lang": "ko",
+  "dir": "ltr",
+  "categories": ["shopping", "lifestyle", "utilities"],
   "icons": [
     { "src": "shop_icon_192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "shop_icon_512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "shop_icon_maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "🎁 선물하기 모음", "short_name": "선물하기", "description": "앱별 선물 사기 · 받기", "url": "/shop/?src=sc#gift", "icons": [{ "src": "shop_icon_192.png", "sizes": "192x192" }] },
+    { "name": "📖 사용설명서 모음", "short_name": "사용설명서", "description": "앱별 사용설명서", "url": "/shop/?src=sc#guides", "icons": [{ "src": "shop_icon_192.png", "sizes": "192x192" }] },
+    { "name": "📱 폰플러스원 이용권", "short_name": "폰플러스원", "url": "/shop/?src=sc#ppo", "icons": [{ "src": "shop_icon_192.png", "sizes": "192x192" }] },
+    { "name": "☎️ 와파 이용권", "short_name": "와파", "url": "/shop/?src=sc#wafa", "icons": [{ "src": "shop_icon_192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "ss_home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "위브 상품몰 첫 화면" },
+    { "src": "ss_gift.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "앱별 선물하기 모음" },
+    { "src": "ss_wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "PC에서 본 위브 상품몰" }
   ]
 }

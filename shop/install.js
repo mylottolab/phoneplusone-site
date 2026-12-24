@@ -25,7 +25,7 @@
     samsung: ['아래쪽 <b>≡</b>(메뉴)를 누르세요', '<b>「현재 페이지 추가」 → 「홈 화면」</b>을 누르세요', '<b>「추가」</b>를 누르면 끝!'],
     inapp_and: ['카카오톡 · 네이버 · 밴드 안에서는 바로 안 돼요', '오른쪽 위(또는 아래) <b>⋮ → 「다른 브라우저로 열기」</b>(크롬)', '크롬에서 <b>⋮ → 「홈 화면에 추가」</b>'],
     inapp_ios: ['카카오톡 · 네이버 · 밴드 안에서는 바로 안 돼요', '오른쪽 아래 <b>공유 또는 ⋯ → 「Safari로 열기」</b>', '사파리에서 <b>공유 □↑ → 「홈 화면에 추가」</b>'],
-    pc: ['휴대폰에서 이 화면을 열어 주세요 (아래 QR을 휴대폰 카메라로 찍어도 돼요)', '휴대폰 브라우저 메뉴에서 <b>「홈 화면에 추가」</b>', '바탕화면의 <b>위브 상품몰</b> 아이콘을 누르면 바로 열려요']
+    pc: ['<b>PC 크롬 · 엣지</b>: 주소창 오른쪽의 <b>설치 아이콘(⊕ 또는 □↓)</b> → 「설치」를 누르면 PC 바탕화면 · 시작 메뉴에 생겨요', '<b>휴대폰</b>에는 아래 QR을 휴대폰 카메라로 찍어 열고, 브라우저 메뉴에서 <b>「홈 화면에 추가」</b>', '바탕화면의 <b>위브 상품몰</b> 아이콘을 누르면 바로 열려요']
   };
   function guide() {
     var k = kind(), steps = STEPS[k] || STEPS.android, url = 'https://phoneplusone.com/shop/';
@@ -42,10 +42,24 @@
       '<div class="si-pv"><img alt="" src="shop_icon_192.png"><div><b>위브 상품몰</b><p style="font-size:12px">phoneplusone.com/shop</p></div></div>' +
       steps.map(function (s, i) { return '<div class="si-st"><i>' + (i + 1) + '</i><span>' + s + '</span></div>'; }).join('') +
       (k === 'pc' ? '<img alt="상품몰 QR" src="shop_qr.png" style="width:180px;height:180px;align-self:center;border-radius:12px">' : '') +
-      '<div style="display:flex;gap:8px"><button class="si-b" type="button" data-c>주소 복사</button><button class="si-b p" type="button" data-x>닫기</button></div></div>';
+      (k === 'inapp_and' || k === 'inapp_ios' && /KAKAOTALK/i.test(navigator.userAgent) ? '<button class="si-b p" type="button" data-o style="flex:none">🌐 ' + (k === 'inapp_ios' ? '사파리' : '크롬') + '로 바로 열기</button>' : '') +
+      '<div style="display:flex;gap:8px"><button class="si-b" type="button" data-c>주소 복사</button><button class="si-b" type="button" data-f>👨‍👩‍👧 가족에게 보내기</button></div>' +
+      '<p style="font-size:12.5px">「가족에게 보내기」는 이 주소와 아이콘 만드는 법을 카카오톡 · 문자로 보내요. 받은 분이 열어 「📲 아이콘 만들기」를 누르면 돼요.</p>' +
+      '<button class="si-b p" type="button" data-x style="flex:none">닫기</button></div>';
     function close() { bg.remove(); }
     bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
     bg.querySelector('[data-x]').onclick = close;
+    var ob = bg.querySelector('[data-o]');   /* 카카오톡 · 네이버 등 안: 바깥 브라우저로 */
+    if (ob) ob.onclick = function () {
+      var u = navigator.userAgent || '';
+      if (/KAKAOTALK/i.test(u)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+      else location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    };
+    bg.querySelector('[data-f]').onclick = async function () {
+      var text = '📲 위브 상품몰 — 앱 이용권 · 사용설명서 · 선물하기를 한곳에.\n링크를 열고 「📲 바탕화면에 아이콘 만들기」를 누르면 앱처럼 쓸 수 있어요.';
+      if (navigator.share) { try { await navigator.share({ title: '위브 상품몰', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text + '\n' + url); this.textContent = '복사했어요 — 붙여 넣어 보내세요'; } catch (e) { prompt('복사해서 보내 주세요', text + '\n' + url); }
+    };
     bg.querySelector('[data-c]').onclick = async function () {
       var b = this;
       try { await navigator.clipboard.writeText(url); } catch (e) { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
