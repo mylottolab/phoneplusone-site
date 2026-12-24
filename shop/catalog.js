@@ -251,12 +251,13 @@ window.SHOP = (function () {
     { id: 'kfortune', name: '한국전통운세', en: 'KoreanFortune', color: '#9F1239', icon: '☯️',
       line: '사주 · 토정비결 · 궁합 · 이사 방향 — 13개 언어',
       guide: 'https://koreanfortune.kr/intro/', site: 'https://koreanfortune.kr',
+      gift: '🎁 1년 이용권은 선물할 수 있어요. koreanfortune.kr 「선물」에서 사서 선물 번호 · 링크를 보내면, 받는 분이 링크를 열고 이메일만 적으면 열려요(앱에서는 「구매 복원」에 그 이메일 + 선물 번호). 받는 분이 어려워하시면 산 분이 받는 분 이메일로 대신 열어 둘 수 있어요.',
       stores: [['Google Play', PLAY + 'kfortune']],
       buy: { web: 'https://koreanfortune.kr', steps: ['koreanfortune.kr 또는 앱에서 볼 사람의 생일을 넣습니다.', '보고 싶은 풀이의 「열기」를 누릅니다.', '결제하면 바로 열립니다. 해외는 PayPal(달러), 앱은 스토어 결제.'] },
       use: ['열린 풀이는 출력 · PDF로 간직하고 카카오톡 등으로 공유할 수 있어요.', '오늘 · 이번 주 운세 요약과 지난해 토정비결은 무료입니다.'],
       groups: [
         { title: '운세', items: [
-          { id: 'sub', icon: '📜', name: '1년 이용권', price: '19,900원', unit: '본인 포함 4명 · 1년', has: ['모든 풀이를 1년 동안', '올해 토정비결 포함', '자동 연장 없음'], for: '가족 운세를 한 번에 보실 때' },
+          { id: 'sub', icon: '📜', name: '1년 이용권', price: '19,900원', unit: '본인 포함 4명 · 1년', has: ['모든 풀이를 1년 동안', '올해 토정비결 포함', '자동 연장 없음'], for: '가족 운세를 한 번에 보실 때' , giftUrl: 'https://koreanfortune.kr/gift.html' },
           { id: 'saju', icon: '🀄', name: '평생 사주', price: '9,900원', unit: '한 사람 · 평생', has: ['평생 사주 전체 풀이', '10년 대운'], for: '내 사주를 제대로 한 번 보고 싶을 때' },
           { id: 'toj', icon: '📖', name: '토정비결', price: '4,900원', unit: '한 사람 · 한 해', has: ['총평과 열두 달 전체'], for: '새해 한 해 흐름이 궁금할 때' },
           { id: 'move', icon: '🧭', name: '이사 방향 · 좋은 날', price: '3,000원', unit: '한 사람 · 한 해', has: ['올해 8방향과 이유', '손 없는 날 가운데 나에게 좋은 날'], for: '이사 · 개업 날을 정할 때' },
