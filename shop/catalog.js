@@ -251,20 +251,20 @@ window.SHOP = (function () {
     { id: 'kfortune', name: '한국전통운세', en: 'KoreanFortune', color: '#9F1239', icon: '☯️',
       line: '사주 · 토정비결 · 궁합 · 이사 방향 — 13개 언어',
       guide: 'https://koreanfortune.kr/intro/', site: 'https://koreanfortune.kr',
-      gift: '🎁 1년 이용권은 선물할 수 있어요. koreanfortune.kr 「선물」에서 사서 선물 번호 · 링크를 보내면, 받는 분이 링크를 열고 이메일만 적으면 열려요(앱에서는 「구매 복원」에 그 이메일 + 선물 번호). 받는 분이 어려워하시면 산 분이 받는 분 이메일로 대신 열어 둘 수 있어요.',
+      gift: '🎁 1년 이용권 · 평생 사주 · 토정비결 · AI 역술가 상담을 선물할 수 있어요. koreanfortune.kr 「선물」에서 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 이메일을 적고(사주 · 토정비결 · 상담은 누구의 것인지 생년월일도) 받으면 끝. 앱에서는 「구매 복원」에 그 이메일 + 선물 번호. 받는 분이 어려워하시면 산 분이 대신 열어 둘 수 있어요.',
       stores: [['Google Play', PLAY + 'kfortune']],
       buy: { web: 'https://koreanfortune.kr', steps: ['koreanfortune.kr 또는 앱에서 볼 사람의 생일을 넣습니다.', '보고 싶은 풀이의 「열기」를 누릅니다.', '결제하면 바로 열립니다. 해외는 PayPal(달러), 앱은 스토어 결제.'] },
       use: ['열린 풀이는 출력 · PDF로 간직하고 카카오톡 등으로 공유할 수 있어요.', '오늘 · 이번 주 운세 요약과 지난해 토정비결은 무료입니다.'],
       groups: [
         { title: '운세', items: [
           { id: 'sub', icon: '📜', name: '1년 이용권', price: '19,900원', unit: '본인 포함 4명 · 1년', has: ['모든 풀이를 1년 동안', '올해 토정비결 포함', '자동 연장 없음'], for: '가족 운세를 한 번에 보실 때' , giftUrl: 'https://koreanfortune.kr/gift.html' },
-          { id: 'saju', icon: '🀄', name: '평생 사주', price: '9,900원', unit: '한 사람 · 평생', has: ['평생 사주 전체 풀이', '10년 대운'], for: '내 사주를 제대로 한 번 보고 싶을 때' },
-          { id: 'toj', icon: '📖', name: '토정비결', price: '4,900원', unit: '한 사람 · 한 해', has: ['총평과 열두 달 전체'], for: '새해 한 해 흐름이 궁금할 때' },
+          { id: 'saju', icon: '🀄', name: '평생 사주', price: '9,900원', unit: '한 사람 · 평생', has: ['평생 사주 전체 풀이', '10년 대운'], for: '내 사주를 제대로 한 번 보고 싶을 때' , giftUrl: 'https://koreanfortune.kr/gift.html?sku=saju' },
+          { id: 'toj', icon: '📖', name: '토정비결', price: '4,900원', unit: '한 사람 · 한 해', has: ['총평과 열두 달 전체'], for: '새해 한 해 흐름이 궁금할 때' , giftUrl: 'https://koreanfortune.kr/gift.html?sku=toj' },
           { id: 'move', icon: '🧭', name: '이사 방향 · 좋은 날', price: '3,000원', unit: '한 사람 · 한 해', has: ['올해 8방향과 이유', '손 없는 날 가운데 나에게 좋은 날'], for: '이사 · 개업 날을 정할 때' },
           { id: 'jdg', icon: '⚖️', name: '종합판단운세 기본형', price: '5,000원', unit: '한 사안 · 한 날짜', has: ['○ △ ✕ 답부터 분명하게', '이유와 가장 좋은 때'], for: '“이 집을 팔까요?”처럼 결정이 필요할 때' },
           { id: 'jdgx', icon: '⚖️', name: '종합판단운세 상세형', price: '7,000원', unit: '한 사안 · 한 날짜', has: ['기본형보다 자세하게'], for: '중요한 결정일 때' }
         ], foot: '모든 풀이는 생활의 지침이며 의학 · 법률 · 투자 판단을 대신하지 않습니다.' },
-        { title: '🧙 AI 역술가 상담', items: clone(CONSULT) }
+        { title: '🧙 AI 역술가 상담', items: clone(CONSULT).map(function (p) { p.giftUrl = 'https://koreanfortune.kr/gift.html?sku=' + p.id; return p; }) }
       ] },
 
     { id: 'askdosa', name: '도사님께 물어봐', en: 'Ask Dosa', color: '#4D7C0F', icon: '🧙',
@@ -273,7 +273,8 @@ window.SHOP = (function () {
       stores: [['Google Play', PLAY + 'askdosa']],
       buy: { web: 'https://askdosa.com', steps: ['askdosa.com 또는 앱에서 번호표를 받고 접수지(생일 · 묻고 싶은 것)를 씁니다.', '역술가와 상담 방식(글 · 목소리), 중급 · 상급을 고릅니다.', '결제하면 역술가가 사주를 미리 읽고 기다립니다.'] },
       use: ['한 번 상담에 질문 20번 · 최대 30분까지.', '모든 상담은 생활의 지침이며 의학 · 법률 · 투자 판단을 대신하지 않습니다.'],
-      groups: [ { title: '상담권', items: clone(CONSULT) } ] },
+      gift: '🎁 상담권은 선물할 수 있어요. askdosa.com 「선물」에서 사서 선물 번호 · 링크를 보내면, 받는 분이 열어 누구의 상담인지(생년월일)와 역술가를 고르고 이메일만 적으면 끝.',
+      groups: [ { title: '상담권', items: clone(CONSULT).map(function (p) { p.giftUrl = 'https://askdosa.com/gift.html?sku=' + p.id; return p; }) } ] },
 
     { id: 'cheotsojeol', name: '첫소절', en: 'Cheotsojeol', color: '#0369A1', icon: '🎵',
       line: '작가들의 새 노래를 듣고 찾는 곳 — 청취 수익의 78%는 작가에게',
