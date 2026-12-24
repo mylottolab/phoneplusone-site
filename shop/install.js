@@ -42,7 +42,7 @@
       '<div class="si-pv"><img alt="" src="shop_icon_192.png"><div><b>위브 상품몰</b><p style="font-size:12px">phoneplusone.com/shop</p></div></div>' +
       steps.map(function (s, i) { return '<div class="si-st"><i>' + (i + 1) + '</i><span>' + s + '</span></div>'; }).join('') +
       (k === 'pc' ? '<img alt="상품몰 QR" src="shop_qr.png" style="width:180px;height:180px;align-self:center;border-radius:12px">' : '') +
-      (k === 'inapp_and' || k === 'inapp_ios' && /KAKAOTALK/i.test(navigator.userAgent) ? '<button class="si-b p" type="button" data-o style="flex:none">🌐 ' + (k === 'inapp_ios' ? '사파리' : '크롬') + '로 바로 열기</button>' : '') +
+      (k === 'inapp_and' || k === 'inapp_ios' && /KAKAOTALK/i.test(navigator.userAgent) ? '<button class="si-b p" type="button" data-o style="flex:none">🌐 ' + (k === 'inapp_ios' ? '사파리로' : '크롬으로') + ' 바로 열기</button>' : '') +
       '<div style="display:flex;gap:8px"><button class="si-b" type="button" data-c>주소 복사</button><button class="si-b" type="button" data-f>👨‍👩‍👧 가족에게 보내기</button></div>' +
       '<p style="font-size:12.5px">「가족에게 보내기」는 이 주소와 아이콘 만드는 법을 카카오톡 · 문자로 보내요. 받은 분이 열어 「📲 아이콘 만들기」를 누르면 돼요.</p>' +
       '<button class="si-b p" type="button" data-x style="flex:none">닫기</button></div>';
