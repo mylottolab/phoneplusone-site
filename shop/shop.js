@@ -42,7 +42,8 @@
       '<li><b>② 상품 보고 사기</b><span>웹에서 바로, 또는 앱 안에서</span></li>' +
       '<li><b>③ 내 계정에 바로</b><span>로그인한 계정에 저절로 붙어요</span></li></ol>' +
       '<button type="button" class="btn" data-install hidden style="margin-top:14px;width:100%;min-height:52px;font-size:16px">📲 휴대폰 바탕화면에 「위브 상품몰」 아이콘 만들기</button>' +
-      '<div class="quick"><a href="#gift">🎁 선물하기 모음</a><a href="#guides">📖 사용설명서 모음</a></div></section>' +
+      '<div class="quick"><a href="#gift">🎁 선물하기 모음</a><a href="#guides">📖 사용설명서 모음</a></div>' +
+      '<a class="wkban" href="#wake"><span>🔌</span><b>서랍 속 폰 깨우기</b><small>유심 없는 옛 폰, 와이파이로 다시 쓰는 다섯 가지 방법 ›</small></a></section>' +
       '<h2 class="sec">앱 고르기</h2><div class="grid">' +
       APPS.map(function (a) {
         return '<a class="appc" href="#' + a.id + '" style="--c:' + a.color + '"><span class="ai">' + a.icon + '</span>' +
@@ -165,9 +166,48 @@
     if (window.ShopInstall && !ShopInstall.standalone) V2();
   }
 
+  /* ── 🔌 서랍 속 폰 깨우기 (wake.js) ── */
+  function wake() {
+    var W = window.SHOP_WAKE; if (!W) return home();
+    var byId = {}; APPS.forEach(function (a) { byId[a.id] = a; });
+    document.title = '🔌 서랍 속 폰 깨우기 · 위브 상품몰';
+    $('view').innerHTML = '<a class="back" href="#">‹ 모든 앱</a>' +
+      '<section class="hero wk"><p class="kicker">유심이 없어도 · 통신사 서비스가 끝났어도</p><h1>🔌 서랍 속 폰 깨우기</h1>' +
+      '<p class="lead">고장 나지 않은 옛 휴대폰, 버리기 아깝지요? <b>와이파이만 있으면</b> 위브 앱으로 다시 일을 시킬 수 있어요. 집에 있는 폰은 그대로, 쓸모만 새로.</p>' +
+      '<div class="quick">' + W.uses.map(function (u) { return '<a href="#wake" data-jump="' + u.id + '">' + u.em + ' ' + esc(u.name) + '</a>'; }).join('') + '</div></section>' +
+      '<section class="box"><h2>준비물은 세 가지</h2><ul><li>📱 <b>켜지고 충전되는 옛 폰</b> — 유심은 없어도 돼요</li><li>📶 <b>와이파이</b> — 집 · 가게 · 학원의 와이파이</li><li>🎟 <b>앱 이용권</b> — 앱마다 이용권이 따로 필요해요. 이 상품몰에서 사거나 선물할 수 있어요</li></ul></section>' +
+      '<h2 class="sec">다섯 가지 쓰임새</h2>' +
+      W.uses.map(function (u) {
+        return '<section class="box wku" id="wk-' + u.id + '" style="--c:' + u.c + '"><div class="wkh"><span class="ai big">' + u.em + '</span><div><h2>' + esc(u.name) + '</h2><small>' + esc(u.who) + '</small></div></div>' +
+          '<ul>' + u.what.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
+          '<p class="nt">📍 ' + esc(u.place) + '</p><div class="chips">' +
+          u.apps.map(function (id) { var a = byId[id]; return a ? '<a class="chip" href="#' + id + '">' + a.icon + ' ' + esc(a.name.split(' · ')[0]) + ' 이용권 ›</a>' : ''; }).join('') + '</div></section>';
+      }).join('') +
+      '<section class="box"><h2>깨우는 순서</h2><ol class="wks">' +
+      '<li><b>초기화 · 충전</b><span>옛 폰은 사진 · 연락처를 옮긴 뒤 「초기화」해 두면 깔끔하고 안전해요.</span></li>' +
+      '<li><b>와이파이 연결</b><span>설정 → 와이파이에서 집(가게) 와이파이를 고릅니다.</span></li>' +
+      '<li><b>앱 설치</b><span>Play 스토어 · App Store에서 쓰임새에 맞는 앱을 받습니다. 위 쓰임새의 이용권 단추를 누르면 그 앱 화면에 스토어 바로가기가 있어요.</span></li>' +
+      '<li><b>이용권 붙이기</b><span>앱에서 로그인한 뒤 이 상품몰에서 산 이용권을 붙입니다. 다른 분 폰이라면 🎁 선물하기로 보내세요.</span></li>' +
+      '<li><b>세워 두기</b><span>충전기에 꽂아 늘 켜 두고, 「배터리 최적화」에서 그 앱을 빼 두면 전화를 놓치지 않아요.</span></li></ol></section>' +
+      '<section class="box" style="border:2px solid var(--acc,#0E7C86)"><h2>🛠 깨우기가 어려우시면 — 위브가 도와드려요</h2><ul>' +
+      '<li>부모님 폰처럼 멀리 있는 폰은 <b>🎁 선물하기</b>로 이용권을 보내고, 살 때 <b>「🛠 받는 분이 휴대폰을 잘 못 다루세요」</b>에 체크하세요. 위브가 이용권을 받는 분 계정에 대신 붙여 드려요.</li>' +
+      '<li>앱 설치 · 설정이 막히면 위브 고객센터(<b>weapps.kr@gmail.com</b>)로 기종과 쓰임새를 적어 보내 주세요. 차근차근 안내해 드립니다.</li></ul>' +
+      '<a class="btn" href="#gift" style="margin-top:10px">🎁 선물하기 모음 ›</a></section>' +
+      '<section class="box soft"><h2>꼭 알아 두세요</h2><ul>' +
+      '<li><b>와이파이가 있는 곳에서만</b> 걸고 받을 수 있어요. 밖으로 들고 나가면 와이파이를 찾아야 해요.</li>' +
+      '<li><b>112 · 119 같은 긴급 신고는 앱이 대신하지 않아요.</b> 유심 없는 폰도 긴급 전화가 걸리는 경우가 많지만 기종마다 달라요. 급할 때는 꼭 일반 전화로 신고하세요.</li>' +
+      '<li>너무 오래된 기종은 앱이 설치되지 않을 수 있어요. 스토어에서 설치되는지 먼저 확인해 주세요.</li>' +
+      '<li>폰은 집에 있는 것을 쓰지만, <b>앱 이용권은 따로</b> 필요해요. 값은 각 앱의 상품 화면에서 확인해 주세요.</li></ul></section>' +
+      '<div class="quick" style="margin:16px 0 4px"><a href="#">🛍 모든 앱 보기</a><a href="#guides">📖 사용설명서 모음</a></div>';
+    $('view').querySelectorAll('[data-jump]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var t = document.getElementById('wk-' + b.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+    window.scrollTo(0, 0);
+    if (window.ShopInstall && !ShopInstall.standalone) V2();
+  }
+
   function route() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (!h) return home();
+    if (h === 'wake') return wake();
     if (h === 'gift' || h === 'guides') return hub(h === 'gift' ? 'gift' : 'guides');
     var i = h.indexOf('-'), id = i < 0 ? h : h.slice(0, i), rest_ = i < 0 ? '' : h.slice(i + 1);
     var a = appOf(id);
