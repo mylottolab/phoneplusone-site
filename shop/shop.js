@@ -85,7 +85,9 @@
       '<a class="back" href="#">‹ 모든 앱</a>' +
       '<header class="ah" style="--c:' + a.color + '"><span class="ai big">' + a.icon + '</span><div><p class="kicker">' + esc(a.en) + '</p><h1>' + esc(a.name) + '</h1><p>' + esc(a.line) + '</p></div></header>' +
       '<div class="chips"><a class="chip main" href="' + esc(a.guide) + '" target="_blank" rel="noopener">📘 사용설명서</a>' + stores +
+      (a.site && !a.stores.length ? '<a class="chip" href="' + esc(a.site) + '" target="_blank" rel="noopener">🌐 ' + esc(a.site.replace(/^https?:\/\//, '')) + '</a>' : '') +
       '<button class="chip" type="button" data-share="__app">📤 이 앱 소개 보내기</button></div>' +
+      (a.storeNote ? '<p class="nt">' + esc(a.storeNote) + '</p>' : '') +   /* 🌱 2026-12-27 스토어 심사 중인 앱 */
       '<section class="box how" id="' + a.id + '-how"><h2>사는 법</h2><ol>' + a.buy.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
       (a.buy.web ? '' : '<p class="nt">이 앱은 지금 앱 안에서만 살 수 있습니다.</p>') +
       '<h2>쓰는 법</h2><ol>' + a.use.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +

@@ -101,6 +101,31 @@ window.SHOP = (function () {
         { title: '💬 와파 단톡방', items: clone(ROOM).map(function (p) { p.noweb = true; return p; }), foot: '처음 만든 방 하나는 7일 체험. 단톡방 첫 화면의 「이용권 구매」 띠에서 삽니다.' }
       ] },
 
+    // 🌱 2026-12-27 중고폰 부활 (rephone.kr) — 와파와 같은 계정 · 같은 번호 · 같은 요금. 웹 구매 · 선물은 와파 화면을 함께 씀
+    { id: 'upr', name: '중고폰 부활', en: 'Used Phone Revival', color: '#15803D', icon: '🌱',
+      line: '서랍 속 옛 폰을 와이파이 전화로 · 큰 다이얼 12칸 · 16개 언어',
+      guide: 'https://wafa.kr/wafa_guide.html', site: 'https://rephone.kr',
+      stores: [],
+      storeNote: '앱스토어 · 구글 플레이 심사 중 — 지금은 rephone.kr 에서 바로 쓰실 수 있어요(바탕화면에 아이콘 추가).',
+      buy: { web: 'https://wafa.kr/wafa_gift.html', steps: ['앱: 0 「내 번호」 → 「이용권」 → 스토어 결제(요금제는 자동 갱신 구독).', '웹: 「웹에서 사기 · 선물하기」 → 「내 와파에」(같은 계정) → 카드 결제(요금제 1 · 3 · 6 · 12개월 · 자동 결제 없음). 와파와 같은 계정이라 같은 화면에서 삽니다.', '로그인하지 않아도 이메일만으로 선물을 살 수 있어요.'] },
+      use: ['결제하면 바로 내 계정에 붙습니다. 와파와 같은 계정이라 두 앱 어디서 써도 같은 이용권이에요.', '남은 양은 0 「내 번호」 → 「이용권」에서 봅니다.'],
+      gift: '🎁 서랍 속 폰을 부모님 · 아이에게 깨워 드릴 때 이용권을 선물하세요. 받는 분 @아이디로 바로 붙이거나, 선물 번호 · 링크를 카카오톡 · 문자로 보내세요. 받기 어려워하시면 「🛠 받는 분이 휴대폰을 잘 못 다루세요」에 체크하면 위브가 대신 붙여 드려요.',
+      giftUrl: 'https://wafa.kr/wafa_gift.html?way=gift&sku=',
+      giftSku: { p1: 'wafa_web_1m', p3: 'wafa_web_3m', p6: 'wafa_web_6m', p12: 'wafa_web_12m', topup: 'wafa_addon' },
+      groups: [
+        { title: '요금제 — 옛 폰으로 전화 · 문자', items: [
+          { id: 'p1', icon: '📞', name: '중고폰 부활 요금제 1개월', price: '1,500원', unit: '1개월 · 자동 갱신', has: ['달마다 음성 300분 · 영상 100분 · 보관 1GB', '문자 무제한'], for: '서랍 속 옛 폰을 부모님 집전화 · 아이 첫 폰 · 가게 전화로 쓸 때' },
+          { id: 'p3', icon: '📞', name: '중고폰 부활 요금제 3개월', price: '3,300원', unit: '3개월 · 자동 갱신', has: ['1개월과 같은 양 · 3개월'], for: '석 달 이상 쓰실 때' },
+          { id: 'p6', icon: '📞', name: '중고폰 부활 요금제 6개월', price: '5,500원', unit: '6개월 · 자동 갱신', has: ['1개월과 같은 양 · 6개월'], for: '반년 이상 쓰실 때' },
+          { id: 'p12', icon: '📞', name: '중고폰 부활 요금제 12개월', price: '9,900원', unit: '12개월 · 자동 갱신', best: '한 달 825원꼴', has: ['1개월과 같은 양 · 12개월'], for: '오래 쓰실 때 가장 저렴' }
+        ], foot: '와파 요금제와 같은 상품 · 같은 값입니다(같은 계정). 남은 시간은 다음 달로 넘어가고, 구독이 끝나도 문자와 전화 받기는 됩니다.' },
+        { title: '보충권 · 번호 · AI', items: [
+          { id: 'topup', icon: '➕', name: '보충권', price: '1,100원', unit: '1장', has: ['음성 330분 · 영상 110분 · 보관 1.1GB 중 하나로 담기'], for: '이번 달 양이 모자랄 때' },
+          { id: 'number', icon: '🔢', name: '번호 하나 더 · 좋은 번호', price: '3,300원~', has: ['번호를 하나 더 받거나', '외우기 쉬운 번호 고르기 (4-3-3 · 세계에 하나뿐)'], for: '가게 번호를 따로 두거나 외우기 쉬운 번호가 필요할 때', noweb: true }
+        ].concat(clone(AI_TIME).slice(0, 1).map(function (p) { p.web = 'https://wafa.kr/interp_buy.html'; p.giftUrl = 'https://burum.kr/burum_gift.html?way=gift&sku=interp_30'; p.has = ['마주 보고 AI 통역 (4번 칸)', 'AI 전화비서 위브가 대신 받기', '여러 장 사면 시간이 쌓여요']; return p; })),
+          foot: '🌱 옛 폰 한 대를 다시 쓰면 새 폰 한 대를 덜 만듭니다 — 작은 행동으로 지구를 살려요.' }
+      ] },
+
     { id: 'burum', name: '부름', en: 'Burum', color: '#E8590C', icon: '🔔',
       line: '전화번호 없이 별칭으로 대화 · 전화 — 관계마다 다른 이름',
       guide: 'https://burum.kr/burum_guide.html', site: 'https://burum.kr',
