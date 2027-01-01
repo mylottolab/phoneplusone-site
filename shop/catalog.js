@@ -133,8 +133,7 @@ window.SHOP = (function () {
       gift: '🎁 이용권 · 응원 별은 선물할 수 있어요. 선물 번호 · 링크를 카카오톡 · 문자로 보내거나, 받는 분 @아이디로 바로 넣어요. 받기 어려워하시면 「🛠 대신 붙여 드려요」에 체크하세요.',
       giftUrl: 'https://wafa.kr/dj/gift.html?app=dj&sku=',
       giftSku: { dj250: 'dj_pass_250', dj600: 'dj_pass_600', dj1000: 'dj_pass_1000', dj2000: 'dj_pass_2000', ai300: 'dj_ai_300', ai500: 'dj_ai_500', ai1000: 'dj_ai_1000', star10: 'radio_star_10', star50: 'radio_star_50', star100: 'radio_star_100', star500: 'radio_star_500' },
-      stores: [['Google Play', PLAY + 'djweve']],
-      storeNote: '아이폰(앱스토어)은 심사 중 — 그동안 아이폰에서는 wafa.kr/dj 를 브라우저로 쓰실 수 있어요.',
+      stores: [['Google Play', PLAY + 'djweve'], ['App Store', IOS + '6854120890']],
       buy: { web: 'https://wafa.kr/dj/shop.html', steps: ['앱: 「🎙 진행DJ 이용화면」 → 「💳 이용권」 → 스토어 결제.', '웹: wafa.kr/dj/shop.html 에 로그인 → 상품을 고르고 카드 결제(해외는 PayPal).'] },
       use: ['듣는 분은 이용권 없이 로그인하지 않고 들어와 신청하고 들어요. 이용권은 방을 만들어 진행하는 분에게만 필요해요.', '결제하면 바로 내 계정에 붙고, 남은 기간 · AI 횟수는 진행DJ 이용화면 위쪽에 보여요.', '음악은 유튜브 공식 플레이어로 재생해요. 이용권은 방 만들기 · AI 같은 도구의 값이에요.'],
       groups: [
