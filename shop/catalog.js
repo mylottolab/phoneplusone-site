@@ -126,6 +126,62 @@ window.SHOP = (function () {
           foot: '🌱 옛 폰 한 대를 다시 쓰면 새 폰 한 대를 덜 만듭니다 — 작은 행동으로 지구를 살려요.' }
       ] },
 
+    // 🎵 2027-01-02 DJ 위브 (wafa.kr/dj · mydj.kr) — 와파 · 부름과 같은 계정. 웹 구매는 wafa.kr/dj/shop.html
+    { id: 'djweve', name: 'DJ 위브', en: 'DJ Weve', color: '#6D28D9', icon: '🎧',
+      line: '말로 신청하면 찾아서 틀어 드려요 — 같은 노래를 같은 순간에 함께',
+      guide: 'https://wafa.kr/dj/guide.html', site: 'https://mydj.kr',
+      stores: [['Google Play', PLAY + 'djweve']],
+      storeNote: '아이폰(앱스토어)은 심사 중 — 그동안 아이폰에서는 wafa.kr/dj 를 브라우저로 쓰실 수 있어요.',
+      buy: { web: 'https://wafa.kr/dj/shop.html', steps: ['앱: 「🎙 진행DJ 이용화면」 → 「💳 이용권」 → 스토어 결제.', '웹: wafa.kr/dj/shop.html 에 로그인 → 상품을 고르고 카드 결제(해외는 PayPal).'] },
+      use: ['듣는 분은 이용권 없이 로그인하지 않고 들어와 신청하고 들어요. 이용권은 방을 만들어 진행하는 분에게만 필요해요.', '결제하면 바로 내 계정에 붙고, 남은 기간 · AI 횟수는 진행DJ 이용화면 위쪽에 보여요.', '음악은 유튜브 공식 플레이어로 재생해요. 이용권은 방 만들기 · AI 같은 도구의 값이에요.'],
+      groups: [
+        { title: 'DJ 위브 1년 이용권 — 방 만들기 · 진행', items: [
+          { id: 'dj250', icon: '🎧', name: 'DJ 위브 1년 · AI 250회', price: '5,500원', unit: '1년', has: ['방 만들기 · 진행 1년', 'AI(말로 신청 · AI DJ 소개) 250회'], for: '가족방 · 내 전용 DJ를 가끔 쓰실 때' },
+          { id: 'dj600', icon: '🎧', name: 'DJ 위브 1년 · AI 600회', price: '9,900원', unit: '1년', has: ['방 만들기 · 진행 1년', 'AI 600회'], for: '모임방을 꾸준히 여실 때' },
+          { id: 'dj1000', icon: '🎧', name: 'DJ 위브 1년 · AI 1,000회', price: '13,200원', unit: '1년', has: ['방 만들기 · 진행 1년', 'AI 1,000회'], for: '음악다방을 자주 여실 때' },
+          { id: 'dj2000', icon: '🎧', name: 'DJ 위브 1년 · AI 2,000회', price: '22,000원', unit: '1년', best: '많이 쓰는 분께', has: ['방 만들기 · 진행 1년', 'AI 2,000회'], for: '신청곡 방송을 정기적으로 하실 때' }
+        ], foot: '남은 기간이 있을 때 또 사면 기간과 AI 횟수가 더해져요. 인기 음악다방 · 신청곡 방송은 청취자의 응원 별이 진행DJ의 이용권 적립금으로 쌓여 이용권 · AI 보충권으로 바꿀 수 있어요(현금 인출은 안 돼요).' },
+        { title: 'AI 보충권', items: [
+          { id: 'ai300', icon: '🤖', name: 'AI 보충권 300회', price: '3,300원', unit: '300회', has: ['말로 신청 · AI DJ 소개에 쓰는 횟수'], for: '이번 기간에 AI가 모자랄 때' },
+          { id: 'ai500', icon: '🤖', name: 'AI 보충권 500회', price: '4,400원', unit: '500회', has: ['AI 500회'], for: '넉넉히 더 쓰실 때' },
+          { id: 'ai1000', icon: '🤖', name: 'AI 보충권 1,000회', price: '7,700원', unit: '1,000회', has: ['AI 1,000회'], for: '방송을 많이 하실 때' }
+        ], foot: '이용권 기간 안에 씁니다.' },
+        { title: '⭐ 응원 별 — 듣는 분이 DJ를 응원', items: [
+          { id: 'star10', icon: '⭐', name: '응원 별 10개', price: '1,100원', unit: '10개', has: ['음악다방 · 신청곡 방송 DJ에게 보내는 응원'], for: '좋아하는 DJ를 응원하고 싶을 때' },
+          { id: 'star50', icon: '⭐', name: '응원 별 50개', price: '5,500원', unit: '50개', has: ['응원 별 50개'], for: '자주 응원하실 때' },
+          { id: 'star100', icon: '⭐', name: '응원 별 100개', price: '11,000원', unit: '100개', has: ['응원 별 100개'], for: '단골 DJ를 꾸준히 응원할 때' },
+          { id: 'star500', icon: '⭐', name: '응원 별 500개', price: '55,000원', unit: '500개', has: ['응원 별 500개'], for: '크게 응원하실 때' }
+        ], foot: '응원은 선택이에요. 사지 않아도 듣기 · 신청곡 순서 · 채팅에서 아무런 차별이 없어요. 위브 라디오와 같은 별이라 어디서 사도 함께 써요. 보낸 별은 환불되지 않고, 안 쓴 별은 산 날부터 7일 안에 환불을 요청할 수 있어요.' }
+      ] },
+
+    // 📻 2027-01-02 위브 라디오 (wafa.kr/radio · myfm.kr) — DJ 위브와 같은 계정. 웹 구매는 wafa.kr/dj/shop.html?radio=1
+    { id: 'weveradio', name: '위브 라디오', en: 'Weve Radio', color: '#DB2777', icon: '📻',
+      line: '누구나 여는 나만의 라디오 방송국 — 신청곡 · 전화 · 엽서 · 예약 방송',
+      guide: 'https://wafa.kr/radio/guide.html', site: 'https://myfm.kr',
+      stores: [['Google Play', PLAY + 'weveradio']],
+      storeNote: '아이폰(앱스토어)은 심사 중 — 그동안 아이폰에서는 wafa.kr/radio 를 브라우저로 쓰실 수 있어요.',
+      buy: { web: 'https://wafa.kr/dj/shop.html?radio=1', steps: ['앱: 「🎙 방송국 이용화면」 → 「💳 이용권」 → 스토어 결제.', '웹: wafa.kr/dj/shop.html?radio=1 에 로그인 → 상품을 고르고 카드 결제(해외는 PayPal).'] },
+      use: ['듣는 분은 로그인 없이 방송국을 골라 들어요. 개설권 · 라디오 이용권은 방송국을 여는 분에게만 필요해요.', '방송국을 열려면 「방송국 개설」과 「라디오 이용권」이 함께 필요해요.', '음악은 유튜브 공식 플레이어로 재생해요. 이용권은 방송 도구 · AI의 값이에요.'],
+      groups: [
+        { title: '방송국 개설 · 라디오 이용권', items: [
+          { id: 'ropen', icon: '📡', name: '방송국 개설', price: '50,000원', unit: '방송국 1개', has: ['내 이름의 방송국 하나 · 호출 명칭 · 주소(myfm.kr/…)'], for: '방송국을 처음 여실 때 한 번' },
+          { id: 'r1m', icon: '📻', name: '라디오 이용권 1개월', price: '9,900원', unit: '1개월 · 자동 갱신 아님', has: ['스튜디오 · 큐시트 예약 방송 · 생방송 · 전화 연결', 'AI 1,500회'], for: '한 달 먼저 해 보실 때' },
+          { id: 'r12m', icon: '📻', name: '라디오 이용권 12개월', price: '99,000원', unit: '12개월 · 자동 갱신 아님', best: '두 달 값 아끼기', has: ['1개월과 같은 기능 · 12개월', 'AI 18,000회'], for: '꾸준히 방송하실 때' }
+        ], foot: '남은 기간이 있을 때 또 사면 이어서 늘어나요. PC에서는 Radio Studio 콘솔로 방송 · 사연 · 채팅을 한 화면에서 관리해요.' },
+        { title: '🎤 내 곡 보관권 — 직접 만든 곡만', items: [
+          { id: 'tr10', icon: '🎤', name: '내 곡 보관 10곡', price: '1,100원', unit: '1개월', has: ['직접 만든 곡 10곡을 방송에'], for: '자작곡을 몇 곡 트실 때' },
+          { id: 'tr50', icon: '🎤', name: '내 곡 보관 50곡', price: '5,500원', unit: '1개월', has: ['직접 만든 곡 50곡'], for: '앨범 하나쯤' },
+          { id: 'tr100', icon: '🎤', name: '내 곡 보관 100곡', price: '9,900원', unit: '1개월', has: ['직접 만든 곡 100곡'], for: '자작곡 방송을 많이 하실 때' }
+        ], foot: '다른 사람의 음원은 올릴 수 없어요.' },
+        { title: '⭐ 응원 별 · 🤖 AI 보충권', items: [
+          { id: 'rstar10', icon: '⭐', name: '응원 별 10개', price: '1,100원', unit: '10개', has: ['좋아하는 방송국에 보내는 응원'], for: '처음 응원해 보실 때' },
+          { id: 'rstar50', icon: '⭐', name: '응원 별 50개', price: '5,500원', unit: '50개', has: ['응원 별 50개'], for: '자주 응원하실 때' },
+          { id: 'rstar100', icon: '⭐', name: '응원 별 100개', price: '11,000원', unit: '100개', has: ['응원 별 100개'], for: '단골 방송국을 꾸준히' },
+          { id: 'rstar500', icon: '⭐', name: '응원 별 500개', price: '55,000원', unit: '500개', has: ['응원 별 500개'], for: '크게 응원하실 때' },
+          { id: 'rai300', icon: '🤖', name: 'AI 보충권 300회', price: '3,300원', unit: '300회', has: ['AI 엽서 읽기 · AI DJ 멘트 등에 쓰는 횟수'], for: 'AI가 모자랄 때' }
+        ], foot: '응원은 선택이며 차별은 없어요. 별 1개당 55원이 진행자에게 정산돼요(다음 달 20일). 보낸 별은 환불되지 않고, 안 쓴 별은 산 날부터 7일 안에 환불을 요청할 수 있어요.' }
+      ] },
+
     { id: 'burum', name: '부름', en: 'Burum', color: '#E8590C', icon: '🔔',
       line: '전화번호 없이 별칭으로 대화 · 전화 — 관계마다 다른 이름',
       guide: 'https://burum.kr/burum_guide.html', site: 'https://burum.kr',
